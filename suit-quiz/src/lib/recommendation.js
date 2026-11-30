@@ -49,6 +49,23 @@ export function scoringFeel(feel) {
   return FIT_SCORING[feel] ?? feel;
 }
 
+// Fit is multi-select in v3. Older saved answers hold a single string.
+export function feelsOf(answers) {
+  const value = answers?.feel;
+  if (Array.isArray(value)) return value.filter(Boolean);
+  return value ? [value] : [];
+}
+
+// For one product, score against the picked fit that suits it best.
+function withFeel(product, answers) {
+  if (!Array.isArray(answers?.feel)) return answers;
+  const list = feelsOf(answers);
+  const feel = list.find((item) => scoringFeel(item) === product?.fit)
+    ?? list.find((item) => isAdjacentFit(product?.fit, scoringFeel(item)))
+    ?? list[0];
+  return { ...answers, feel };
+}
+
 const budgetPhrases = {
   "under-100": "under $100",
   "100-250": "in the $100–$250 range",
@@ -529,6 +546,7 @@ function matchedColor(product, prefer) {
 }
 
 function scoreProduct(product, answers, index) {
+  answers = withFeel(product, answers);
   let score = 0;
   const evidence = [];
   const [budgetMin, budgetMax] = getBudgetRange(answers.budget);
@@ -596,6 +614,7 @@ function budgetMissLabel(budget, count, item = "suit") {
 }
 
 function buildTradeoffs(product, answers) {
+  answers = withFeel(product, answers);
   const notes = [];
   const [budgetMin, budgetMax] = getBudgetRange(answers.budget);
   const occasion = resolvedOccasion(answers);
@@ -654,6 +673,7 @@ function sizeCheck(answers) {
 }
 
 function fitCheck(product, answers) {
+  answers = withFeel(product, answers);
   const feel = FEEL_ALIASES[answers.feel] ?? answers.feel;
   if (!feel || !product.fit) return null;
   const target = scoringFeel(feel);
@@ -733,7 +753,7 @@ const materialLabels = {
   "wool-blend": "wool blend",
   linen: "linen",
   "cotton-blend": "cotton blend",
-  polyester: "polyester",
+  polyester: "performance blend",
 };
 
 function materialCheck(product, answers) {
@@ -860,7 +880,8 @@ export function quizListingFilters(answers) {
   const selections = {};
   const prefer = colorsIn(answers.colors?.prefer);
   if (prefer.length) selections.color = [...prefer];
-  if (FIT_TO_CATALOG[answers.feel]) selections.fit = [FIT_TO_CATALOG[answers.feel]];
+  const fits = feelsOf(answers).map((feel) => FIT_TO_CATALOG[feel]).filter(Boolean);
+  if (fits.length) selections.fit = [...new Set(fits)];
   const material = questions.material?.options.find((item) => item.value === answers.material);
   if (material) selections.material = [...material.filters];
 
@@ -1076,8 +1097,8 @@ export function buildResultSummary(answers) {
     dates: rentalDates(answers.eventDate),
     pieces: rentalPieces(answers),
     occasion: occasionLabels[resolvedOccasion(answers)] ?? occasionLabels[answers.occasion] ?? "your event",
-    fit: fitLabels[answers.feel] ?? "a balanced fit",
-    fitName: fitNameLabels[answers.feel] ?? "balanced fit",
+    fit: feelsOf(answers).map((feel) => fitLabels[feel]).filter(Boolean).join(" or ") || "a balanced fit",
+    fitName: feelsOf(answers).map((feel) => fitNameLabels[feel]).filter(Boolean).join(", ") || "balanced fit",
     size: inferLikelySize(answers),
     sizeEstimate: getSizeEstimate(answers),
     // A shopper who chose "No, just the suit" gets no suggestion at all.

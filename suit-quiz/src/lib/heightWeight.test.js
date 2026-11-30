@@ -154,7 +154,7 @@ describe("height and weight in the quiz", () => {
       occasion: "work",
     })).toEqual({
       headline: "These come closest to your fit.",
-      subhead: "No suit matches every answer, so we show how each lines up and where tailoring can close the gap.",
+      subhead: "No suit matches every answer, so we show how each lines up with what you picked.",
     });
 
     expect(heroCopy({
@@ -164,7 +164,7 @@ describe("height and weight in the quiz", () => {
       occasion: "work",
     })).toEqual({
       headline: "Let's get you closer.",
-      subhead: "We didn't find a full match for slimmer than your classic fit. Edit your answers or see how tailoring helps.",
+      subhead: "We didn't find a full match for slimmer than your classic fit. Edit your answers to see more options.",
     });
   });
 });

@@ -514,17 +514,25 @@ describe("live filter mapping", () => {
   it("carries fit, colors, material, and budget into the live listing filters", async () => {
     const { quizListingFilters } = await import("./recommendation.js");
     const filters = quizListingFilters({
-      feel: "relaxed",
+      feel: ["close", "relaxed"],
       colors: { prefer: ["classics"] },
       material: "linen",
       budget: "under-100",
     });
     expect(filters.selections).toEqual({
       color: ["black", "blue", "gray"],
-      fit: ["relaxed"],
+      fit: ["slim", "relaxed"],
       material: ["linen", "linen-blend"],
       price: ["under-50", "50-100"],
     });
     expect(quizListingFilters({ budget: "flexible" }).selections.price).toBeUndefined();
+    expect(quizListingFilters({ feel: "balanced" }).selections.fit).toEqual(["modern"]);
+  });
+
+  it("ranks suits in any of the picked fits as fit matches", async () => {
+    const { getRecommendations } = await import("./recommendation.js");
+    const recs = getRecommendations({ mode: "buy", occasion: "business", feel: ["close", "roomy"] });
+    expect(recs.length).toBeGreaterThan(0);
+    expect(recs.slice(0, 3).every((item) => ["close", "roomy"].includes(item.fit))).toBe(true);
   });
 });

@@ -8741,3 +8741,58 @@ button.store-logo {
     padding: 16px 12px;
   }
 }
+
+/* Quiz / Option card (Figma D · Occasion — Buy — Desktop 1280): solid white card,
+   80px illustration tile, medium title, grey description. */
+@media (min-width: 768px) {
+  .quiz-slide .option-card {
+    background: #fff;
+    border-color: #e1e2e6;
+    gap: 0;
+    min-height: 220px;
+    padding: 24px 16px;
+  }
+
+  .quiz-slide .option-card[aria-pressed="true"] {
+    background: rgba(219, 234, 250, 0.64);
+    border-color: #1d52f5;
+    padding: 24px 16px;
+  }
+
+  .quiz-slide .option-card .option-art {
+    margin-bottom: 16px;
+  }
+
+  .quiz-slide .option-art:has(.option-icon),
+  .quiz-slide .option-icon {
+    border-radius: 12px;
+  }
+
+  .quiz-slide .option-copy strong {
+    color: #232323;
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  .quiz-slide .option-copy span {
+    line-height: 20px;
+  }
+}
+
+.quiz-slide .skip-button {
+  border-color: #001e56;
+  color: #001e56;
+}
+
+/* Fit name sits on its own line under the plain-language label. */
+.option-fit-name {
+  display: block;
+  margin-top: 2px;
+  color: #747474;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.option-card[aria-pressed="true"] .option-fit-name { color: #1d52f5; }

@@ -12,6 +12,7 @@ import { weightLabel } from "../lib/heightWeight.js";
 import { lookTotals } from "../lib/lookSummary.js";
 import {
   buildResultSummary,
+  feelsOf,
   formatDate,
   shirtRange,
   sizeList,
@@ -120,6 +121,7 @@ const HERO_FIT_NAMES = {
   close: "Slim Fit",
   balanced: "Modern Fit",
   roomy: "Classic Fit",
+  relaxed: "Relaxed Fit",
   executive: "Executive Fit",
   slim: "Slim Fit",
   modern: "Modern Fit",
@@ -172,7 +174,7 @@ export function heroProfileGroups({ answers, renting, size, fitName }) {
   const jacketNumber = chest || jacketSpan || everydayJacket || null;
   const lengthWord = size?.length ? titleWords(size.length) : null;
   const jacketValue = jacketNumber ? [jacketNumber, lengthWord].filter(Boolean).join(" ") : null;
-  const fitValue = HERO_FIT_NAMES[answers.feel] ?? null;
+  const fitValue = feelsOf(answers).map((feel) => HERO_FIT_NAMES[feel]).filter(Boolean).join(", ") || null;
   const lengthValue = inferLength(answers) && lengthWord ? lengthWord : null;
   const measureLines = [
     jacketValue ? { label: "Jacket", value: jacketValue } : null,
@@ -430,14 +432,6 @@ function Stars({ value }) {
         </svg>
       ))}
     </span>
-  );
-}
-
-function ShareIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M12 3.2 6.8 8.4h3.2V15h4V8.4h3.2L12 3.2ZM5 14v6h14v-6h2v8H3v-8h2Z" />
-    </svg>
   );
 }
 
@@ -720,14 +714,10 @@ function SuitOptions({ tailoringId, onTailoring, look, addedLooks, onOpenLook, o
           </div>
         </>
   ) : null;
-  const [first, second] = showSuggestion ? [tailoringBlock, lookBlock] : [lookBlock, tailoringBlock];
-  return (
-    <>
-      {first}
-      {first && second && <div className="expand-divider" />}
-      {second}
-    </>
-  );
+  // v3: tailoring tiers (Fit Essentials, Signature Fit, Custom-Level Fit) are not offered here.
+  void tailoringBlock;
+  void showSuggestion;
+  return lookBlock;
 }
 
 const OCCASION_PHRASES = {
@@ -786,13 +776,15 @@ function priorityPhrase(answers) {
   const issues = [...selectedIssues(answers.fitIssues), ...selectedIssues(answers.pantsFit)];
   const fromIssue = issues.map((issue) => ISSUE_PRIORITY[issue]).find(Boolean);
   if (fromIssue) return fromIssue;
-  return answers.feel ? FEEL_PRIORITY[answers.feel] ?? "" : "";
+  const feel = feelsOf(answers)[0];
+  return feel ? FEEL_PRIORITY[feel] ?? "" : "";
 }
 
 function matchLede(answers) {
   const occasionKey = resolvedOccasion(answers) || answers.occasion;
   const occasion = occasionKey ? OCCASION_PHRASES[occasionKey] : "";
-  const fit = answers.feel ? FIT_WORDS[answers.feel] : "";
+  const feels = feelsOf(answers);
+  const fit = feels.length === 1 ? FIT_WORDS[feels[0]] ?? "" : "";
   const color = preferredColorPhrase(answers);
   const priority = color ? "" : priorityPhrase(answers);
   const suits = fit ? `${fit} suits` : "suits";
@@ -1332,12 +1324,6 @@ function CompleteLook({ id, look, suitColor, suitName, addedLooks, onOpen, onRem
 
 const WARM_OCCASIONS = new Set(["wedding", "prom", "formal", "special", "milestone", "interview"]);
 
-const HERO_FIT_BENEFITS = [
-  "Suits that don’t need tailoring",
-  "Shirts with the right sleeve and neck sizes",
-  "Pants that actually fit your waist and leg",
-  "Outerwear made for your proportions",
-];
 
 function fitArticle(word) {
   return /^[aeiou]/i.test(word || "") ? "an" : "a";
@@ -1392,7 +1378,7 @@ export function heroCopy({
   if (good.length > 0) {
     return {
       headline: "These come closest to your fit.",
-      subhead: `No ${noun} matches every answer, so we show how each lines up and where tailoring can close the gap.`,
+      subhead: `No ${noun} matches every answer, so we show how each lines up with what you picked.`,
     };
   }
 
@@ -1400,7 +1386,7 @@ export function heroCopy({
   const miss = rawMiss ? String(rawMiss).toLowerCase() : "your answers";
   return {
     headline: "Let's get you closer.",
-    subhead: `We didn't find a full match for ${miss}. Edit your answers or see how tailoring helps.`,
+    subhead: `We didn't find a full match for ${miss}. Edit your answers to see more options.`,
   };
 }
 
@@ -1679,7 +1665,12 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
   const defaultTierId = answers.tailoring === "bundle" && suggestedTierId !== NO_HEM.id ? suggestedTierId : NO_HEM.id;
   const [openId, setOpenId] = useState(null);
   const [chosen, setChosen] = useState(null);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(() => {
+    try { return sessionStorage.getItem("sf-results-expanded") === "1"; } catch { return false; }
+  });
+  useEffect(() => {
+    try { sessionStorage.setItem("sf-results-expanded", expanded ? "1" : "0"); } catch { /* ignore */ }
+  }, [expanded]);
   const [variantIndexes, setVariantIndexes] = useState({});
   const [tailoringId, setTailoringId] = useState(defaultTierId);
   const firstNewCardRef = useRef(null);
@@ -1947,10 +1938,6 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
                 <span className="results-expert-label">AI Style Expert</span>
               </div>
               <div className="results-hero-actions">
-                <button className="results-hero-action" type="button" aria-label="Share results">
-                  <ShareIcon />
-                  <span>Share results</span>
-                </button>
                 <button className="results-hero-action" type="button" aria-label="Restart quiz" onClick={() => onRestart?.()}>
                   <ShuffleIcon />
                   <span>Restart quiz</span>
@@ -1960,25 +1947,6 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
             <div className="results-hero-copy">
               <h1 id="results-title">{hero.headline}</h1>
               <p className="results-lede">{hero.subhead}</p>
-              <div className="results-hero-account">
-                <h2 className="results-hero-subhead">Want the Best Fit—Every Time?</h2>
-                <ul className="fit-profile-benefits">
-                  {HERO_FIT_BENEFITS.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-                <div className="fit-profile-actions">
-                  <button className="button secondary" type="button" onClick={() => setHandoff("sign-in")}>
-                    Sign In
-                  </button>
-                  <a className="button" href="/myAccount">Create an Account</a>
-                </div>
-                {handoff === "sign-in" && (
-                  <p className="handoff-inline" role="status">
-                    Prototype: this would sign you in and keep this fit profile for later recommendations.
-                  </p>
-                )}
-              </div>
             </div>
           </div>
           <HeroFitCard groups={profileGroups} chip={profileChip} onEditAnswers={onEditAnswers} />

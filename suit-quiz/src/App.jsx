@@ -12,6 +12,7 @@ import { matchingSteps, matchingSubtext } from "./lib/matchingSteps.js";
 import { formatDate, quizCatalogIds, quizListingFilters, rentalDates, sizeList } from "./lib/recommendation.js";
 
 const STORAGE_KEY = "suit-quiz-wireframe-progress";
+const RESULTS_SCROLL_KEY = "sf-results-scroll";
 
 function linkedProduct(search = window.location.search) {
   const params = new URLSearchParams(search);
@@ -60,6 +61,9 @@ function loadProgress() {
 }
 
 function leaveQuiz(previous) {
+  if (previous.editing) {
+    return { ...previous, screen: "results", answers: previous.editing.answers, editing: null };
+  }
   const screen = previous.place === "sale" ? "start" : previous.place === "look" ? "look" : "home";
   return { ...previous, screen };
 }
@@ -92,7 +96,10 @@ function OptionCards({ options, isSelected, onPick, label, compact = false, clas
             )}
           </span>
           <span className="option-copy">
-            <strong>{option.label}</strong>
+            <strong>
+              {option.label}
+              {option.fitName && <em className="option-fit-name">{option.fitName}</em>}
+            </strong>
             {option.detail && <span>{option.detail}</span>}
           </span>
         </button>
@@ -136,7 +143,7 @@ function ChoiceQuestion({ question, value, onChange }) {
   return (
     <OptionCards
       label={question.title}
-      compact
+      compact={question.cards !== "full"}
       options={question.options}
       isSelected={(optionValue) => selectedValues.includes(optionValue)}
       onPick={toggleMulti}
@@ -568,15 +575,23 @@ export default function App() {
     setState((previous) => ({ screen: "question", currentId: "occasion", answers: { mode: "buy" }, place: previous.place }));
   }
 
+  // Editing from results keeps a copy of the answers. Closing the quiz before
+  // finishing puts the shopper back on their results, unchanged.
   function editAnswers(questionId) {
     setState((previous) => {
       const nextFlow = getQuestionFlow(previous.answers);
       const currentId = typeof questionId === "string" && nextFlow.includes(questionId) ? questionId : "occasion";
-      return { ...previous, screen: "question", currentId };
+      return { ...previous, screen: "question", currentId, entry: null, editing: { answers: previous.answers } };
     });
   }
 
   function saveAndExit() {
+    if (state.editing) {
+      const restored = { ...state, screen: "results", answers: state.editing.answers, editing: null };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(restored));
+      setState(restored);
+      return;
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     setState(leaveQuiz);
   }
@@ -584,21 +599,60 @@ export default function App() {
   const showResults = useCallback(() => {
     setState((previous) => ({
       ...previous,
+      editing: null,
       screen: previous.entry === "pgp-filter-chip" ? "matches" : "results",
     }));
   }, []);
 
+  // Desktop: the PDP opens in a new tab. Phones: same tab, and the browser Back
+  // button returns to the same spot on the results.
   function openProduct(productId, colorKey) {
     const url = new URL(window.location.href);
     url.searchParams.set("product", productId);
     if (colorKey) url.searchParams.set("color", colorKey);
     else url.searchParams.delete("color");
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      try { sessionStorage.setItem(RESULTS_SCROLL_KEY, String(window.scrollY)); } catch { /* ignore */ }
+      window.history.pushState({ sfProduct: true }, "", url.toString());
+      setState((previous) => ({ ...previous, screen: "product", productId, productColorKey: colorKey ?? null }));
+      window.scrollTo(0, 0);
+      return;
+    }
     window.open(url.toString(), "_blank", "noopener,noreferrer");
   }
 
   function backToResults() {
+    if (window.history.state?.sfProduct) {
+      window.history.back();
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete("product");
+    url.searchParams.delete("color");
+    window.history.replaceState(null, "", url.toString());
     setState((previous) => ({ ...previous, screen: "results" }));
   }
+
+  useEffect(() => {
+    function onPop() {
+      if (new URLSearchParams(window.location.search).get("product")) return;
+      setState((previous) => (previous.screen === "product" ? { ...previous, screen: "results" } : previous));
+    }
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    if (screen !== "results") return undefined;
+    let saved = null;
+    try { saved = sessionStorage.getItem(RESULTS_SCROLL_KEY); } catch { /* ignore */ }
+    if (saved == null) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo(0, Number(saved) || 0);
+      try { sessionStorage.removeItem(RESULTS_SCROLL_KEY); } catch { /* ignore */ }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [screen]);
 
   // Remember where the quiz was opened. From the listing's Find My Suit chip,
   // finishing the quiz returns to the listing filtered to the matches.
