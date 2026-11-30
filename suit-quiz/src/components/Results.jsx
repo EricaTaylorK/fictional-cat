@@ -179,10 +179,10 @@ export function heroProfileGroups({ answers, renting, size, fitName }) {
   const measureLines = [
     jacketValue ? { label: "Jacket", value: jacketValue } : null,
     shirtSizes ? { label: "Shirt", value: shirtSizes } : null,
-    fitValue ? { label: "Fit Preference", value: fitValue } : null,
     !jacketNumber && lengthValue ? { label: "Length", value: lengthValue } : null,
   ].filter(Boolean);
   if (measureLines.length) groups.push({ id: "size-fit", lines: measureLines });
+  if (fitValue) groups.push({ id: "fit-preference", label: "Fit Preference", lines: [{ value: fitValue }] });
 
   const categoryLines = categoryMatchLines(answers);
   if (categoryLines.length) {
@@ -1391,7 +1391,7 @@ export function heroCopy({
 }
 
 export function profileChipText(groups, colors) {
-  const lines = groups.flatMap((group) => group.lines);
+  const lines = groups.flatMap((group) => group.lines.map((line) => ({ ...line, label: line.label ?? group.label })));
   const value = (label) => lines.find((line) => line.label === label)?.value;
   const picked = Array.isArray(colors) ? colors : colors?.prefer;
   const colorText = colorAnswerLabel(picked)?.split(" · ").join(", ");
@@ -1411,7 +1411,31 @@ function usePhoneHero() {
   return phone;
 }
 
-function HeroFitLine({ line }) {
+// Which quiz question each fit profile row came from, so a row can be edited on its own.
+const PROFILE_QUESTION = {
+  Occasion: "occasion",
+  "Fit Preference": "feel",
+  Colors: "colors",
+  "Colors to avoid": "colors",
+  Material: "material",
+  Budget: "budget",
+};
+
+function FitEditButton({ label, questionId, onEdit }) {
+  if (!onEdit || !questionId) return null;
+  return (
+    <button
+      className="fit-line-edit"
+      type="button"
+      aria-label={`Edit ${label.toLowerCase()}`}
+      onClick={() => onEdit(questionId, { single: true })}
+    >
+      <PencilIcon />
+    </button>
+  );
+}
+
+function HeroFitLine({ line, onEdit }) {
   const [open, setOpen] = useState(false);
   const text = (
     <>
@@ -1419,6 +1443,15 @@ function HeroFitLine({ line }) {
       {line.value}
     </>
   );
+  const edit = line.label ? <FitEditButton label={line.label} questionId={PROFILE_QUESTION[line.label]} onEdit={onEdit} /> : null;
+  if (!line.clamp && edit) {
+    return (
+      <div className="fit-line-row">
+        <p className="fit-group-line">{text}</p>
+        {edit}
+      </div>
+    );
+  }
   if (!line.clamp) return <p className="fit-group-line">{text}</p>;
   return (
     <div className="fit-notes">
@@ -1430,18 +1463,19 @@ function HeroFitLine({ line }) {
   );
 }
 
-function HeroFitGroup({ group }) {
+function HeroFitGroup({ group, onEdit }) {
   const [first, ...rest] = group.lines;
   return (
     <div className="fit-group">
       <div className="fit-group-head">
         <div className="fit-group-main">
           {group.label && <p className="fit-group-label">{group.label}</p>}
-          {first && <HeroFitLine line={first} />}
+          {first && <HeroFitLine line={first} onEdit={onEdit} />}
         </div>
+        {group.label && <FitEditButton label={group.label} questionId={PROFILE_QUESTION[group.label]} onEdit={onEdit} />}
       </div>
       {rest.map((line) => (
-        <HeroFitLine line={line} key={`${line.label ?? "line"}-${line.value}`} />
+        <HeroFitLine line={line} onEdit={onEdit} key={`${line.label ?? "line"}-${line.value}`} />
       ))}
     </div>
   );
@@ -1469,16 +1503,10 @@ function HeroFitCard({ groups, chip, onEditAnswers }) {
     <section className="fit-card hero-fit-card" id="your-sizes" tabIndex={-1} aria-labelledby="fit-profile-title">
       <div className="fit-card-head">
         <h2 id="fit-profile-title" className="fit-card-title">Your Fit Profile</h2>
-        {onEditAnswers && (
-          <button className="results-hero-action" type="button" onClick={() => onEditAnswers()}>
-            <PencilIcon />
-            Edit answers
-          </button>
-        )}
       </div>
       {collapsed && chip && <p className="hero-profile-chip">{chip}</p>}
       {shown.map((group) => (
-        <HeroFitGroup group={group} key={group.id} />
+        <HeroFitGroup group={group} onEdit={onEditAnswers} key={group.id} />
       ))}
       {canExpand && (
         <button className="fit-profile-expand" type="button" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
@@ -1665,27 +1693,13 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
   const defaultTierId = answers.tailoring === "bundle" && suggestedTierId !== NO_HEM.id ? suggestedTierId : NO_HEM.id;
   const [openId, setOpenId] = useState(null);
   const [chosen, setChosen] = useState(null);
-  const [expanded, setExpanded] = useState(() => {
-    try { return sessionStorage.getItem("sf-results-expanded") === "1"; } catch { return false; }
-  });
-  useEffect(() => {
-    try { sessionStorage.setItem("sf-results-expanded", expanded ? "1" : "0"); } catch { /* ignore */ }
-  }, [expanded]);
   const [variantIndexes, setVariantIndexes] = useState({});
   const [tailoringId, setTailoringId] = useState(defaultTierId);
-  const firstNewCardRef = useRef(null);
-  const focusNewCard = useRef(false);
   const [addedLooks, setAddedLooks] = useState({});
   const [quickViewId, setQuickViewId] = useState(null);
   const quickViewTrigger = useRef(null);
   const [handoff, setHandoff] = useState("");
   const followedId = openId;
-
-  useEffect(() => {
-    if (!expanded || !focusNewCard.current) return;
-    focusNewCard.current = false;
-    firstNewCardRef.current?.focus();
-  }, [expanded]);
 
   useEffect(() => {
     const resume = chosen && chosen.id === followedId;
@@ -1713,7 +1727,9 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
   const size = summary.sizeEstimate;
   const dates = summary.dates;
   const tailoring = CARD_TAILORING.find((item) => item.id === tailoringId) ?? null;
-  const visibleCount = expanded ? Math.min(recommendations.length, 9) : Math.min(3, recommendations.length);
+  // Every match shows, grouped by tier so it's clear which are best and which
+  // are less good. The best group's count is the number the hero headline uses.
+  const visibleCount = recommendations.length;
   const visibleRecommendations = recommendations.slice(0, visibleCount);
   const pinned = [chosenSuit, selected].filter((product, index, list) => (
     product && list.indexOf(product) === index && !visibleRecommendations.some((item) => item.id === product.id)
@@ -1970,133 +1986,103 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
         </p>
         <div className="results-stage">
           <div className="results-list" id="results-list">
-          <h2 className="section-title results-list-title">Your matches are in</h2>
-          {shownRecommendations.map((product, index) => {
+          {(() => {
+          const renderTile = (product) => {
             const { options, variantIndex, shown } = shownFor(product);
-            const open = product.id === openId;
             const isChosen = chosen?.id === product.id;
-            const label = toggleLabel(product);
-            const suitToggle = (
-              <button
-                className={`suit-expand-toggle${isChosen ? " is-selected" : ""}${open ? " is-open" : ""}`}
-                type="button"
-                aria-expanded={renting ? undefined : open}
-                aria-controls={renting ? undefined : `suit-expand-${product.id}`}
-                aria-pressed={renting ? isChosen : undefined}
-                aria-label={`${label}: ${product.brand} ${product.name}`}
-                onClick={() => toggleCard(product)}
-              >
-                <span>{label}</span>
-                {isChosen && (
-                  <svg className="suit-expand-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-              </button>
-            );
             return (
+              <li key={product.id}>
               <article
-                className={`suit-card${isChosen ? " is-chosen" : ""}`}
-                key={product.id}
-                tabIndex={index === 3 ? -1 : undefined}
-                ref={index === 3 ? firstNewCardRef : undefined}
+                className={`result-tile${isChosen ? " is-chosen" : ""}`}
+                onClick={(event) => {
+                  // The whole card opens the PDP, except the color swatches,
+                  // which switch the photo in place like prod.
+                  if (event.target.closest(".result-tile-swatches, .result-tile-media")) return;
+                  onViewDetails?.(product.id, shown?.colorKey);
+                }}
               >
-                <div className="suit-card-face">
-                  <div className="suit-row">
-                    <div className="suit-card-media">
-                      <div className="product-image">
-                        <img src={shown.image} alt="" />
-                      </div>
-                      <div className="suit-badges suit-badges-on-photo">
-                        <MatchBadge badge={product.badge} />
-                      </div>
-                    </div>
-                    <div className="suit-card-body">
-                      <div className="suit-card-topbar">
-                        <div className="suit-badges">
-                          <MatchBadge badge={product.badge} />
-                        </div>
-                      </div>
-                      <div className="suit-card-info">
-                        <div className="suit-card-copy">
-                          {options.length > 0 && (
-                            <div className="color-swatches" role="group" aria-label="Colors">
-                              {options.map((option, optionIndex) => (
-                                <button
-                                  key={`${option.colorKey}-${optionIndex}`}
-                                  type="button"
-                                  className={optionIndex === variantIndex ? "color-swatch is-selected" : "color-swatch"}
-                                  aria-label={optionIndex === variantIndex ? `${option.color}, selected` : option.color}
-                                  aria-pressed={optionIndex === variantIndex}
-                                  onClick={() => chooseVariant(product, optionIndex)}
-                                >
-                                  <span style={{ background: SWATCH_HEX[option.colorKey] ?? "#888" }} />
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                          <div className="suit-card-names">
-                            <p className="product-brand">{product.brand}</p>
-                            <h3 className="product-title">{product.name}</h3>
-                          </div>
-                          {renting && (
-                            <p className="product-meta">{RENTAL_TYPE_NAMES[product.type]} · Sizes confirmed at your fitting</p>
-                          )}
-                          {product.rating != null && (
-                            <p className="product-rating suit-rating">
-                              <svg className="star is-on" viewBox="0 0 20 20" aria-hidden="true">
-                                <path d="M10 1.6 12.5 7l5.9.6-4.4 3.9 1.3 5.8L10 14.6 4.7 17.3 6 11.5 1.6 7.6 7.5 7 10 1.6z" />
-                              </svg>
-                              <span>{product.rating.toFixed(1)} ({product.reviews.toLocaleString("en-US")})</span>
-                            </p>
-                          )}
-                          <p className="match-why">Why it&apos;s a match</p>
-                          <MatchChecks badge={product.badge} />
-                        </div>
-                        <div className="suit-price-col">
-                          <div className="suit-price-stack">
-                            <p className="suit-price">
-                              <strong>{formatPrice(product.price)}</strong>
-                              {product.compareAt && <s>{formatPrice(product.compareAt)}</s>}
-                            </p>
-                            {product.compareAt && <p className="suit-clearance">Clearance</p>}
-                          </div>
-                          {suitToggle}
-                        </div>
+                <button
+                  className="result-tile-media"
+                  type="button"
+                  aria-label={`View details: ${product.brand} ${product.name}`}
+                  onClick={() => onViewDetails?.(product.id, shown?.colorKey)}
+                >
+                  <img src={shown.image} alt="" loading="lazy" />
+                  <MatchBadge badge={product.badge} className="result-tile-badge" />
+                </button>
+                <div className="result-tile-copy">
+                  <p className="result-tile-price">
+                    <strong>{formatPrice(product.price)}</strong>
+                    {product.compareAt && <s>{formatPrice(product.compareAt)}</s>}
+                    {product.compareAt && <span className="result-tile-sale">Clearance</span>}
+                  </p>
+                  <p className="result-tile-brand">{product.brand}</p>
+                  <h3 className="result-tile-name">{product.name}</h3>
+                  {options.length > 0 && (
+                    <div className="result-tile-swatches" role="group" aria-label="Colors">
+                      {options.map((option, optionIndex) => (
                         <button
-                          className="suit-details-link"
+                          key={`${option.colorKey}-${optionIndex}`}
                           type="button"
-                          onClick={() => onViewDetails?.(product.id, shown?.colorKey)}
+                          className={optionIndex === variantIndex ? "color-swatch is-selected" : "color-swatch"}
+                          aria-label={optionIndex === variantIndex ? `${option.color}, selected` : option.color}
+                          aria-pressed={optionIndex === variantIndex}
+                          onClick={() => chooseVariant(product, optionIndex)}
                         >
-                          View More Details
+                          <span style={{ background: SWATCH_HEX[option.colorKey] ?? "#888" }} />
                         </button>
-                      </div>
+                      ))}
                     </div>
-                  </div>
+                  )}
+                  {renting && (
+                    <p className="result-tile-meta">{RENTAL_TYPE_NAMES[product.type]} · Sizes confirmed at your fitting</p>
+                  )}
+                  {product.rating != null && (
+                    <p className="result-tile-rating">
+                      <svg className="result-tile-star" viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="M10 1.6 12.5 7l5.9.6-4.4 3.9 1.3 5.8L10 14.6 4.7 17.3 6 11.5 1.6 7.6 7.5 7 10 1.6z" />
+                      </svg>
+                      <span>{product.rating.toFixed(1)} ({product.reviews.toLocaleString("en-US")})</span>
+                    </p>
+                  )}
+                  <p className="result-tile-why">Why it&apos;s a match</p>
+                  <MatchChecks badge={product.badge} compact />
                 </div>
               </article>
+              </li>
             );
-          })}
+          };
+          const noun = renting ? "look" : "suit";
+          const tiers = [
+            { tier: "best", title: "Best matches", note: `Your fit, plus most of what you asked for` },
+            { tier: "good", title: "Good matches", note: `Your fit, with fewer of your other picks` },
+            { tier: "partial", title: "Partial matches", note: `Close, but the size or fit is different` },
+          ];
+          return (
+            <>
+              {tiers.map(({ tier, title, note }) => {
+                const items = shownRecommendations.filter((product) => (product.badge?.tier ?? "partial") === tier);
+                if (!items.length) return null;
+                const count = `${items.length} ${items.length === 1 ? noun : `${noun}s`}`;
+                return (
+                  <section className="results-grid-section" aria-labelledby={`results-${tier}-title`} key={tier}>
+                    <div className="results-grid-head">
+                      <div>
+                        <h2 id={`results-${tier}-title`} className="section-title results-list-title">{title}</h2>
+                        <p className="results-grid-note">{note}</p>
+                      </div>
+                      <p className="results-grid-count">{count}</p>
+                    </div>
+                    <ul className="results-grid">
+                      {items.map((product) => renderTile(product))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </>
+          );
+          })()}
 
-            {moreMode === "toggle" && recommendations.length > 3 && (
-              <div className="more-matches-row">
-                <button
-                  className={`more-matches${expanded ? " is-less" : ""}`}
-                  type="button"
-                  onClick={() => {
-                    if (expanded) {
-                      setExpanded(false);
-                      return;
-                    }
-                    focusNewCard.current = true;
-                    setExpanded(true);
-                  }}
-                >
-                  <span className="more-matches-label">{expanded ? "View less" : "View more products"}</span>
-                  {!expanded && <PlusIcon />}
-                </button>
-              </div>
-            )}
             {moreMode === "link" && !renting && (
               <button className="more-matches" type="button" onClick={onSeeAll}>
                 See all quiz matches

@@ -553,6 +553,10 @@ export default function App() {
   }
 
   function continueQuiz() {
+    if (state.editing?.single) {
+      setState((previous) => ({ ...previous, screen: "results", editing: null }));
+      return;
+    }
     const nextFlow = getQuestionFlow(answers);
     const index = nextFlow.indexOf(currentId);
     if (index === nextFlow.length - 1) {
@@ -563,7 +567,7 @@ export default function App() {
   }
 
   function goBack() {
-    if (currentIndex <= 0) {
+    if (currentIndex <= 0 || state.editing?.single) {
       setState(leaveQuiz);
       return;
     }
@@ -577,11 +581,20 @@ export default function App() {
 
   // Editing from results keeps a copy of the answers. Closing the quiz before
   // finishing puts the shopper back on their results, unchanged.
-  function editAnswers(questionId) {
+  // With { single: true }, only that one question opens, and finishing it goes
+  // straight back to the results instead of continuing through the quiz.
+  function editAnswers(questionId, { single = false } = {}) {
     setState((previous) => {
       const nextFlow = getQuestionFlow(previous.answers);
-      const currentId = typeof questionId === "string" && nextFlow.includes(questionId) ? questionId : "occasion";
-      return { ...previous, screen: "question", currentId, entry: null, editing: { answers: previous.answers } };
+      const known = typeof questionId === "string" && nextFlow.includes(questionId);
+      const currentId = known ? questionId : "occasion";
+      return {
+        ...previous,
+        screen: "question",
+        currentId,
+        entry: null,
+        editing: { answers: previous.answers, single: single && known },
+      };
     });
   }
 
@@ -604,21 +617,17 @@ export default function App() {
     }));
   }, []);
 
-  // Desktop: the PDP opens in a new tab. Phones: same tab, and the browser Back
+  // The PDP opens in the same tab on every screen size, and the browser Back
   // button returns to the same spot on the results.
   function openProduct(productId, colorKey) {
     const url = new URL(window.location.href);
     url.searchParams.set("product", productId);
     if (colorKey) url.searchParams.set("color", colorKey);
     else url.searchParams.delete("color");
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      try { sessionStorage.setItem(RESULTS_SCROLL_KEY, String(window.scrollY)); } catch { /* ignore */ }
-      window.history.pushState({ sfProduct: true }, "", url.toString());
-      setState((previous) => ({ ...previous, screen: "product", productId, productColorKey: colorKey ?? null }));
-      window.scrollTo(0, 0);
-      return;
-    }
-    window.open(url.toString(), "_blank", "noopener,noreferrer");
+    try { sessionStorage.setItem(RESULTS_SCROLL_KEY, String(window.scrollY)); } catch { /* ignore */ }
+    window.history.pushState({ sfProduct: true }, "", url.toString());
+    setState((previous) => ({ ...previous, screen: "product", productId, productColorKey: colorKey ?? null }));
+    window.scrollTo(0, 0);
   }
 
   function backToResults() {
@@ -680,7 +689,8 @@ export default function App() {
   const usuallyFine = currentQuestion?.type === "multi"
     && Array.isArray(answers[currentId])
     && answers[currentId].includes("none");
-  const stepLabel = screen === "question" && totalQuestions > 0
+  const editingOne = Boolean(state.editing?.single);
+  const stepLabel = screen === "question" && totalQuestions > 0 && !editingOne
     ? `Step ${currentIndex + 1} of ${totalQuestions}`
     : undefined;
 
@@ -789,7 +799,7 @@ export default function App() {
           disabled={!isAnswered(currentQuestion, answers)}
           onClick={continueQuiz}
         >
-          {currentIndex === flow.length - 1 ? "See recommendations" : "Next"}
+          {editingOne ? "Update results" : currentIndex === flow.length - 1 ? "See recommendations" : "Next"}
         </button>
       </div>
       </div>

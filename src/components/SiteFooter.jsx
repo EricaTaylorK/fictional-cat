@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "../site-footer.css";
 
 const COLUMNS = [
   { title: "Company", links: ["The MW Story", "Careers", "Investor Relations", "Store Locator"] },

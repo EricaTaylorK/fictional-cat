@@ -75,10 +75,12 @@ describe("height and weight in the quiz", () => {
     expect(personal.lines[0].value).toBe(`4'2" · 180 lb · Waist 50"`);
     expect(personal.lines[0].value).not.toMatch(/Age/);
     const measured = groups.find((group) => group.id === "size-fit");
-    expect(measured.lines).toEqual([
-      { label: "Jacket", value: "40 Regular" },
-      { label: "Fit Preference", value: "Classic Fit" },
-    ]);
+    expect(measured.lines).toEqual([{ label: "Jacket", value: "40 Regular" }]);
+    expect(groups.find((group) => group.id === "fit-preference")).toEqual({
+      id: "fit-preference",
+      label: "Fit Preference",
+      lines: [{ value: "Classic Fit" }],
+    });
     expect(groups.some((group) => group.id === "categories")).toBe(false);
     expect(groups.find((group) => group.label === "Occasion")?.lines[0].value).toBe("Funeral");
     expect(groups.find((group) => group.label === "Colors")?.lines[0].value).toBe("Earth tones");

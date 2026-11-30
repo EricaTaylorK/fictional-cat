@@ -1,0 +1,232 @@
+/* Site footer. Imported by SiteFooter.jsx so every page that renders the footer gets these styles. */
+
+.site-footer {
+  background: var(--color-neutral-white);
+  color: #3a3a3a;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.footer-referral {
+  background: #001e56;
+  color: var(--color-neutral-white);
+}
+
+.footer-referral-inner {
+  display: grid;
+  gap: 16px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 30px 24px;
+}
+
+.footer-referral h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+
+.footer-referral p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 28px;
+}
+
+.footer-referral button {
+  justify-self: start;
+  min-width: 230px;
+  padding: 16px 24px;
+  border: 1px solid #000c2c;
+  background: var(--color-neutral-white);
+  color: #000c2c;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.footer-main {
+  display: grid;
+  gap: 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 48px 24px 24px;
+}
+
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 24px;
+}
+
+.footer-col li { display: flex; line-height: 20px; }
+
+.footer-col ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-col-title {
+  margin: 0 0 24px;
+  color: #3a3a3a;
+}
+
+.footer-col a,
+.footer-legal-row a {
+  color: #747474;
+  text-decoration: none;
+}
+
+.footer-col a:hover,
+.footer-legal-row a:hover { text-decoration: underline; }
+
+.footer-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-social img { display: block; width: 16px; height: 16px; }
+
+.footer-social img.is-x { box-sizing: border-box; padding: 2px 2.26px 2px 2px; }
+
+.footer-optin {
+  grid-column: 1 / -1;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  max-width: 440px;
+}
+
+.footer-optin .footer-col-title { margin: 0; }
+
+.footer-field {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 12px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  background: var(--color-neutral-white);
+}
+
+.footer-field:focus-within { border-color: #001e56; }
+
+.footer-field img { display: block; flex: none; width: 24px; height: 24px; }
+
+.footer-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: #232323;
+}
+
+.footer-field input::placeholder { color: #747474; opacity: 1; }
+
+.footer-texts {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 0;
+  color: #3a3a3a;
+}
+
+.footer-texts img { flex: none; transform: scaleY(-1); }
+
+.footer-texts span { padding-top: 9px; }
+
+.footer-texts a { color: inherit; text-decoration: underline; }
+
+.footer-legal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  color: #747474;
+}
+
+.footer-legal-item { display: inline-flex; align-items: center; gap: 8px; }
+
+.footer-legal-row a.is-strong {
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.footer-legal-row a.is-underlined {
+  color: #232323;
+  text-decoration: underline;
+}
+
+.footer-a11y-icons { display: inline-flex; align-items: center; }
+
+.footer-a11y-icons img { display: block; }
+
+.footer-a11y-digital {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid #e3e3e3;
+}
+
+.footer-bottom p {
+  margin: 0;
+  color: #747474;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+}
+
+.footer-bottom img { display: block; flex: none; width: 84px; height: 44px; object-fit: cover; }
+
+@media (min-width: 1024px) {
+  .footer-referral-inner {
+    grid-template-columns: auto 331px auto;
+    justify-content: space-between;
+    align-items: center;
+    height: 116px;
+    padding: 0 52px;
+  }
+
+  .footer-referral p { line-height: 24px; }
+
+  .footer-referral p { line-height: 28px; }
+
+  .footer-main { padding: 80px 52px 24px; }
+
+  .footer-links {
+    display: flex;
+    align-items: flex-start;
+    gap: 64px;
+  }
+
+  .footer-col { width: 160px; }
+
+  .footer-optin { grid-column: auto; flex: 0 1 440px; }
+
+  .footer-optin .footer-col-title { width: 384px; }
+}
