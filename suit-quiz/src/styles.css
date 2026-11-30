@@ -4269,6 +4269,16 @@ h2 {
   overflow: hidden;
 }
 
+/* Icon placeholder tile: stands in for every option icon until final art is ready. */
+.option-icon-slot {
+  background: #e3e8f2;
+  border-radius: 20%;
+  display: block;
+  flex: 0 0 auto;
+  height: 48px;
+  width: 48px;
+}
+
 .quiz-slide .option-palette {
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 50%;
@@ -8764,7 +8774,9 @@ button.store-logo {
   }
 
   .quiz-slide .option-art:has(.option-icon),
-  .quiz-slide .option-icon {
+  .quiz-slide .option-art:has(.option-icon-slot),
+  .quiz-slide .option-icon,
+  .quiz-slide .option-icon-slot {
     border-radius: 12px;
   }
 
@@ -8788,11 +8800,11 @@ button.store-logo {
 .option-fit-name {
   display: block;
   margin-top: 2px;
-  color: #747474;
+  color: #5c5c5c;
   font-size: 14px;
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 20px;
 }
 
-.option-card[aria-pressed="true"] .option-fit-name { color: #1d52f5; }
+.option-card[aria-pressed="true"] .option-fit-name { color: #3a3a3a; }

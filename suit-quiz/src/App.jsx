@@ -7,7 +7,7 @@ import Results from "./components/Results.jsx";
 import SiteHeaderEntry from "./components/SiteHeaderEntry.jsx";
 import TextInput from "./components/TextInput.jsx";
 import { RENTAL_MIN_LEAD_DAYS, RENTAL_PACKAGES } from "./data/rentals.js";
-import { colorThemes, getQuestionFlow, occasionOptions, PLACEHOLDER_ICON, questions } from "./data/quizConfig.js";
+import { colorThemes, getQuestionFlow, occasionOptions, questions } from "./data/quizConfig.js";
 import { matchingSteps, matchingSubtext } from "./lib/matchingSteps.js";
 import { formatDate, quizCatalogIds, quizListingFilters, rentalDates, sizeList } from "./lib/recommendation.js";
 
@@ -92,7 +92,7 @@ function OptionCards({ options, isSelected, onPick, label, compact = false, clas
                 ))}
               </span>
             ) : (
-              <img className="option-icon" src={option.icon || PLACEHOLDER_ICON} alt="" />
+              <span className="option-icon-slot" aria-hidden="true" />
             )}
           </span>
           <span className="option-copy">
@@ -688,7 +688,7 @@ export default function App() {
     <section className="quiz-slide" aria-labelledby="question-title">
       <div className="quiz-slide-body">
       <div className="question-head">
-        {currentQuestion.icon && <img className="question-icon" src={currentQuestion.icon} alt="" />}
+        {currentQuestion.icon && <span className="question-icon option-icon-slot" aria-hidden="true" />}
         <div>
           {stepLabel && (
             <p className="question-eyebrow">
