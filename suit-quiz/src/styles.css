@@ -8725,3 +8725,19 @@ button.store-logo {
     display: none;
   }
 }
+
+/* Six fit options (live Fit filter) sit in one row on desktop. */
+@media (min-width: 1024px) {
+  .quiz-slide .option-cards:has(> :nth-child(6):last-child) {
+    flex-wrap: nowrap;
+    gap: 12px;
+    width: min(1120px, 100%);
+  }
+
+  .quiz-slide .option-cards:has(> :nth-child(6):last-child) .option-card {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    padding: 16px 12px;
+  }
+}

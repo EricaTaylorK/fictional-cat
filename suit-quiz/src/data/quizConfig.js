@@ -1,4 +1,4 @@
-import { products, SWATCH_HEX } from "./products.js";
+import { liveColor, products, SWATCH_HEX } from "./products.js";
 import { rentals } from "./rentals.js";
 
 // Stand-in for answer cards that do not have a finished icon yet.
@@ -47,6 +47,7 @@ export const questions = {
       { value: "close", label: "Close and sharp (Slim fit)", detail: "A trim shape that follows your frame, tapered through the sleeves and legs.", icon: "/icons/mw/sharp.png" },
       { value: "balanced", label: "Polished, with room to move (Modern fit)", detail: "A balanced cut with a little tapering and room through the body.", icon: "/icons/mw/balanced.png" },
       { value: "roomy", label: "Comfortable with room (Classic fit)", detail: "Room through the chest, seat, and legs, without looking loose.", icon: "/icons/mw/relaxed.png" },
+      { value: "relaxed", label: "Easy and unstructured (Relaxed fit)", detail: "A looser, easygoing shape with a softer drape through the body.", icon: "/icons/mw/relaxed.png" },
       { value: "executive", label: "Most room for comfort (Executive fit)", detail: "The roomiest cut, with extra room through the midsection and legs.", icon: "/icons/mw/relaxed.png" },
     ],
   },
@@ -71,12 +72,52 @@ export const questions = {
     help: "Pick all you like and we'll show those first. Open to anything? Skip this one.",
     type: "colors",
     skippable: true,
-    // Each card stores its own value in colors.prefer and expands to these catalog colors.
+    // Each card stores its own value in colors.prefer and expands to the live
+    // menswearhouse.com Color filter values (Black, Blue, Brown, Burgundy, Gray, Green,
+    // Orange, Pink, Red, Tan, White). Navy suits are filed under Blue, as on the live site.
     options: [
-      { value: "classics", label: "Classics", detail: "Navy, gray, and black.", colors: ["navy", "gray", "black"] },
-      { value: "earthTones", label: "Earth tones", detail: "Brown, tan, and sage.", colors: ["brown", "tan", "green"] },
-      { value: "richBold", label: "Rich and bold", detail: "Burgundy and royal blue.", colors: ["burgundy", "blue"] },
-      { value: "lightSoft", label: "Light and soft", detail: "White, cream, or pink.", colors: ["white", "pink"], displayColors: ["white", "cream", "pink"] },
+      { value: "classics", label: "Classics", detail: "Black, blue, and gray.", colors: ["black", "blue", "gray"], displayColors: ["black", "navy", "gray"] },
+      { value: "earthTones", label: "Earth tones", detail: "Brown, tan, and green.", colors: ["brown", "tan", "green"], displayColors: ["brown", "tan", "green"] },
+      { value: "richBold", label: "Rich and bold", detail: "Burgundy, red, and orange.", colors: ["burgundy", "red", "orange"], displayColors: ["burgundy", "red", "orange"] },
+      { value: "lightSoft", label: "Light and soft", detail: "White and pink.", colors: ["white", "pink"], displayColors: ["white", "pink"] },
+    ],
+  },
+  material: {
+    id: "material",
+    title: "How do you want it to feel?",
+    help: "Pick the one that sounds most like how and when you'll wear it. We'll match the fabric.",
+    type: "single",
+    skippable: true,
+    // Each card maps to the live menswearhouse.com Material filter values.
+    options: [
+      {
+        value: "wool-blend",
+        label: "Polished, all year (Wool blend)",
+        detail: "Breathes well, drapes cleanly, and shakes off wrinkles. Our go-to for work and most events.",
+        filters: ["wool-blend"],
+        icon: PLACEHOLDER_ICON,
+      },
+      {
+        value: "linen",
+        label: "Light and cool (Linen)",
+        detail: "Airy and breathable for summer and outdoor events. A few wrinkles are part of the look.",
+        filters: ["linen", "linen-blend"],
+        icon: PLACEHOLDER_ICON,
+      },
+      {
+        value: "cotton-blend",
+        label: "Soft and easygoing (Cotton blend)",
+        detail: "A relaxed, matte fabric that feels comfortable on warm days and dressed-down occasions.",
+        filters: ["cotton-blend"],
+        icon: PLACEHOLDER_ICON,
+      },
+      {
+        value: "polyester",
+        label: "Easy care, ready to go (Polyester)",
+        detail: "Holds its shape, resists wrinkles, and travels well. Easy on the budget, too.",
+        filters: ["polyester", "polyester-blend"],
+        icon: PLACEHOLDER_ICON,
+      },
     ],
   },
   measurementKnowledge: {
@@ -215,30 +256,20 @@ export const questions = {
     help: "We ask so we can show suits in this range first.",
     type: "single",
     options: [
-      { value: "under-250", label: "Under $250", icon: PLACEHOLDER_ICON },
-      { value: "250-400", label: "$250–$400", icon: PLACEHOLDER_ICON },
-      { value: "400-600", label: "$400–$600", icon: PLACEHOLDER_ICON },
-      { value: "over-600", label: "$600+", icon: PLACEHOLDER_ICON },
+      // Ranges match the live menswearhouse.com Price filter (Under $50 and $50–$100 share one card).
+      { value: "under-100", label: "Under $100", icon: PLACEHOLDER_ICON },
+      { value: "100-250", label: "$100–$250", icon: PLACEHOLDER_ICON },
+      { value: "250-500", label: "$250–$500", icon: PLACEHOLDER_ICON },
+      { value: "above-500", label: "$500+", icon: PLACEHOLDER_ICON },
       { value: "flexible", label: "Flexible for the right fit", icon: PLACEHOLDER_ICON },
     ],
   },
 };
 
-export function getQuestionFlow(answers) {
-  const renting = answers.mode === "rent";
-  const start = renting
-    ? ["mode", "occasion", "eventDate", "pieces", "feel", "colors", "height", "measurementKnowledge"]
-    : ["mode", "occasion", "feel", "colors", "height", "measurementKnowledge"];
-  const end = renting ? [] : ["tailoring", "budget"];
-  const unknown = answers.unknownSizes ?? {};
-  const estimate = unknown.chest || unknown.waist ? ["everydaySizes"] : [];
-  if (answers.measurementKnowledge === "yes" || answers.measurementKnowledge === "some") {
-    return [...start, "measurements", ...estimate, "fitIssues", "pantsFit", ...end];
-  }
-  if (answers.measurementKnowledge === "no") {
-    return [...start, "everydaySizes", "fitIssues", "pantsFit", ...end];
-  }
-  return start;
+// Suit Finder v3 is buy-only and short: Occasion, Fit, Colors, Material, Budget.
+// Buy or Rent, rental steps, height and weight, sizes, fit issues, and tailoring are removed.
+export function getQuestionFlow() {
+  return ["occasion", "feel", "colors", "material", "budget"];
 }
 
 export function occasionOptions(question, answers) {
@@ -302,7 +333,7 @@ function visibleCopy(option) {
 
 function catalogColors(mode) {
   const items = mode === "rent" ? rentals : products.flatMap((product) => [product, ...(product.variants ?? [])]);
-  return new Set(items.map((item) => item.colorKey));
+  return new Set(items.map((item) => liveColor(item.colorKey)));
 }
 
 export function colorThemes(mode) {

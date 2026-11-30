@@ -282,3 +282,102 @@
     margin-top: 0;
   }
 }
+
+/* Entry card (Figma A · Entry card — Mobile, 343×428): nav drawer, listing grid,
+   and the homepage banner on phones. Badge sits above the illustration. */
+.sf-entry-sparkle-img { display: none; flex: none; width: 13px; height: 16px; }
+
+.sf-entry--card {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  aspect-ratio: auto;
+  min-height: 428px;
+  padding: 24px 16px;
+  border-radius: 8px;
+}
+
+.sf-entry--card .sf-entry-copy { display: contents; }
+
+.sf-entry--card .sf-entry-badge {
+  order: 1;
+  justify-content: center;
+  height: 32px;
+  color: #232323;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 14px;
+}
+
+.sf-entry--card .sf-entry-mark {
+  width: 32px;
+  height: 32px;
+  background: #010962;
+  font-size: 10px;
+}
+
+.sf-entry--card .sf-entry-art {
+  order: 2;
+  width: 137px;
+  height: 132px;
+  aspect-ratio: auto;
+}
+
+.sf-entry--card .sf-entry-title {
+  order: 3;
+  align-self: stretch;
+  margin-bottom: -8px;
+  color: #001e56;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  line-height: 32px;
+}
+
+.sf-entry--card .sf-entry-lede {
+  order: 4;
+  align-self: stretch;
+  color: #000;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.sf-entry--card .sf-entry-cta {
+  order: 5;
+  align-self: stretch;
+  height: 48px;
+  min-height: 48px;
+  margin-top: 0;
+  padding: 0 32px;
+  border-radius: 0;
+  background: #001e56;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 16px;
+}
+
+.sf-entry--card .sf-entry-sparkle { display: none; }
+.sf-entry--card .sf-entry-sparkle-img { display: block; }
+
+@media (max-width: 767px) {
+  .sf-entry--slim {
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    aspect-ratio: auto;
+    padding: 24px 16px;
+    border-radius: 8px;
+  }
+
+  .sf-entry--slim .sf-entry-copy { display: contents; }
+  .sf-entry--slim .sf-entry-badge { order: 1; justify-content: center; height: 32px; color: #232323; font-size: 11px; letter-spacing: 0.4px; }
+  .sf-entry--slim .sf-entry-mark { width: 32px; height: 32px; background: #010962; font-size: 10px; }
+  .sf-entry--slim .sf-entry-art { order: 2; width: 137px; height: 132px; aspect-ratio: auto; }
+  .sf-entry--slim .sf-entry-title { order: 3; align-self: stretch; margin-bottom: -8px; font-size: 24px; font-weight: 500; letter-spacing: 0.5px; line-height: 32px; }
+  .sf-entry--slim .sf-entry-lede { order: 4; align-self: stretch; color: #000; font-size: 16px; line-height: 24px; }
+  .sf-entry--slim .sf-entry-cta { order: 5; align-self: stretch; margin-top: 0; border-radius: 0; font-size: 12px; letter-spacing: 0.6px; }
+  .sf-entry--slim .sf-entry-sparkle { display: none; }
+  .sf-entry--slim .sf-entry-sparkle-img { display: block; }
+}

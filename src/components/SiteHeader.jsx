@@ -8,15 +8,18 @@ const FADE_MS = 170;
 
 const DEPARTMENTS = [
   { id: "suits", label: "Suits", shopAll: "Shop All Suits", destination: "sale" },
-  { id: "sport-coats", label: "Sport Coats", shopAll: "Shop all Sport Coats", destination: "sale" },
-  { id: "shirts", label: "Shirts", shopAll: "Shop all Shirts", destination: "sale" },
-  { id: "jackets", label: "Jackets & Sweaters", shopAll: "Shop all Jackets & Sweaters", destination: "sale" },
+  { id: "sport-coats", label: "Sport Coats & Blazers", shopAll: "Shop all Sport Coats & Blazers", destination: "sale" },
+  { id: "dress-shirts", label: "Dress Shirts", shopAll: "Shop all Dress Shirts", destination: "sale" },
   { id: "pants", label: "Pants", shopAll: "Shop all Pants", destination: "sale" },
   { id: "shoes", label: "Shoes", shopAll: "Shop all Shoes", destination: "sale" },
+  { id: "outerwear", label: "Outerwear", shopAll: "Shop all Outerwear", destination: "sale" },
   { id: "accessories", label: "Accessories", shopAll: "Shop all Accessories", destination: "sale" },
-  { id: "trending", label: "Trending", shopAll: "Shop all Trending", destination: "sale" },
-  { id: "sale", label: "Sale", shopAll: "Shop all Sale", destination: "sale" },
+  { id: "casual", label: "Casual", shopAll: "Shop all Casual", destination: "sale" },
+  { id: "brands", label: "Brands", shopAll: "Shop all Brands", destination: "sale" },
+  { id: "wedding", label: "Wedding", shopAll: "Shop the Wedding Shop", destination: "sale" },
+  { id: "featured", label: "Featured", shopAll: "Shop all Featured", destination: "sale" },
   { id: "rental", label: "Rental", shopAll: "Shop all Rental", destination: "look" },
+  { id: "sale", label: "Sale", shopAll: "Shop all Sale", destination: "sale" },
 ];
 
 const SUITS_MENU = [
@@ -37,7 +40,6 @@ const SUITS_MENU = [
 const MENU_MAX_WIDTH = 1280;
 const COLUMN_PAD = 52;
 
-const UTILITIES = ["Find a Store", "Sign In"];
 
 function accountLabel(name) {
   const text = String(name).trim();
@@ -152,7 +154,7 @@ export default function SiteHeader({ search, onSearch, onNavigate, onFindSuit, c
   }, [openId]);
 
   useLayoutEffect(() => {
-    if (!desktop || !openId) return undefined;
+    if (!desktop || !openId || (shownId || openId) === "suits") return undefined;
     const drawer = drawerRef.current;
     function align() {
       const suits = buttonRefs.current.suits;
@@ -336,8 +338,9 @@ export default function SiteHeader({ search, onSearch, onNavigate, onFindSuit, c
     <header className="site-header">
       <div className="promo">
         <p>
-          New markdowns — clearance up to 70% off original prices |{" "}
-          <button type="button" className="promo-link" onClick={() => go("sale")}>Shop now &gt;</button>
+          <button type="button" className="promo-link" onClick={() => go("sale")}>
+            Clearance up to 70% Off Original Prices | Shop Now &gt;
+          </button>
         </p>
       </div>
 
@@ -348,7 +351,6 @@ export default function SiteHeader({ search, onSearch, onNavigate, onFindSuit, c
               <img src="/mw-logo.svg" alt="" />
             </button>
             <form className="header-search" role="search" onSubmit={(event) => event.preventDefault()}>
-              <SearchIcon />
               <input
                 type="search"
                 value={search}
@@ -356,24 +358,30 @@ export default function SiteHeader({ search, onSearch, onNavigate, onFindSuit, c
                 placeholder="What are you looking for?"
                 aria-label="Search"
               />
-              <button type="submit">Search</button>
+              <button type="submit" aria-label="Search">
+                <img src="/icons/site/nav-search.svg" alt="" width="24" height="24" />
+              </button>
             </form>
             <div className="header-links">
               <button type="button" className="text-link">
-                <PinIcon />
+                <img src="/icons/site/nav-pin.svg" alt="" width="24" height="24" />
                 Find a Store
               </button>
               {accountName ? (
-                <a className="text-link account-name" href="/myAccount">
+                <a className="account-btn account-name" href="/myAccount">
+                  <img src="/icons/site/nav-profile.svg" alt="" width="24" height="24" />
                   <span className="account-name-text">{accountLabel(accountName)}</span>
+                  <img src="/icons/site/nav-chevron-down.svg" alt="" width="24" height="24" />
                 </a>
               ) : (
-                <button type="button" className="text-link">
-                  Sign In
+                <button type="button" className="account-btn">
+                  <img src="/icons/site/nav-profile.svg" alt="" width="24" height="24" />
+                  Sign in
+                  <img src="/icons/site/nav-chevron-down.svg" alt="" width="24" height="24" />
                 </button>
               )}
-              <button type="button" className="icon-btn" aria-label="Bag">
-                <BagIcon />
+              <button type="button" className="icon-btn bag-btn" aria-label="Bag">
+                <img src="/icons/site/nav-bag.svg" alt="" width="24" height="24" />
               </button>
             </div>
           </div>
@@ -391,12 +399,19 @@ export default function SiteHeader({ search, onSearch, onNavigate, onFindSuit, c
                   onMouseEnter={() => onL1Enter(item.id)}
                   onMouseLeave={() => onL1Leave(item.id)}
                 >
+                  {item.id === "sale" && <img src="/icons/site/nav-sale-tag.svg" alt="" width="24" height="24" />}
                   {item.label}
                 </button>
               ))}
             </nav>
             {openId && active && (
-              <div className="dept-drawer" id="dept-drawer" role="region" aria-label={active.label} ref={drawerRef}>
+              <div
+                className={`dept-drawer${active.id === "suits" ? " dept-drawer--full" : ""}`}
+                id="dept-drawer"
+                role="region"
+                aria-label={active.label}
+                ref={drawerRef}
+              >
                 <div className={`dept-panel${phase === "out" ? " is-out" : ""}`}>
                   <div className="dept-main">
                     {active.id === "suits" && (
@@ -415,10 +430,12 @@ export default function SiteHeader({ search, onSearch, onNavigate, onFindSuit, c
                         ))}
                       </div>
                     )}
-                    <button type="button" className="dept-shopall" onClick={() => go(active.destination)}>
-                      <span>{active.shopAll}</span>
-                      <ArrowIcon />
-                    </button>
+                    <div className="dept-footer">
+                      <button type="button" className="dept-shopall" onClick={() => go(active.destination)}>
+                        <span>{active.shopAll}</span>
+                        <ArrowIcon />
+                      </button>
+                    </div>
                   </div>
                   {active.id === "suits" && (
                     <div className="dept-promos">
@@ -534,17 +551,18 @@ function MobilePanel({ department, backRef, onBack, onGo, onFindSuit, accountNam
   const suits = department.id === "suits";
   return (
     <div className="mobile-panel" id="mobile-dept-panel" role="region" aria-label={department.label}>
-      <button ref={backRef} type="button" className="mobile-back" onClick={onBack}>
-        <ChevronLeftIcon />
-        Back
-      </button>
-      <button type="button" className="dept-shopall" onClick={() => onGo(department.destination)}>
-        <span>{department.shopAll}</span>
-        <ArrowIcon />
-      </button>
+      <div className="mobile-panel-head">
+        <button ref={backRef} type="button" className="mobile-back" aria-label="Back to departments" onClick={onBack}>
+          <ChevronLeftIcon />
+        </button>
+        <p className="mobile-panel-title">{department.label}</p>
+        <button type="button" className="mobile-shopall" onClick={() => onGo(department.destination)}>
+          {department.shopAll}
+        </button>
+      </div>
       {suits && SUITS_MENU.map((column) => (
         <div key={column.title} className="mobile-group">
-          <p className="dept-kicker">{column.title}</p>
+          <p className="mobile-group-title">{column.title}</p>
           {column.links.map((link) => (
             <button key={link} type="button" className="dept-link" onClick={() => onGo("sale")}>{link}</button>
           ))}
@@ -560,18 +578,66 @@ function MobilePanel({ department, backRef, onBack, onGo, onFindSuit, accountNam
   );
 }
 
+const ACCOUNT_LINKS = [
+  { id: "account", label: "Sign In or Create an Account", icon: <img src="/icons/site/nav-profile.svg" alt="" width="24" height="24" /> },
+  { id: "rewards", label: "Perfect Fit® Rewards", note: "Join to get free standard shipping, no minimum!", icon: <GiftIcon /> },
+  { id: "saved", label: "Saved Items", icon: <HeartIcon /> },
+  { id: "track", label: "Track my Order", icon: <TruckIcon /> },
+  { id: "contact", label: "Contact Us", icon: <MailIcon /> },
+];
+
 function MobileUtilities({ accountName }) {
   return (
     <div className="mobile-utilities">
-      {UTILITIES.map((label) => (
-        label === "Sign In" && accountName ? (
-          <a key={label} className="mobile-utility" href="/myAccount">{accountLabel(accountName)}</a>
+      {ACCOUNT_LINKS.map((item) => {
+        const label = item.id === "account" && accountName ? accountLabel(accountName) : item.label;
+        const content = (
+          <>
+            <span className="mobile-utility-icon" aria-hidden="true">{item.icon}</span>
+            <span className="mobile-utility-text">
+              {label}
+              {item.note && <small>{item.note}</small>}
+            </span>
+          </>
+        );
+        return item.id === "account" && accountName ? (
+          <a key={item.id} className="mobile-utility" href="/myAccount">{content}</a>
         ) : (
-          <button key={label} type="button" className="mobile-utility">{label}</button>
-        )
-      ))}
+          <button key={item.id} type="button" className="mobile-utility">{content}</button>
+        );
+      })}
     </div>
   );
+}
+
+function GiftIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4.5 9.5h15v3h-15zM5.5 12.5h13V20h-13zM12 9.5V20M12 9.5S10.8 5 8.6 5C7 5 6.6 7.3 8.2 8.3c1.1.8 3.8 1.2 3.8 1.2zm0 0s1.2-4.5 3.4-4.5c1.6 0 2 2.3.4 3.3-1.1.8-3.8 1.2-3.8 1.2z" fill="none" stroke="#3A3A3A" strokeWidth="1" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 19.5s-7.5-4.4-7.5-9.6C4.5 7.4 6.4 5.5 8.7 5.5c1.5 0 2.7.8 3.3 2 .6-1.2 1.8-2 3.3-2 2.3 0 4.2 1.9 4.2 4.4 0 5.2-7.5 9.6-7.5 9.6z" fill="none" stroke="#3A3A3A" strokeWidth="1" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function TruckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 7.5h10v9h-10zM13.5 10.5h4l3 3v3h-7z" fill="none" stroke="#3A3A3A" strokeWidth="1" strokeLinejoin="round" />
+      <circle cx="7" cy="17.5" r="1.5" fill="#fff" stroke="#3A3A3A" strokeWidth="1" />
+      <circle cx="17" cy="17.5" r="1.5" fill="#fff" stroke="#3A3A3A" strokeWidth="1" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return <img src="/icons/site/footer-email.svg" alt="" width="24" height="24" />;
 }
 
 function ArrowIcon() {
@@ -620,20 +686,6 @@ function BagIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M6.5 8h11l-.7 12H7.2L6.5 8z" fill="none" stroke="currentColor" strokeWidth="1.4" />
       <path d="M9 8V6.8a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" strokeWidth="1.4" />
-    </svg>
-  );
-}
-
-function PinIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
 }

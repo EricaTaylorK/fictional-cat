@@ -50,7 +50,7 @@ export default function ProductGridEntry({
         initialFilters={initialFilters}
         quizMatchIds={quizMatchIds}
         onNavigate={(next) => onNavigateRef.current?.(next)}
-        onTakeQuiz={() => onTakeQuizRef.current()}
+        onTakeQuiz={(source) => onTakeQuizRef.current(typeof source === "string" ? source : undefined)}
         onBackToQuiz={onBackRef.current ? () => onBackRef.current() : undefined}
       />
     );

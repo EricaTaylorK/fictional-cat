@@ -105,6 +105,7 @@ export function fitProfileRows({ answers, renting, size, fitName }) {
     quizOptionLabel(questions.occasion, answers.occasion, answers) ? { label: "Occasion", value: quizOptionLabel(questions.occasion, answers.occasion, answers) } : null,
     colorAnswerLabel(answers.colors?.prefer) ? { label: "Colors", value: colorAnswerLabel(answers.colors.prefer) } : null,
     colorAnswerLabel(answers.colors?.avoid) ? { label: "Colors to avoid", value: colorAnswerLabel(answers.colors.avoid) } : null,
+    quizOptionLabel(questions.material, answers.material) ? { label: "Material", value: quizOptionLabel(questions.material, answers.material) } : null,
     quizOptionLabel(questions.budget, answers.budget) ? { label: "Budget", value: quizOptionLabel(questions.budget, answers.budget) } : null,
     quizOptionLabel(questions.tailoring, answers.tailoring) ? { label: "Tailoring", value: quizOptionLabel(questions.tailoring, answers.tailoring) } : null,
     event ? { label: "Event date", value: event } : null,

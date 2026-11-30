@@ -39,15 +39,8 @@ describe("height and weight answers", () => {
 });
 
 describe("height and weight in the quiz", () => {
-  it("is one question that asks for both, right before the size question", () => {
-    expect(questions.height.title).toMatch(/height and weight/i);
-    expect(questions.height.help).toMatch(/jacket and pant length/i);
-    expect(questions.height.help).toMatch(/size estimate/i);
-    for (const mode of ["buy", "rent"]) {
-      const flow = getQuestionFlow({ mode, measurementKnowledge: "no" });
-      expect(flow.filter((id) => id === "height")).toHaveLength(1);
-      expect(flow.indexOf("measurementKnowledge")).toBe(flow.indexOf("height") + 1);
-    }
+  it("is no longer part of the v3 quiz flow", () => {
+    expect(getQuestionFlow({ measurementKnowledge: "no" })).not.toContain("height");
   });
 
   it("keeps the length estimate working from saved inches", () => {
@@ -69,7 +62,7 @@ describe("height and weight in the quiz", () => {
         weight: 180,
         feel: "roomy",
         occasion: "funeral",
-        budget: "400-600",
+        budget: "250-500",
         tailoring: "consider",
         colors: { prefer: ["earthTones"] },
         measurements: { jacket: "40R", waist: "50" },
@@ -89,7 +82,7 @@ describe("height and weight in the quiz", () => {
     expect(groups.some((group) => group.id === "categories")).toBe(false);
     expect(groups.find((group) => group.label === "Occasion")?.lines[0].value).toBe("Funeral");
     expect(groups.find((group) => group.label === "Colors")?.lines[0].value).toBe("Earth tones");
-    expect(groups.find((group) => group.label === "Budget")?.lines[0].value).toBe("$400–$600");
+    expect(groups.find((group) => group.label === "Budget")?.lines[0].value).toBe("$250–$500");
     expect(groups.find((group) => group.label === "Tailoring")?.lines[0].value).toBe("Yes, suggest tailoring");
     expect(groups.some((group) => /shirt|outerwear|casual/i.test(`${group.label} ${group.lines.map((line) => line.value).join(" ")}`))).toBe(false);
   });

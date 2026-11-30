@@ -56,6 +56,7 @@ function SuitFinderEntry({ variant, entrypoint, priority = false, onActivate }) 
       </span>
       <span className="sf-entry-cta">
         <SparkleIcon />
+        <img className="sf-entry-sparkle-img" src="/icons/site/sparkle-button.svg" alt="" width="13" height="16" />
         {COPY.cta}
       </span>
     </a>

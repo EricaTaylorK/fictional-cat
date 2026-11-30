@@ -33,7 +33,16 @@ export const SWATCH_HEX = {
   pink: "#e6c3c6",
   white: "#f7f5f2",
   cream: "#f0e0c0",
+  red: "#c8102e",
+  orange: "#d9822b",
 };
+
+// Live menswearhouse.com color filter files navy suits under Blue.
+export const COLOR_FAMILY = { navy: "blue" };
+
+export function liveColor(key) {
+  return COLOR_FAMILY[key] ?? key;
+}
 
 // Placeholder days until real tailoring turnaround times are set.
 export const TAILORING_TURNAROUND = {

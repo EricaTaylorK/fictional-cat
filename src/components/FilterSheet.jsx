@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { COLORS, FACETS, PRICE_RANGES } from "../data/catalog.js";
+import { FACETS, LIVE_COLORS, PRICE_RANGES } from "../data/catalog.js";
 import {
   countOption,
   matchingProducts,
@@ -278,7 +278,7 @@ function OptionList({ facet, draft, products, search, onToggle }) {
           >
             {layout === "swatches" && (
               <span className="swatch-ring">
-                <span className="swatch-disc" style={{ background: COLORS[option.id].hex }} />
+                <span className="swatch-disc" style={{ background: LIVE_COLORS[option.id].hex }} />
               </span>
             )}
             <span className="option-copy">

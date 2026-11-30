@@ -1,6 +1,7 @@
 import { sizesForChests } from "./mwSizes.js";
 import { expandSuitSizes } from "./sizes.js";
 
+// Product swatch colors (what a suit actually looks like on the card).
 export const COLORS = {
   black: { label: "Black", hex: "#161616" },
   navy: { label: "Navy", hex: "#1c2c4c" },
@@ -11,6 +12,25 @@ export const COLORS = {
   burgundy: { label: "Burgundy", hex: "#6e2430" },
   green: { label: "Green", hex: "#3f513c" },
 };
+
+// The Color filter as it is live on menswearhouse.com (suits listing), in live order.
+export const LIVE_COLORS = {
+  black: { label: "Black", hex: "#000000" },
+  blue: { label: "Blue", hex: "#4a90e2" },
+  brown: { label: "Brown", hex: "#553300" },
+  burgundy: { label: "Burgundy", hex: "#6b0000" },
+  gray: { label: "Gray", hex: "#c0c0c0" },
+  green: { label: "Green", hex: "#0b4a36" },
+  multi: { label: "Multi", hex: "linear-gradient(90deg, #2d5aa0 0 33%, #1b3f8b 33% 50%, #e8e8e8 50% 66%, #8a8a8a 66%)" },
+  orange: { label: "Orange", hex: "#f5a623" },
+  pink: { label: "Pink", hex: "#ffc5c5" },
+  red: { label: "Red", hex: "#e8001c" },
+  tan: { label: "Tan", hex: "#cbae8e" },
+  white: { label: "White", hex: "#ececec" },
+};
+
+// Live site files navy suits under Blue. Product color -> live filter color.
+export const COLOR_FAMILY = { navy: "blue" };
 
 export const SUIT_IMAGES = {
   navy: "/suits/suit-navy.jpg",
@@ -43,7 +63,7 @@ export const FACETS = [
   {
     id: "color",
     label: "Color",
-    options: Object.entries(COLORS).map(([id, color]) => ({ id, label: color.label })),
+    options: Object.entries(LIVE_COLORS).map(([id, color]) => ({ id, label: color.label })),
   },
   {
     id: "size",
@@ -54,13 +74,12 @@ export const FACETS = [
     id: "fit",
     label: "Fit",
     options: [
-      { id: "slim", label: "Slim" },
-      { id: "skinny", label: "Skinny" },
-      { id: "modern", label: "Modern" },
-      { id: "classic", label: "Classic" },
-      { id: "athletic", label: "Athletic" },
-      { id: "executive", label: "Executive" },
+      { id: "classic", label: "Classic Fit" },
+      { id: "executive", label: "Executive Fit" },
+      { id: "modern", label: "Modern Fit" },
       { id: "relaxed", label: "Relaxed" },
+      { id: "skinny", label: "Skinny Fit" },
+      { id: "slim", label: "Slim Fit" },
     ],
   },
   {
@@ -147,11 +166,12 @@ export const FACETS = [
     id: "material",
     label: "Material",
     options: [
-      { id: "wool", label: "Wool" },
-      { id: "wool-blend", label: "Wool Blend" },
-      { id: "cotton", label: "Cotton" },
+      { id: "cotton-blend", label: "Cotton Blend" },
       { id: "linen", label: "Linen" },
+      { id: "linen-blend", label: "Linen Blend" },
       { id: "polyester", label: "Polyester" },
+      { id: "polyester-blend", label: "Polyester Blend" },
+      { id: "wool-blend", label: "Wool Blend" },
     ],
   },
   {

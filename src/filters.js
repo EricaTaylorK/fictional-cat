@@ -1,4 +1,4 @@
-import { FACETS, PRICE_RANGES } from "./data/catalog.js";
+import { COLOR_FAMILY, FACETS, PRICE_RANGES } from "./data/catalog.js";
 
 const FIELD = {
   promo: "promos",
@@ -102,6 +102,9 @@ export function removeAppliedToken(filters, token) {
 
 function hasValue(product, facetId, optionId) {
   const value = product[FIELD[facetId]];
+  if (facetId === "color" && Array.isArray(value)) {
+    return value.some((color) => (COLOR_FAMILY[color] ?? color) === optionId);
+  }
   return Array.isArray(value) ? value.includes(optionId) : value === optionId;
 }
 

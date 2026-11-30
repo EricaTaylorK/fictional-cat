@@ -13,7 +13,7 @@ import FilterSheet from "./components/FilterSheet.jsx";
 import ProductGrid from "./components/ProductGrid.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
-import { CompactCard, LargeHeroBanner } from "../suit-quiz/src/components/entries/SuitFinderEntries.jsx";
+import { CompactCard, LargeHeroBanner, WideSlimBanner } from "../suit-quiz/src/components/entries/SuitFinderEntries.jsx";
 import useDesktop from "./hooks/useDesktop.js";
 
 function money(amount) {
@@ -123,7 +123,7 @@ export default function SalePage({
           onOpen={openSheet}
           onRemove={(token) => setApplied((current) => removeAppliedToken(current, token))}
           onClear={() => setApplied(emptyFilters())}
-          onFindSuit={onTakeQuiz}
+          onFindSuit={crumb === "Suits" || onBackToQuiz ? () => onTakeQuiz?.("pgp-filter-chip") : undefined}
           sort={sort}
           onSort={setSort}
         />
@@ -155,132 +155,221 @@ export default function SalePage({
   );
 }
 
+const MW_IMG = "https://image.menswearhouse.com/is/image";
+
+// Homepage modeled on menswearhouse.com: category hotspots, hero, promo rails,
+// clearance band, product carousel, everyday deals, and the SEO block.
+const HOTSPOTS = [
+  ["Clearance", "marketing/26-5896199MWHPCATHOTSPOTclearance70off2x.jpg"],
+  ["Shop Now", "marketing/hotspot_CM_deals2x.jpg"],
+  ["Suits", "marketing/20261102-5911013-hotspot-base-suits-2x.jpg"],
+  ["Sport Coats", "marketing/20261102-5911013-hotspot-base-sport-coats-2x.jpg"],
+  ["Sweaters", "marketing/20261102-5911013-hotspot-base-sweaters-2x.jpg"],
+  ["Dress Shirts", "marketing/20261102-5911013-hotspot-base-dress-shirts-2x.jpg"],
+  ["Jackets", "marketing/20261102-5911013-hotspot-base-jackets-2x.jpg"],
+  ["Casual Shirts", "marketing/20261102-5911013-hotspot-base-casual-shirts-2x.jpg"],
+  ["Pants", "marketing/20261102-5911013-hotspot-base-pants-2x.jpg"],
+  ["Shoes", "marketing/20261102-5911013-hotspot-base-shoes-2x.jpg"],
+  ["Top Gifts", "marketing/20261102-5911013-hotspot-base-top-gifts-2x.jpg"],
+];
+
+const RAIL_ONE = [
+  ["Outerwear", "marketing/26-5974052MWCM11301202_CMRail_outerwear2x.jpg", "Reg. $100.00-$595.00"],
+  ["Suits", "marketing/26-5974052MWCM11301202_CMRail_60offsuits2x.jpg", "Reg. $199.99-$689.99"],
+  ["Dress Shirts", "marketing/26-5974052MWCM11301202_CMRail_dressshirts2x.jpg", "Reg. $39.99-$84.99"],
+  ["Sweaters", "marketing/26-5974052MWCM11301202_CMRail_sweaters2x.jpg", "Reg. $39.99-$125.00"],
+  ["Shoes", "marketing/26-5974052MWCM11301202_CMRail_shoes2x.jpg", "Reg. $19.99-$399.99"],
+];
+
+const RAIL_TWO = [
+  ["Sport Coats", "marketing/26-5974052MWCM11301202_CMRail_sportscoats2x.jpg", "Reg. $129.99-$329.99"],
+  ["Pants", "marketing/26-5974052MWCM11301202_CMRail_pants2x.jpg", "Reg. $49.99-$129.50"],
+  ["Casualwear", "marketing/26-5974052MWCM11301202_CMRail_casualwear2x.jpg", "Reg. $19.99-$139.50"],
+  ["Accessories", "marketing/26-5974052MWCM11301202_CMRail_accessories2x.jpg", "Reg. $24.99-$79.99"],
+];
+
+const CLEARANCE_RAIL = [
+  ["Clearance Suits", "marketing/26-5969785MWBF11251129_Hero_ClearanceSuits2x.jpg", "Starting at $49.99"],
+  ["Dress Shirts", "marketing/26-5969785MWBF11251129_Hero_Clearancedressshirts2x.jpg", "Starting at $14.99"],
+  ["Casual Wear", "marketing/26-5969785MWBF11251129_Hero_Clearancecasualwear2x.jpg", "Starting at $14.99"],
+  ["Clearance Sport Coats", "marketing/26-5969785MWBF11251129_Hero_Clearancesportscoats2x.jpg", "Starting at $39.99"],
+];
+
+const CLEARANCE_DEALS = [
+  {
+    badge: "Going fast",
+    price: 14.99,
+    was: 69.99,
+    brand: "Joseph Abboud",
+    name: "Slim Fit Comfort Stretch Jeans",
+    image: "TMW/TMW_234W_53_JOSEPH_ABBOUD_JEANS_DARK_WASH_MAIN",
+    swatches: ["#26324a", "#4f6d8f", "#1d2230", "#111", "#f4f4f4"],
+    rating: "4.7",
+    reviews: 1429,
+  },
+  {
+    badge: "Best seller",
+    price: 49.99,
+    was: 89.99,
+    brand: "Awearness Kenneth Cole",
+    name: "Modern Fit Essential Dress Pants",
+    image: "TMW/TMW_22NA_02_AWEARNESS_KENNETH_COLE_DRESS_PANTS_BLACK_SOLID_MAIN",
+    swatches: ["#111", "#1f2a44", "#3d3d3d", "#6b5a4b", "#8b8f94"],
+    more: 1,
+    rating: "4.6",
+    reviews: 1465,
+  },
+  {
+    price: 24.99,
+    was: 69.99,
+    brand: "Joseph Abboud",
+    name: "Slim Fit Comfort Stretch 5-Pocket Pants",
+    image: "TMW/TMW_20BK_27_JOSEPH_ABBOUD_CASUAL_PANTS_NAVY_MAIN",
+    swatches: ["#1f2a44", "#3d3d3d", "#111", "#c3a27a"],
+    rating: "4.7",
+    reviews: 614,
+  },
+  {
+    price: 19.99,
+    was: 79.99,
+    brand: "Awearness Kenneth Cole",
+    name: "CHILLFLEX Slim Fit Performance Tech Chinos",
+    image: "TMW/TMW_22WC_18_AWEARNESS_KENNETH_COLE_CASUAL_PANTS_PEYOTE_MAIN",
+    swatches: ["#d9c9a8", "#3d3d3d", "#111", "#1f2a44", "#c3a27a"],
+    rating: "4.5",
+    reviews: 504,
+  },
+];
+
+const EVERYDAY_DEALS = [
+  ["Suits & Tuxedos", "$149.99"],
+  ["Sport Coats", "$99.99"],
+  ["Dress Shirts", "$19.99"],
+  ["Shoes", "$59.99"],
+];
+
+function PromoRail({ items, dark = false, columns, onShop }) {
+  return (
+    <section className={`hp-rail${dark ? " hp-rail--dark" : ""}`} style={{ "--hp-cols": columns }}>
+      <div className="hp-rail-grid">
+        {items.map(([label, src, caption]) => (
+          <button key={label} type="button" className="hp-tile" onClick={onShop}>
+            <img src={`${MW_IMG}/${src}`} alt={label} loading="lazy" />
+            <span>{caption}</span>
+          </button>
+        ))}
+      </div>
+      <button type="button" className="hp-terms">See terms.</button>
+    </section>
+  );
+}
+
 function HomeScreen({ onTakeQuiz, onNavigate }) {
   const shop = () => onNavigate?.("sale");
-  const featured = PRODUCTS.slice(0, 4);
-  const looks = PRODUCTS.slice(4, 8);
-  const categories = [
-    { label: "Suits", product: suitIn("navy") },
-    { label: "Sport Coats", product: suitIn("black"), focus: "top" },
-    { label: "Pants", product: suitIn("gray"), focus: "bottom" },
-    { label: "Outerwear", product: suitIn("brown") },
-    { label: "Shoes", image: "/outfit/black-dress-shoes.jpg" },
-  ];
-  const promos = [
-    { label: "30% off", detail: "Suits", product: suitIn("navy") },
-    { label: "30% off", detail: "Sport coats", product: suitIn("gray") },
-    { label: "Buy 1, get 1 50% off", detail: "Dress shirts", product: suitIn("blue") },
-    { label: "30% off", detail: "Shoes", image: "/outfit/black-dress-shoes.jpg" },
-  ];
-  const deals = [
-    ["Suits & tuxedos", "149.99"],
-    ["Sport coats", "99.99"],
-    ["Dress shirts", "19.99"],
-    ["Shoes", "59.99"],
-  ];
 
   return (
-    <main id="home">
-      <section className="cat-row" aria-label="Departments">
-        {categories.map((category) => (
-          <button key={category.label} className="cat-card" type="button" onClick={shop}>
-            <img
-              src={category.image || category.product?.imageUrl}
-              alt=""
-              className={category.focus ? `is-${category.focus}` : undefined}
-            />
-            <strong>{category.label}</strong>
+    <main id="home" className="hp">
+      <nav className="hp-hotspots" aria-label="Shop by category">
+        {HOTSPOTS.map(([label, src]) => (
+          <button key={label} type="button" className="hp-hotspot" onClick={shop}>
+            <img src={`${MW_IMG}/${src}`} alt="" />
+            <span>{label}</span>
           </button>
         ))}
+      </nav>
+
+      <section className="hp-hero">
+        <button type="button" className="hp-hero-link" onClick={shop} aria-label="Cyber Monday up to 50% off. Go to featured page">
+          <img
+            src={`${MW_IMG}/marketing/26-5974052MWCM11301202_CMHero_2x.jpg`}
+            alt="Cyber Monday Up To 50% Off"
+            style={{ aspectRatio: "1425 / 279" }}
+          />
+        </button>
+        <button type="button" className="hp-terms hp-terms--light">See terms.</button>
       </section>
 
-      <section className="sale-hero" aria-labelledby="sale-hero-title">
-        <div className="sale-hero-copy">
-          <p className="sale-kicker">Veterans Day sale</p>
-          <h1 id="sale-hero-title">Up to 30% off</h1>
-          <button className="sale-hero-button" type="button" onClick={shop}>Shop now</button>
-        </div>
-        <div className="sale-hero-photo">
-          <img src={suitIn("tan")?.imageUrl || "/suits/suit-tan.jpg"} alt="" />
-        </div>
-      </section>
-
-      <div className="sf-hero-slot">
-        <LargeHeroBanner entrypoint="home-hero" priority onActivate={onTakeQuiz} />
+      <div className="hp-finder">
+        <WideSlimBanner entrypoint="home-hero" onActivate={onTakeQuiz} />
       </div>
 
-      <section className="promo-row" aria-label="Promotions">
-        {promos.map((promo) => (
-          <button key={promo.detail} className="promo-card" type="button" onClick={shop}>
-            <img src={promo.image || promo.product?.imageUrl} alt="" />
-            <span>
-              <strong>{promo.label}</strong>
-              {promo.detail}
-            </span>
-          </button>
-        ))}
-      </section>
+      <PromoRail items={RAIL_ONE} dark columns={5} onShop={shop} />
+      <PromoRail items={RAIL_TWO} dark columns={4} onShop={shop} />
 
-      <section className="deal-bar" aria-label="Everyday deals">
-        <div className="deal-bar-title">
-          <h2>Everyday deals</h2>
-          <p>Online only</p>
-        </div>
-        <div className="deal-bar-prices">
-          {deals.map(([label, price]) => (
-            <button key={label} type="button" onClick={shop}>
-              <span>{label}</span>
-              {money(price)}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="clearance-bar" aria-label="Clearance">
-        <strong>Clearance up to 70% off</strong>
-        <span>Original prices</span>
-        <button type="button" onClick={shop}>Shop now</button>
-      </section>
-
-      <section className="home-rail" aria-labelledby="featured-title">
-        <h2 id="featured-title">Suits</h2>
-        <div className="home-rail-track">
-          {featured.map((product) => (
-            <button key={product.id} className="home-card" type="button" onClick={shop}>
-              <img src={product.imageUrl} alt="" />
-              <p className="home-card-brand">{product.brandName}</p>
-              <p className="home-card-name">{product.name}</p>
-              <p className="home-card-price">{money(product.price)}</p>
-              <p className="home-card-meta">{product.rating} ({product.reviews})</p>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="split-promos" aria-label="More to shop">
-        <button className="split-promo" type="button" onClick={shop}>
-          <img src={suitIn("navy")?.imageUrl} alt="" />
-          <span>Shop suits</span>
-        </button>
-        <button className="split-promo" type="button" onClick={shop}>
-          <img src={suitIn("blue")?.imageUrl} alt="" />
-          <span>Shop sport coats</span>
+      <section className="hp-hero">
+        <button type="button" className="hp-hero-link" onClick={shop} aria-label="Clearance up to 70% off. Go to featured page">
+          <img
+            src={`${MW_IMG}/marketing/26-5974052MWCM11301202_CMHero_ClearanceV2_2x.jpg`}
+            alt="Cyber Monday. Clearance Up To 70% Off Original Prices"
+            style={{ aspectRatio: "1425 / 176" }}
+            loading="lazy"
+          />
         </button>
       </section>
 
-      <section className="rental-band" aria-labelledby="rental-title">
-        <div className="rental-band-copy">
-          <h2 id="rental-title">Aisle-ready looks</h2>
-          <p>Reserve a look for the wedding, the prom, or the party.</p>
-          <button type="button" onClick={() => onNavigate?.("look")}>Shop tuxedos</button>
-        </div>
-        <div className="rental-looks">
-          {looks.map((product) => (
-            <button key={product.id} type="button" aria-label={product.name} onClick={() => onNavigate?.("look")}>
-              <img src={product.imageUrl} alt="" />
+      <PromoRail items={CLEARANCE_RAIL} columns={4} onShop={shop} />
+
+      <section className="hp-deals" aria-labelledby="hp-deals-title">
+        <h2 id="hp-deals-title">Great Clearance Deals</h2>
+        <div className="hp-deals-track">
+          {CLEARANCE_DEALS.map((item) => (
+            <button key={item.name} type="button" className="hp-product" onClick={shop}>
+              <span className="hp-product-photo">
+                <img src={`${MW_IMG}/${item.image}?imPolicy=pgp-sm`} alt={`${item.brand} ${item.name}`} loading="lazy" />
+                {item.badge && (
+                  <span className={`hp-product-badge${item.badge === "Best seller" ? " is-green" : ""}`}>{item.badge}</span>
+                )}
+              </span>
+              <span className="hp-product-price">
+                <strong>{money(item.price)}</strong>
+                <s>{money(item.was)}</s>
+                Clearance
+              </span>
+              <span className="hp-product-brand">{item.brand}</span>
+              <span className="hp-product-name">{item.name}</span>
+              <span className="hp-product-swatches" aria-hidden="true">
+                {item.swatches.map((color, index) => (
+                  <i key={color + index} style={{ background: color }} className={index === 0 ? "is-on" : undefined} />
+                ))}
+                {item.more && <em>+{item.more}</em>}
+              </span>
+              <span className="hp-product-rating">
+                <span aria-hidden="true">★</span> {item.rating} ({item.reviews})
+              </span>
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="hp-everyday" aria-labelledby="hp-everyday-title">
+        <div className="hp-everyday-inner">
+          <div className="hp-everyday-title">
+            <h2 id="hp-everyday-title">
+              Everyday <b>Deals</b>
+            </h2>
+            <p>Online Only</p>
+          </div>
+          <div className="hp-everyday-boxes">
+            {EVERYDAY_DEALS.map(([label, price]) => (
+              <button key={label} type="button" onClick={shop}>
+                <span>{label}</span>
+                <strong>{price}</strong>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="hp-seo">
+        <h2>Men’s Wearhouse</h2>
+        <p className="hp-seo-sub">Your Destination for Men's Style, Suits &amp; Wardrobe Essentials</p>
+        <p>
+          Welcome to Men's Wearhouse—the go-to destination for expertly tailored men’s suits, premium dresswear, and
+          versatile casual clothing. Whether you're shopping for deals on prom suits and tuxedos, a wedding, a job
+          interview, or everyday style upgrades, our collection includes everything from classic tuxedos and modern suits
+          to polished white dress shirts, black dress shoes, and everyday essentials. We make it easy to look sharp with
+          quality craftsmanship and size options for every build.
+        </p>
       </section>
     </main>
   );

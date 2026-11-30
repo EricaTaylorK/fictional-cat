@@ -1,5 +1,5 @@
 import { colorsIn, questions, resolvedOccasion } from "../data/quizConfig.js";
-import { products, TAILORING_ESTIMATE } from "../data/products.js";
+import { liveColor, products, TAILORING_ESTIMATE } from "../data/products.js";
 import {
   RENTAL_MIN_LEAD_DAYS,
   RENTAL_PACKAGES,
@@ -28,6 +28,7 @@ const fitLabels = {
   close: "close and sharp",
   balanced: "polished, with room to move",
   roomy: "comfortable with room",
+  relaxed: "relaxed and easy",
   executive: "most room for comfort",
 };
 
@@ -36,18 +37,23 @@ const fitNameLabels = {
   close: "slim fit",
   balanced: "modern fit",
   roomy: "classic fit",
+  relaxed: "relaxed fit",
   executive: "executive fit",
 };
 
 // Skinny and executive have no catalog suits of their own, so they score as the nearest catalog fit.
-const FIT_SCORING = { skinny: "close", executive: "roomy" };
-const CLOSEST_FIT_ONLY = { skinny: true, executive: true };
+const FIT_SCORING = { skinny: "close", relaxed: "roomy", executive: "roomy" };
+const CLOSEST_FIT_ONLY = { skinny: true, relaxed: true, executive: true };
 
 export function scoringFeel(feel) {
   return FIT_SCORING[feel] ?? feel;
 }
 
 const budgetPhrases = {
+  "under-100": "under $100",
+  "100-250": "in the $100–$250 range",
+  "250-500": "in the $250–$500 range",
+  "above-500": "at $500 or more",
   "under-250": "under $250",
   "250-400": "in the $250–$400 range",
   "400-600": "in the $400–$600 range",
@@ -60,6 +66,10 @@ const budgetPhrases = {
 
 export function getBudgetRange(budget) {
   const ranges = {
+    "under-100": [0, 100],
+    "100-250": [100.01, 250],
+    "250-500": [250.01, 500],
+    "above-500": [500.01, Infinity],
     "under-250": [0, 249],
     "250-400": [250, 400],
     "400-600": [401, 600],
@@ -114,7 +124,15 @@ const LENGTH_NAMES = { S: "Short", R: "Regular", L: "Long" };
 const LENGTH_WORDS = { short: "S", regular: "R", long: "L", s: "S", r: "R", l: "L" };
 const STANDARD_DROP = 6;
 
-const FIT_TO_CATALOG = { close: "slim", balanced: "modern", roomy: "classic" };
+// Quiz fit answer -> the live menswearhouse.com Fit filter value.
+const FIT_TO_CATALOG = {
+  skinny: "skinny",
+  close: "slim",
+  balanced: "modern",
+  roomy: "classic",
+  relaxed: "relaxed",
+  executive: "executive",
+};
 
 export function parseJacket(raw) {
   if (raw == null) return null;
@@ -381,6 +399,10 @@ export function recommendTailoring(answers) {
 }
 
 const budgetLabels = {
+  "under-100": "under-$100 budget",
+  "100-250": "$100–$250 budget",
+  "250-500": "$250–$500 budget",
+  "above-500": "$500+ budget",
   "under-250": "under-$250 budget",
   "250-400": "$250–$400 budget",
   "400-600": "$400–$600 budget",
@@ -452,8 +474,11 @@ function isAdjacentFit(fit, feel) {
   return fit === "balanced" || feel === "balanced";
 }
 
+// Product color keys plus their live filter color (navy -> blue), so quiz picks
+// made in live-site colors match the catalog.
 function colorKeysFor(product) {
-  return [...new Set([product.colorKey, ...(product.variants ?? []).map((item) => item.colorKey)].filter(Boolean))];
+  const keys = [product.colorKey, ...(product.variants ?? []).map((item) => item.colorKey)].filter(Boolean);
+  return [...new Set(keys.flatMap((key) => [key, liveColor(key)]))];
 }
 
 function everyColorAvoided(product, avoid) {
@@ -486,7 +511,7 @@ function colorMissLabel(answers, pool) {
   if (!prefer.length || pool.some((product) => colorRank(product, answers) === 0)) return null;
   const picked = answers.colors?.prefer ?? [];
   if (picked.length === 1 && picked[0] === "lightSoft") {
-    return "No white, cream, or pink suits right now. Closest options:";
+    return "No white or pink suits right now. Closest options:";
   }
   return "None of the colors you picked are in this assortment. Closest options:";
 }
@@ -611,6 +636,9 @@ function titleCase(text) {
 }
 
 function sizeCheck(answers) {
+  // The v3 quiz no longer asks for sizes; only check size when an older saved answer has one.
+  const askedSize = answers.measurementKnowledge || answers.measurements || answers.everydaySizes || answers.height;
+  if (!askedSize) return null;
   const everyday = answers.everydaySizes ?? {};
   const estimate = getSizeEstimate(answers);
   const jacket = estimate.jacket ? String(estimate.jacket).replace(/[SRL]$/i, "") : sizeList(everyday.jacket)[0] ?? null;
@@ -665,6 +693,10 @@ function priceCheck(price, budget) {
   if (budget === "flexible") return { id: "price", label: "Price", pass: true, line: "Flexible budget" };
   const [budgetMin, budgetMax] = getBudgetRange(budget);
   const range = {
+    "under-100": "under $100",
+    "100-250": "$100–$250",
+    "250-500": "$250–$500",
+    "above-500": "$500+",
     "under-250": "under $250",
     "250-400": "$250–$400",
     "400-600": "$400–$600",
@@ -687,13 +719,39 @@ function occasionCheck(product, answers) {
   return { id: "occasion", label: "Occasion", pass, line: pass ? `For ${name}` : `Not for ${name}` };
 }
 
-// Size and fit must match. Color, price, and occasion are nice-to-haves; unanswered ones are left out.
+// Product fabric text -> live Material filter value.
+export function liveMaterial(fabric) {
+  const text = String(fabric ?? "").toLowerCase();
+  if (!text) return null;
+  if (text.includes("linen")) return text.includes("blend") ? "linen-blend" : "linen";
+  if (text.includes("wool")) return "wool-blend";
+  if (text.includes("cotton")) return "cotton-blend";
+  return "polyester-blend";
+}
+
+const materialLabels = {
+  "wool-blend": "wool blend",
+  linen: "linen",
+  "cotton-blend": "cotton blend",
+  polyester: "polyester",
+};
+
+function materialCheck(product, answers) {
+  const option = questions.material?.options.find((item) => item.value === answers.material);
+  if (!option) return null;
+  const pass = option.filters.includes(liveMaterial(product.fabric));
+  const name = materialLabels[option.value] ?? "your fabric";
+  return { id: "material", label: "Material", pass, line: pass ? `In ${name}` : `Not ${name}` };
+}
+
+// Size and fit must match. Color, price, occasion, and material are nice-to-haves; unanswered ones are left out.
 export function matchBadge(product, answers, { renting = false } = {}) {
   const must = renting ? [] : [sizeCheck(answers), fitCheck(product, answers)].filter(Boolean);
   const nice = [
     colorCheck(product, answers),
     renting ? priceCheck(product.total ?? product.price, answers.rentalBudget) : priceCheck(product.price, answers.budget),
     occasionCheck(product, answers),
+    materialCheck(product, answers),
   ].filter(Boolean);
   const miss = must.find((check) => !check.pass) ?? null;
   const niceCount = nice.filter((check) => check.pass).length;
@@ -789,7 +847,7 @@ export function quizCatalogIds(answers, limit = 9) {
       : [{ colorKey: product.colorKey, catalogId: product.catalogId }];
     const chosen = options.filter((option) => {
       if (!option.catalogId) return false;
-      if (prefer.size && !prefer.has(option.colorKey)) return false;
+      if (prefer.size && !prefer.has(option.colorKey) && !prefer.has(liveColor(option.colorKey))) return false;
       return true;
     });
     if (prefer.size && !chosen.length) continue;
@@ -802,19 +860,19 @@ export function quizListingFilters(answers) {
   const selections = {};
   const prefer = colorsIn(answers.colors?.prefer);
   if (prefer.length) selections.color = [...prefer];
-  if (FIT_TO_CATALOG[scoringFeel(answers.feel)]) selections.fit = [FIT_TO_CATALOG[scoringFeel(answers.feel)]];
+  if (FIT_TO_CATALOG[answers.feel]) selections.fit = [FIT_TO_CATALOG[answers.feel]];
+  const material = questions.material?.options.find((item) => item.value === answers.material);
+  if (material) selections.material = [...material.filters];
 
+  // Budget maps onto the live Price filter buckets; "Flexible" leaves price open.
+  const PRICE_BUCKETS = {
+    "under-100": ["under-50", "50-100"],
+    "100-250": ["100-250"],
+    "250-500": ["250-500"],
+    "above-500": ["above-500"],
+  };
+  if (PRICE_BUCKETS[answers.budget]) selections.price = PRICE_BUCKETS[answers.budget];
   const filters = { selections, priceMin: null, priceMax: null };
-  if (answers.budget === "under-250") filters.priceMax = 250;
-  if (answers.budget === "250-400") {
-    filters.priceMin = 250;
-    filters.priceMax = 400;
-  }
-  if (answers.budget === "400-600") {
-    filters.priceMin = 400;
-    filters.priceMax = 600;
-  }
-  if (answers.budget === "over-600") filters.priceMin = 600;
   return filters;
 }
 

@@ -38,8 +38,12 @@ function loadProgress() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved?.screen && saved?.answers) {
-      const answers = { ...saved.answers };
+      const answers = { ...saved.answers, mode: "buy" };
       delete answers.rentalBudget;
+      if (saved.answers.mode === "rent") {
+        return openLinkedProduct({ screen: "home", currentId: "occasion", answers: { mode: "buy" }, place: "home" });
+      }
+      if (saved.currentId === "mode") saved.currentId = "occasion";
       const next = { ...saved, answers };
       const place = next.place === "sale" || next.place === "home" || next.place === "look"
         ? next.place
@@ -52,7 +56,7 @@ function loadProgress() {
   } catch {
     // Ignore malformed or unavailable local storage.
   }
-  return openLinkedProduct({ screen: "home", currentId: "mode", answers: {}, place: "home" });
+  return openLinkedProduct({ screen: "home", currentId: "occasion", answers: { mode: "buy" }, place: "home" });
 }
 
 function leaveQuiz(previous) {
@@ -522,7 +526,7 @@ export default function App() {
   }, [screen]);
 
   function startQuiz() {
-    setState((previous) => ({ ...previous, screen: "question", currentId: "mode", answers: {} }));
+    setState((previous) => ({ ...previous, screen: "question", currentId: "occasion", answers: { mode: "buy" } }));
   }
 
   function setAnswer(value) {
@@ -561,13 +565,13 @@ export default function App() {
 
   function restart() {
     localStorage.removeItem(STORAGE_KEY);
-    setState((previous) => ({ screen: "question", currentId: "mode", answers: {}, place: previous.place }));
+    setState((previous) => ({ screen: "question", currentId: "occasion", answers: { mode: "buy" }, place: previous.place }));
   }
 
   function editAnswers(questionId) {
     setState((previous) => {
       const nextFlow = getQuestionFlow(previous.answers);
-      const currentId = typeof questionId === "string" && nextFlow.includes(questionId) ? questionId : "mode";
+      const currentId = typeof questionId === "string" && nextFlow.includes(questionId) ? questionId : "occasion";
       return { ...previous, screen: "question", currentId };
     });
   }
@@ -578,7 +582,10 @@ export default function App() {
   }
 
   const showResults = useCallback(() => {
-    setState((previous) => ({ ...previous, screen: "results" }));
+    setState((previous) => ({
+      ...previous,
+      screen: previous.entry === "pgp-filter-chip" ? "matches" : "results",
+    }));
   }, []);
 
   function openProduct(productId, colorKey) {
@@ -593,8 +600,11 @@ export default function App() {
     setState((previous) => ({ ...previous, screen: "results" }));
   }
 
-  function openIntro() {
-    setState((previous) => ({ ...previous, screen: "intro" }));
+  // Remember where the quiz was opened. From the listing's Find My Suit chip,
+  // finishing the quiz returns to the listing filtered to the matches.
+  function openIntro(source) {
+    const entry = typeof source === "string" ? source : null;
+    setState((previous) => ({ ...previous, screen: "intro", entry }));
   }
 
   const closeIntro = useCallback(() => {

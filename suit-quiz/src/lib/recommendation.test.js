@@ -44,81 +44,14 @@ describe("fit issue screens", () => {
 });
 
 describe("quiz routing", () => {
-  it("routes known measurements through the short path", () => {
-    expect(getQuestionFlow({ measurementKnowledge: "yes" })).toEqual([
-      "mode",
-      "occasion",
-      "feel",
-      "colors",
-      "height",
-      "measurementKnowledge",
-      "measurements",
-      "fitIssues",
-      "pantsFit",
-      "tailoring",
-      "budget",
-    ]);
-  });
-
-  it("asks height before any size questions, then where suits feel off", () => {
-    const some = getQuestionFlow({ measurementKnowledge: "some" });
-    expect(some.indexOf("measurementKnowledge")).toBe(some.indexOf("height") + 1);
-    expect(some.indexOf("measurements")).toBe(some.indexOf("measurementKnowledge") + 1);
-    expect(some.indexOf("fitIssues")).toBe(some.indexOf("measurements") + 1);
-    const estimate = getQuestionFlow({ measurementKnowledge: "no" });
-    expect(estimate.indexOf("measurementKnowledge")).toBe(estimate.indexOf("height") + 1);
-    expect(estimate.indexOf("everydaySizes")).toBe(estimate.indexOf("measurementKnowledge") + 1);
-    expect(estimate.indexOf("fitIssues")).toBe(estimate.indexOf("everydaySizes") + 1);
-    expect(estimate.indexOf("pantsFit")).toBe(estimate.indexOf("fitIssues") + 1);
-    const unanswered = getQuestionFlow({});
-    expect(unanswered).toContain("height");
-    expect(unanswered.indexOf("measurementKnowledge")).toBe(unanswered.indexOf("height") + 1);
-    const unansweredRent = getQuestionFlow({ mode: "rent" });
-    expect(unansweredRent).toContain("height");
-    expect(unansweredRent.indexOf("measurementKnowledge")).toBe(unansweredRent.indexOf("height") + 1);
-    expect(getQuestionFlow({ mode: "rent", measurementKnowledge: "no" })).toContain("height");
-    expect(getQuestionFlow({ mode: "rent", measurementKnowledge: "yes" })).toContain("height");
-  });
-
-  it("routes unknown measurements through everyday sizes and fit issues", () => {
-    expect(getQuestionFlow({ measurementKnowledge: "no" })).toEqual([
-      "mode",
-      "occasion",
-      "feel",
-      "colors",
-      "height",
-      "measurementKnowledge",
-      "everydaySizes",
-      "fitIssues",
-      "pantsFit",
-      "tailoring",
-      "budget",
-    ]);
-  });
-
-  it("sends renters through pieces and an event date, without a rental price or a buying budget", () => {
-    const known = getQuestionFlow({ mode: "rent", measurementKnowledge: "yes" });
-    expect(known).toEqual([
-      "mode",
-      "occasion",
-      "eventDate",
-      "pieces",
-      "feel",
-      "colors",
-      "height",
-      "measurementKnowledge",
-      "measurements",
-      "fitIssues",
-      "pantsFit",
-    ]);
-    const estimate = getQuestionFlow({ mode: "rent", measurementKnowledge: "no" });
-    expect(estimate).not.toContain("rentalBudget");
-    expect(estimate.at(-1)).toBe("pantsFit");
-    expect(estimate).not.toContain("tailoring");
-    expect(estimate).not.toContain("budget");
-    expect(getQuestionFlow({ measurementKnowledge: "yes" })).toContain("budget");
+  it("asks only Occasion, Fit, Colors, Material, and Budget, whatever was answered", () => {
+    const short = ["occasion", "feel", "colors", "material", "budget"];
+    expect(getQuestionFlow({})).toEqual(short);
+    expect(getQuestionFlow({ measurementKnowledge: "yes" })).toEqual(short);
+    expect(getQuestionFlow({ mode: "rent", measurementKnowledge: "no" })).toEqual(short);
   });
 });
+
 
 describe("rentals", () => {
   const rentAnswers = {
@@ -357,11 +290,6 @@ describe("recommendations", () => {
       height: 74,
       everydaySizes: { shirt: "L" },
     })).toMatchObject({ jacket: "42L", pants: "36W", length: "Long", lengthCode: "L" });
-    expect(getQuestionFlow({ measurementKnowledge: "some" })).not.toContain("everydaySizes");
-    expect(getQuestionFlow({ measurementKnowledge: "some", unknownSizes: { chest: true } }).indexOf("everydaySizes"))
-      .toBe(getQuestionFlow({ measurementKnowledge: "some" }).indexOf("measurements") + 1);
-    expect(getQuestionFlow({ measurementKnowledge: "some", unknownSizes: { waist: true } })).toContain("everydaySizes");
-    expect(getQuestionFlow({ measurementKnowledge: "no" })).toContain("everydaySizes");
   });
 
   it("always gives a jacket and a pants size from everyday sizes", () => {
@@ -474,40 +402,16 @@ describe("recommendations", () => {
     expect(getRentalRecommendations({ mode: "rent", colors: { avoid: ["darks"] } }).length).toBe(rentals.length);
   });
 
-  it("builds every color theme from colors the catalog actually carries", () => {
-    const buyKeys = new Set(products.flatMap((product) => [product, ...(product.variants ?? [])]).map((item) => item.colorKey));
-    const rentKeys = new Set(rentals.map((look) => look.colorKey));
-    for (const [mode, keys] of [["buy", buyKeys], ["rent", rentKeys]]) {
-      const themes = colorThemes(mode);
-      expect(themes.length).toBeGreaterThan(0);
-      for (const theme of themes) {
-        for (const swatch of theme.swatches) {
-          expect(keys.has(swatch.key) || ["pink", "white", "cream"].includes(swatch.key)).toBe(true);
-          expect(swatch.hex).toBe(SWATCH_HEX[swatch.key]);
-        }
-      }
-      const listed = themes.flatMap((theme) => theme.colors);
-      expect(new Set(listed).size).toBe(listed.length);
-      expect(listed.filter((key) => !keys.has(key)).every((key) => key === "pink")).toBe(true);
-      expect(new Set(listed.filter((key) => keys.has(key)))).toEqual(keys);
+  it("builds every color theme from the live site's color filter values", () => {
+    const live = new Set(["black", "blue", "brown", "burgundy", "gray", "green", "multi", "orange", "pink", "red", "tan", "white"]);
+    const themes = colorThemes("buy");
+    expect(themes.map((theme) => theme.value)).toEqual(["classics", "earthTones", "richBold", "lightSoft"]);
+    for (const theme of themes) {
+      for (const key of theme.colors) expect(live.has(key)).toBe(true);
+      for (const swatch of theme.swatches) expect(swatch.hex).toBe(SWATCH_HEX[swatch.key]);
     }
-    const buyThemes = colorThemes("buy");
-    const rentThemes = colorThemes("rent");
-    expect(buyThemes.map((theme) => theme.value)).toEqual(["classics", "earthTones", "richBold", "lightSoft"]);
-    expect(rentThemes.map((theme) => theme.value)).toEqual(["classics", "earthTones", "richBold", "lightSoft"]);
-    expect(buyThemes.find((theme) => theme.value === "lightSoft").colors).toEqual(["pink"]);
-    expect(rentThemes.find((theme) => theme.value === "lightSoft").colors).toEqual(["white", "pink"]);
-    expect(buyThemes.find((theme) => theme.value === "lightSoft").swatches.map((swatch) => swatch.key)).toEqual(["white", "cream", "pink"]);
-    expect(rentThemes.find((theme) => theme.value === "lightSoft").swatches.map((swatch) => swatch.key)).toEqual(["white", "cream", "pink"]);
-    expect(buyThemes.find((theme) => theme.value === "earthTones").colors).toEqual(["brown", "tan", "green"]);
-    expect(rentThemes.find((theme) => theme.value === "earthTones").colors).toEqual(["tan", "green"]);
-    expect(rentThemes.find((theme) => theme.value === "richBold").colors).toEqual(["blue"]);
-    expect(rentThemes.find((theme) => theme.value === "earthTones").label).toBe("Earth tones");
-    expect(colorsIn(["darks"])).toEqual(["navy", "blue", "gray", "black"]);
-    expect(colorsIn(["warm"])).toEqual(["tan", "brown", "burgundy", "green"]);
-    expect(colorsIn(["light"])).toEqual(["white"]);
-    expect(colorsIn(["navy", "brownTan"])).toEqual(["navy", "brown", "tan"]);
-    expect(colorsIn(["classics", "richBold"])).toEqual(["navy", "gray", "black", "burgundy", "blue"]);
+    const listed = themes.flatMap((theme) => theme.colors);
+    expect(new Set(listed).size).toBe(listed.length);
   });
 
   it("puts in-budget suits first and says when the budget misses", () => {
@@ -603,5 +507,24 @@ describe("match badges", () => {
     const product = { id: "x", price: 199, colorKey: "black", fit: "roomy", occasions: ["funeral"] };
     const price = matchBadge(product, base).checks.find((check) => check.id === "price");
     expect(price?.pass).toBe(false);
+  });
+});
+
+describe("live filter mapping", () => {
+  it("carries fit, colors, material, and budget into the live listing filters", async () => {
+    const { quizListingFilters } = await import("./recommendation.js");
+    const filters = quizListingFilters({
+      feel: "relaxed",
+      colors: { prefer: ["classics"] },
+      material: "linen",
+      budget: "under-100",
+    });
+    expect(filters.selections).toEqual({
+      color: ["black", "blue", "gray"],
+      fit: ["relaxed"],
+      material: ["linen", "linen-blend"],
+      price: ["under-50", "50-100"],
+    });
+    expect(quizListingFilters({ budget: "flexible" }).selections.price).toBeUndefined();
   });
 });
