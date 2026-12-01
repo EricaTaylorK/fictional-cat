@@ -261,10 +261,14 @@ describe("recommendations", () => {
   it("leads with a pink suit when the shopper picks light and soft", () => {
     const ranked = getRecommendations({ ...baseAnswers, colors: { prefer: ["lightSoft"] } });
     expect(ranked[0].colorKey).toBe("pink");
+    // Light and soft is pink or white. A suit counts if any of its colors is one of them,
+    // since the results card opens on that color.
+    const soft = (product) => [product.colorKey, ...(product.variants ?? []).map((item) => item.colorKey)]
+      .some((key) => key === "pink" || key === "white");
     for (const tier of ["best", "good", "partial"]) {
       const group = ranked.filter((product) => product.badge.tier === tier);
-      const firstOther = group.findIndex((product) => product.colorKey !== "pink");
-      if (firstOther >= 0) expect(group.slice(firstOther).some((product) => product.colorKey === "pink")).toBe(false);
+      const firstOther = group.findIndex((product) => !soft(product));
+      if (firstOther >= 0) expect(group.slice(firstOther).some(soft)).toBe(false);
     }
     expect(ranked.colorMiss).toBeNull();
     const ids = quizCatalogIds({ ...baseAnswers, colors: { prefer: ["lightSoft"] } });

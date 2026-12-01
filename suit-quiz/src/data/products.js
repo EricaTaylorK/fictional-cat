@@ -1,3 +1,5 @@
+import { liveSuitProducts } from "./liveCatalog.js";
+
 const IMAGE_BASE = "https://image.menswearhouse.com/is/image/TMW/";
 
 function catalogImage(code) {
@@ -258,7 +260,8 @@ function variant(colorKey, color, code, catalogId) {
   return { colorKey, color, image: catalogImage(code), catalogId };
 }
 
-export const products = [
+// Hand-curated suits with written notes. Live listing suits are added below.
+const curatedProducts = [
   {
     id: "dkny-modern-navy",
     catalogId: "modern-fit-suit-16",
@@ -839,3 +842,7 @@ export const products = [
     },
   },
 ];
+
+// Curated suits first (they carry hand-written notes), then every other suit on
+// the live Suits listing.
+export const products = [...curatedProducts, ...liveSuitProducts(curatedProducts)];

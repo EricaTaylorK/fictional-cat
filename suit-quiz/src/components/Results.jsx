@@ -69,6 +69,15 @@ function numberRange(value) {
   return list[0] === list.at(-1) ? String(list[0]) : `${list[0]}–${list.at(-1)}`;
 }
 
+// The material question asks about weather, so the profile names the fabric
+// that answer picks, with the weather as context.
+const MATERIAL_PROFILE = {
+  "wool-blend": "Wool blend, for year-round wear",
+  linen: "Linen, for hot, sunny weather",
+  "cotton-blend": "Cotton blend, for mild weather",
+  polyester: "Performance blend, for travel and any weather",
+};
+
 export function fitProfileRows({ answers, renting, size, fitName }) {
   const height = heightLabel(answers.height);
   const weight = weightLabel(answers.weight);
@@ -106,13 +115,15 @@ export function fitProfileRows({ answers, renting, size, fitName }) {
     quizOptionLabel(questions.occasion, answers.occasion, answers) ? { label: "Occasion", value: quizOptionLabel(questions.occasion, answers.occasion, answers) } : null,
     colorAnswerLabel(answers.colors?.prefer) ? { label: "Colors", value: colorAnswerLabel(answers.colors.prefer) } : null,
     colorAnswerLabel(answers.colors?.avoid) ? { label: "Colors to avoid", value: colorAnswerLabel(answers.colors.avoid) } : null,
-    quizOptionLabel(questions.material, answers.material) ? { label: "Material", value: quizOptionLabel(questions.material, answers.material) } : null,
+    MATERIAL_PROFILE[answers.material] ? { label: "Material", value: MATERIAL_PROFILE[answers.material] } : null,
     quizOptionLabel(questions.budget, answers.budget) ? { label: "Budget", value: quizOptionLabel(questions.budget, answers.budget) } : null,
     quizOptionLabel(questions.tailoring, answers.tailoring) ? { label: "Tailoring", value: quizOptionLabel(questions.tailoring, answers.tailoring) } : null,
     event ? { label: "Event date", value: event } : null,
     renting && pack ? { label: "Package", value: pack.label } : null,
   ].filter(Boolean);
 }
+
+const GROUP_PREVIEW = 12;
 
 const HERO_PROFILE_SKIP = new Set(["Personal info", "Usual sizes", "Fit preference"]);
 
@@ -1692,6 +1703,8 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
     : NO_HEM.id;
   const defaultTierId = answers.tailoring === "bundle" && suggestedTierId !== NO_HEM.id ? suggestedTierId : NO_HEM.id;
   const [openId, setOpenId] = useState(null);
+  // Groups past the first GROUP_PREVIEW cards stay collapsed until "Show all".
+  const [openTiers, setOpenTiers] = useState(() => new Set());
   const [chosen, setChosen] = useState(null);
   const [variantIndexes, setVariantIndexes] = useState({});
   const [tailoringId, setTailoringId] = useState(defaultTierId);
@@ -2061,9 +2074,11 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
           return (
             <>
               {tiers.map(({ tier, title, note }) => {
-                const items = shownRecommendations.filter((product) => (product.badge?.tier ?? "partial") === tier);
-                if (!items.length) return null;
-                const count = `${items.length} ${items.length === 1 ? noun : `${noun}s`}`;
+                const all = shownRecommendations.filter((product) => (product.badge?.tier ?? "partial") === tier);
+                if (!all.length) return null;
+                const open = openTiers.has(tier);
+                const items = open ? all : all.slice(0, GROUP_PREVIEW);
+                const count = `${all.length} ${all.length === 1 ? noun : `${noun}s`}`;
                 return (
                   <section className="results-grid-section" aria-labelledby={`results-${tier}-title`} key={tier}>
                     <div className="results-grid-head">
@@ -2076,6 +2091,25 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
                     <ul className="results-grid">
                       {items.map((product) => renderTile(product))}
                     </ul>
+                    {all.length > GROUP_PREVIEW && (
+                      <div className="more-matches-row">
+                        <button
+                          className={`more-matches${open ? " is-less" : ""}`}
+                          type="button"
+                          aria-expanded={open}
+                          onClick={() => setOpenTiers((current) => {
+                            const next = new Set(current);
+                            if (next.has(tier)) next.delete(tier); else next.add(tier);
+                            return next;
+                          })}
+                        >
+                          <span className="more-matches-label">
+                            {open ? "Show fewer" : `Show all ${all.length} ${title.toLowerCase()}`}
+                          </span>
+                          {!open && <PlusIcon />}
+                        </button>
+                      </div>
+                    )}
                   </section>
                 );
               })}

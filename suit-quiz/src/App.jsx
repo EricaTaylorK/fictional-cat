@@ -45,6 +45,8 @@ function loadProgress() {
         return openLinkedProduct({ screen: "home", currentId: "occasion", answers: { mode: "buy" }, place: "home" });
       }
       if (saved.currentId === "mode") saved.currentId = "occasion";
+      // The PDP is only open while the URL names a product; otherwise land on the results.
+      if (saved.screen === "product" && !linkedProduct()) saved.screen = "results";
       const next = { ...saved, answers };
       const place = next.place === "sale" || next.place === "home" || next.place === "look"
         ? next.place
