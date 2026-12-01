@@ -203,9 +203,13 @@ describe("fit signals", () => {
     expect(recommendTailoring({ fitIssues: ["athleticBuild"] }).id).toBe("signature");
   });
 
-  it("moves a classic cut to the top for a fuller midsection", () => {
-    const [best] = getRecommendations({ ...estimate, fitIssues: ["fullerMidsection"] });
-    expect(best.fit).toBe("roomy");
+  it("moves classic cuts up for a fuller midsection", () => {
+    // Suits that meet more answers still lead; the signal lifts roomier cuts among the rest.
+    const fuller = getRecommendations({ ...estimate, fitIssues: ["fullerMidsection"] });
+    const passed = (item) => item.badge.checks.filter((check) => check.pass).length;
+    const roomy = fuller.filter((item) => item.fit === "roomy");
+    const sameChecks = fuller.filter((item) => item.badge.tier === roomy[0].badge.tier && passed(item) === passed(roomy[0]));
+    expect(sameChecks[0].fit).toBe("roomy");
   });
 
   it("favors room or stretch when pants are tight through the hips and thighs", () => {
@@ -229,10 +233,10 @@ describe("fit signals", () => {
     expect(inferLength({ ...estimate, pantsFit: ["pantsShort"] })).toBe(inferLength(estimate));
   });
 
-  it("changes the recommendation compared with standard sizes", () => {
-    const standard = getRecommendations({ ...estimate, fitIssues: ["none"] })[0].id;
-    const fuller = getRecommendations({ ...estimate, fitIssues: ["fullerMidsection"] })[0].id;
-    expect(fuller).not.toBe(standard);
+  it("changes the recommendation order compared with standard sizes", () => {
+    const standard = getRecommendations({ ...estimate, fitIssues: ["none"] }).map((item) => item.id);
+    const fuller = getRecommendations({ ...estimate, fitIssues: ["fullerMidsection"] }).map((item) => item.id);
+    expect(fuller).not.toEqual(standard);
   });
 });
 
@@ -538,5 +542,24 @@ describe("live filter mapping", () => {
     const recs = getRecommendations({ mode: "buy", occasion: "business", feel: ["close", "roomy"] });
     expect(recs.length).toBeGreaterThan(0);
     expect(recs.slice(0, 3).every((item) => ["close", "roomy"].includes(item.fit))).toBe(true);
+  });
+});
+
+describe("ranking within a match group", () => {
+  it("puts the suits that meet the most answers first in each group", async () => {
+    const { getRecommendations } = await import("./recommendation.js");
+    const recs = getRecommendations({
+      mode: "buy",
+      occasion: "mixed",
+      feel: ["balanced"],
+      colors: { prefer: ["richBold"] },
+      material: "linen",
+      budget: "under-100",
+    });
+    const passed = (item) => item.badge.checks.filter((check) => check.pass).length;
+    for (const tier of ["best", "good", "partial"]) {
+      const counts = recs.filter((item) => item.badge.tier === tier).map(passed);
+      expect(counts).toEqual([...counts].sort((a, b) => b - a));
+    }
   });
 });

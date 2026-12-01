@@ -784,10 +784,16 @@ export function matchBadge(product, answers, { renting = false } = {}) {
   };
 }
 
+function passedChecks(item) {
+  return (item.badge?.checks ?? []).filter((check) => check?.pass).length;
+}
+
+// Tier first. Within a tier, the suits that meet the most of the shopper's
+// answers come first; ties keep the existing score and color order.
 function byTier(list) {
   return list
-    .map((item, index) => ({ item, index }))
-    .sort((a, b) => TIER_RANK[a.item.badge.tier] - TIER_RANK[b.item.badge.tier] || a.index - b.index)
+    .map((item, index) => ({ item, index, passed: passedChecks(item) }))
+    .sort((a, b) => TIER_RANK[a.item.badge.tier] - TIER_RANK[b.item.badge.tier] || b.passed - a.passed || a.index - b.index)
     .map(({ item }) => item);
 }
 
