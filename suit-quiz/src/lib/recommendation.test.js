@@ -341,7 +341,7 @@ describe("recommendations", () => {
   it("reflects the shopper inputs in the result summary", () => {
     expect(buildResultSummary(baseAnswers)).toMatchObject({
       occasion: "a wedding",
-      fit: "polished, with room to move",
+      fit: "balanced",
       size: "40R jacket, 34 waist pants",
       needsMeasurementHelp: false,
     });
@@ -529,7 +529,7 @@ describe("live filter mapping", () => {
     });
     expect(filters.selections).toEqual({
       color: ["black", "blue", "gray"],
-      fit: ["slim", "relaxed"],
+      fit: ["slim", "skinny", "relaxed"],
       material: ["linen", "linen-blend"],
       price: ["under-50", "50-100"],
     });
@@ -561,5 +561,21 @@ describe("ranking within a match group", () => {
       const counts = recs.filter((item) => item.badge.tier === tier).map(passed);
       expect(counts).toEqual([...counts].sort((a, b) => b - a));
     }
+  });
+});
+
+describe("four-card fit step", () => {
+  it("maps the merged fit cards onto both live Fit filter values", async () => {
+    const { quizListingFilters } = await import("./recommendation.js");
+    expect(quizListingFilters({ feel: ["close"] }).selections.fit).toEqual(["slim", "skinny"]);
+    expect(quizListingFilters({ feel: ["roomy"] }).selections.fit).toEqual(["classic", "relaxed"]);
+    expect(quizListingFilters({ feel: ["executive"] }).selections.fit).toEqual(["executive"]);
+  });
+
+  it("names the suit's own fit when a merged card matches", async () => {
+    const { matchBadge } = await import("./recommendation.js");
+    const fit = (product) => matchBadge(product, { feel: ["close"] }).checks.find((check) => check.id === "fit");
+    expect(fit({ fit: "close", fitName: "Skinny fit" }).line).toBe("Skinny Fit");
+    expect(fit({ fit: "close", fitName: "Slim Fit" }).line).toBe("Slim Fit");
   });
 });

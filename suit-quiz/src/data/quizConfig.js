@@ -38,19 +38,19 @@ export const questions = {
   },
   feel: {
     id: "feel",
-    title: "How do you like a suit to fit?",
-    help: "Pick all that sound like you.",
+    title: "Which fit options might work for you?",
+    help: "Select as many as you like. It’s fine if more than one sounds right. There are no wrong answers; skip this question if you’re not sure yet.",
+    progressName: "Fit",
     type: "multi",
     cards: "full",
     skippable: true,
-    // Each card is one value of the live menswearhouse.com Fit filter (All Suits).
+    // Four cards cover the live menswearhouse.com Fit filter (All Suits): Close & tapered is
+    // Slim + Skinny, More room is Classic + Relaxed. Older saved "skinny"/"relaxed" answers still work.
     options: [
-      { value: "skinny", label: "As close as it gets", fitName: "Skinny Fit", detail: "The sharpest, most tapered cut, with the least room through the body and legs.", icon: "/icons/mw/sharp.png" },
-      { value: "close", label: "Close and sharp", fitName: "Slim Fit", detail: "A trim shape that follows your frame, tapered through the sleeves and legs.", icon: "/icons/mw/sharp.png" },
-      { value: "balanced", label: "Polished, with room to move", fitName: "Modern Fit", detail: "A balanced cut with a little tapering and room through the body.", icon: "/icons/mw/balanced.png" },
-      { value: "roomy", label: "Comfortable with room", fitName: "Classic Fit", detail: "Room through the chest, seat, and legs, without looking loose.", icon: "/icons/mw/relaxed.png" },
-      { value: "relaxed", label: "Easy and unstructured", fitName: "Relaxed", detail: "A looser, easygoing shape with a softer drape through the body.", icon: "/icons/mw/relaxed.png" },
-      { value: "executive", label: "Most room for comfort", fitName: "Executive Fit", detail: "The roomiest cut, with extra room through the midsection and legs.", icon: "/icons/mw/relaxed.png" },
+      { value: "close", label: "Close & tapered", fitName: "Slim or Skinny Fit", detail: "A closer silhouette through the body and legs. Choose this if you like a sharper, more tapered look.", icon: "/icons/mw/sharp.png" },
+      { value: "balanced", label: "Balanced", fitName: "Modern Fit", detail: "A little shape with comfortable room through the body—a good middle ground between close and roomy.", icon: "/icons/mw/balanced.png" },
+      { value: "roomy", label: "More room", fitName: "Classic or Relaxed Fit", detail: "More ease through the chest, seat and legs. Classic feels more structured; Relaxed has a looser drape.", icon: "/icons/mw/relaxed.png" },
+      { value: "executive", label: "Roomiest", fitName: "Executive Fit", detail: "Our roomiest cut, with extra space through the midsection and legs while staying comfortable at the chest and shoulders.", icon: "/icons/mw/relaxed.png" },
     ],
   },
   eventDate: {

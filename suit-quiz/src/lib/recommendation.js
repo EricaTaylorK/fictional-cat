@@ -25,18 +25,18 @@ const occasionLabels = {
 
 const fitLabels = {
   skinny: "as close as it gets",
-  close: "close and sharp",
-  balanced: "polished, with room to move",
-  roomy: "comfortable with room",
+  close: "close & tapered",
+  balanced: "balanced",
+  roomy: "more room",
   relaxed: "relaxed and easy",
-  executive: "most room for comfort",
+  executive: "the roomiest fit",
 };
 
 const fitNameLabels = {
   skinny: "skinny fit",
-  close: "slim fit",
+  close: "slim or skinny fit",
   balanced: "modern fit",
-  roomy: "classic fit",
+  roomy: "classic or relaxed fit",
   relaxed: "relaxed fit",
   executive: "executive fit",
 };
@@ -44,6 +44,7 @@ const fitNameLabels = {
 // Skinny and executive have no catalog suits of their own, so they score as the nearest catalog fit.
 const FIT_SCORING = { skinny: "close", relaxed: "roomy", executive: "roomy" };
 const CLOSEST_FIT_ONLY = { skinny: true, relaxed: true, executive: true };
+const MERGED_FIT_NAMES = { close: ["Slim", "Skinny"], roomy: ["Classic", "Relaxed"] };
 
 export function scoringFeel(feel) {
   return FIT_SCORING[feel] ?? feel;
@@ -141,14 +142,14 @@ const LENGTH_NAMES = { S: "Short", R: "Regular", L: "Long" };
 const LENGTH_WORDS = { short: "S", regular: "R", long: "L", s: "S", r: "R", l: "L" };
 const STANDARD_DROP = 6;
 
-// Quiz fit answer -> the live menswearhouse.com Fit filter value.
+// Quiz fit answer -> the live menswearhouse.com Fit filter values.
 const FIT_TO_CATALOG = {
-  skinny: "skinny",
-  close: "slim",
-  balanced: "modern",
-  roomy: "classic",
-  relaxed: "relaxed",
-  executive: "executive",
+  skinny: ["skinny"],
+  close: ["slim", "skinny"],
+  balanced: ["modern"],
+  roomy: ["classic", "relaxed"],
+  relaxed: ["relaxed"],
+  executive: ["executive"],
 };
 
 export function parseJacket(raw) {
@@ -651,7 +652,9 @@ const TIER_LABELS = { best: "Best Match", good: "Good Match", partial: "Partial 
 const TIER_RANK = { best: 0, good: 1, partial: 2 };
 
 function titleCase(text) {
-  return String(text).replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return String(text)
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
+    .replace(/ Or /g, " or ");
 }
 
 function sizeCheck(answers) {
@@ -692,7 +695,9 @@ function fitCheck(product, answers) {
   if (tightNote && product.fit === "close" && !product.stretch) {
     return { id: "fit", label: "Fit", pass: false, line: `Slim cut · ${tightNotes[tightNote]}` };
   }
-  const line = CLOSEST_FIT_ONLY[feel] ? `Closest to ${wanted}` : wanted;
+  // "Close & tapered" and "More room" each cover two catalog fits; name the one this suit is.
+  const ownFit = MERGED_FIT_NAMES[feel]?.find((name) => new RegExp(name, "i").test(product.fitName ?? ""));
+  const line = ownFit ? `${ownFit} Fit` : CLOSEST_FIT_ONLY[feel] ? `Closest to ${wanted}` : wanted;
   return { id: "fit", label: "Fit", pass: true, line };
 }
 
@@ -886,7 +891,7 @@ export function quizListingFilters(answers) {
   const selections = {};
   const prefer = colorsIn(answers.colors?.prefer);
   if (prefer.length) selections.color = [...prefer];
-  const fits = feelsOf(answers).map((feel) => FIT_TO_CATALOG[feel]).filter(Boolean);
+  const fits = feelsOf(answers).flatMap((feel) => FIT_TO_CATALOG[feel] ?? []);
   if (fits.length) selections.fit = [...new Set(fits)];
   const material = questions.material?.options.find((item) => item.value === answers.material);
   if (material) selections.material = [...material.filters];

@@ -79,7 +79,7 @@ describe("height and weight in the quiz", () => {
     expect(groups.find((group) => group.id === "fit-preference")).toEqual({
       id: "fit-preference",
       label: "Fit Preference",
-      lines: [{ value: "Classic Fit" }],
+      lines: [{ value: "Classic or Relaxed Fit" }],
     });
     expect(groups.some((group) => group.id === "categories")).toBe(false);
     expect(groups.find((group) => group.label === "Occasion")?.lines[0].value).toBe("Funeral");

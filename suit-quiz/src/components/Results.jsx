@@ -129,9 +129,9 @@ const HERO_PROFILE_SKIP = new Set(["Personal info", "Usual sizes", "Fit preferen
 
 const HERO_FIT_NAMES = {
   skinny: "Skinny Fit",
-  close: "Slim Fit",
+  close: "Slim or Skinny Fit",
   balanced: "Modern Fit",
-  roomy: "Classic Fit",
+  roomy: "Classic or Relaxed Fit",
   relaxed: "Relaxed Fit",
   executive: "Executive Fit",
   slim: "Slim Fit",

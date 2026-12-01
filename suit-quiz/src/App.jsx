@@ -693,7 +693,7 @@ export default function App() {
     && answers[currentId].includes("none");
   const editingOne = Boolean(state.editing?.single);
   const stepLabel = screen === "question" && totalQuestions > 0 && !editingOne
-    ? `Step ${currentIndex + 1} of ${totalQuestions}`
+    ? `Step ${currentIndex + 1} of ${totalQuestions}${currentQuestion?.progressName ? ` · ${currentQuestion.progressName}` : ""}`
     : undefined;
 
   const questionSlide = currentQuestion && (
