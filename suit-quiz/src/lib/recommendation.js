@@ -51,10 +51,19 @@ export function scoringFeel(feel) {
 }
 
 // Fit is multi-select in v3. Older saved answers hold a single string.
+// Skipping a multi-select question saves ["none"]; that means "no fit picked", not a fit.
 export function feelsOf(answers) {
   const value = answers?.feel;
-  if (Array.isArray(value)) return value.filter(Boolean);
-  return value ? [value] : [];
+  if (Array.isArray(value)) return value.filter((item) => item && item !== "none");
+  return value && value !== "none" ? [value] : [];
+}
+
+// True when the shopper skipped everything that shapes a match (budget aside).
+export function answeredNothing(answers = {}) {
+  return !answers.occasion
+    && feelsOf(answers).length === 0
+    && colorsIn(answers.colors?.prefer).length === 0
+    && !answers.material;
 }
 
 // For one product, score against the picked fit that suits it best.
@@ -714,8 +723,8 @@ function colorCheck(product, answers) {
 }
 
 function priceCheck(price, budget) {
-  if (!budget) return null;
-  if (budget === "flexible") return { id: "price", label: "Price", pass: true, line: "Flexible budget" };
+  // "Flexible" sets no limit, so there's nothing to check and nothing to count as a match.
+  if (!budget || budget === "flexible") return null;
   const [budgetMin, budgetMax] = getBudgetRange(budget);
   const range = {
     "under-100": "under $100",
@@ -780,7 +789,8 @@ export function matchBadge(product, answers, { renting = false } = {}) {
   ].filter(Boolean);
   const miss = must.find((check) => !check.pass) ?? null;
   const niceCount = nice.filter((check) => check.pass).length;
-  const tier = miss ? "partial" : niceCount >= 2 ? "best" : "good";
+  // Best = the fit plus two other answers, or every other answer when fewer than two were given.
+  const tier = miss ? "partial" : niceCount >= Math.min(2, nice.length) ? "best" : "good";
   return {
     tier,
     label: TIER_LABELS[tier],

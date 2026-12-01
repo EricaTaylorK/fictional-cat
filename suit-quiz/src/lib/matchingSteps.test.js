@@ -12,13 +12,15 @@ describe("matching steps", () => {
   });
 
   it("uses the buy fit step and adds the color step only when colors were picked", () => {
-    expect(ids(matchingSteps({ mode: "buy", measurementKnowledge: "no" }))).toEqual(["occasion", "fit", "sizes"]);
-    const withColor = matchingSteps({
-      mode: "buy",
-      measurementKnowledge: "no",
-      colors: { prefer: ["navy"], avoid: [] },
-    });
+    const base = { mode: "buy", occasion: "wedding", feel: ["balanced"], measurementKnowledge: "no" };
+    expect(ids(matchingSteps(base))).toEqual(["occasion", "fit", "sizes"]);
+    const withColor = matchingSteps({ ...base, colors: { prefer: ["navy"], avoid: [] } });
     expect(ids(withColor)).toEqual(["occasion", "fit", "color", "sizes"]);
+  });
+
+  it("leaves out buy steps for skipped questions", () => {
+    expect(ids(matchingSteps({ mode: "buy", occasion: "wedding", feel: ["none"] }))).toEqual(["occasion", "sizes"]);
+    expect(ids(matchingSteps({ mode: "buy", feel: ["none"], budget: "flexible" }))).toEqual(["popular", "sizes"]);
   });
 
   it("never adds an availability step for the event date", () => {

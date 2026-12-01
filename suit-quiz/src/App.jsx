@@ -789,6 +789,8 @@ export default function App() {
             type="button"
             onClick={() => {
               if (currentQuestion.type === "height") mergeAnswers({ height: "", weight: "" });
+              // Skipping clears any earlier pick, so a skipped question never counts as answered.
+              else setAnswer(undefined);
               continueQuiz();
             }}
           >

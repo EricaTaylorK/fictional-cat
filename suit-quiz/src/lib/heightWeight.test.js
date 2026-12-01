@@ -170,3 +170,28 @@ describe("height and weight in the quiz", () => {
     });
   });
 });
+
+describe("results for skipped questions", () => {
+  it("keeps skipped questions in the fit profile as Not answered", () => {
+    const groups = heroProfileGroups({ answers: { occasion: "wedding", feel: ["none"], budget: "flexible" }, renting: false });
+    const labels = groups.map((group) => group.label);
+    expect(labels).toEqual(["Fit Preference", "Occasion", "Colors", "Material", "Budget"]);
+    const fit = groups.find((group) => group.label === "Fit Preference");
+    expect(fit.missing).toBe(true);
+    expect(fit.lines[0].value).toBe("Not answered");
+    expect(groups.find((group) => group.label === "Occasion").missing).toBeUndefined();
+  });
+
+  it("uses an honest headline when nothing was answered", () => {
+    expect(heroCopy({ products: [], nothingAnswered: true, budgetSet: true })).toEqual({
+      headline: "Not sure yet? Start here.",
+      subhead: "You skipped the questions, so these are our most popular suits in your budget. Add an answer or two and we'll sort them into matches.",
+    });
+  });
+
+  it("doesn't promise a fit the shopper skipped", () => {
+    const best = { badge: { tier: "best", checks: [] } };
+    expect(heroCopy({ products: [best, best, best], fitAnswered: false, occasion: "a wedding", occasionKey: "wedding" }).headline)
+      .toBe("3 suits that match your answers.");
+  });
+});

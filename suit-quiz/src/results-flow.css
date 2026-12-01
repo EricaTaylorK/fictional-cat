@@ -1137,6 +1137,11 @@
   outline-offset: 2px;
 }
 
+/* Skipped question in the fit profile: muted "Not answered", same edit pencil. */
+.results-layout .hero-fit-card .fit-group-line.is-unanswered {
+  color: #747474;
+}
+
 /* Best matches first, then the rest under their own heading. */
 .results-grid-section {
   display: flex;

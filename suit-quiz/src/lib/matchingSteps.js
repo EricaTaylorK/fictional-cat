@@ -23,7 +23,12 @@ function sizesStep(answers) {
 
 export function matchingSteps(answers = {}) {
   const renting = answers.mode === "rent";
-  const steps = [{ id: "occasion", active: "Matching your occasion…", done: "Matched your occasion" }];
+  const steps = [];
+  // Buy steps only show for questions the shopper answered (a skipped fit saves ["none"]).
+  const pickedFit = [answers.feel].flat().some((feel) => feel && feel !== "none");
+  if (renting || answers.occasion) {
+    steps.push({ id: "occasion", active: "Matching your occasion…", done: "Matched your occasion" });
+  }
 
   if (renting) {
     steps.push({
@@ -38,8 +43,12 @@ export function matchingSteps(answers = {}) {
         done: "Checked the package you picked",
       });
     }
-  } else {
+  } else if (pickedFit) {
     steps.push({ id: "fit", active: "Comparing cuts to your fit…", done: "Compared cuts to your fit" });
+  }
+
+  if (!renting && !answers.occasion && !pickedFit && !answers.colors?.prefer?.length && !answers.material) {
+    steps.push({ id: "popular", active: "Pulling our most popular suits…", done: "Pulled our most popular suits" });
   }
 
   if (answers.colors?.prefer?.length) {

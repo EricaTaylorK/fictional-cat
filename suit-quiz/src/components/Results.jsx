@@ -11,6 +11,7 @@ import { RENTAL_PACKAGES, RENTAL_STEPS, RENTAL_TYPE_NAMES } from "../data/rental
 import { weightLabel } from "../lib/heightWeight.js";
 import { lookTotals } from "../lib/lookSummary.js";
 import {
+  answeredNothing,
   buildResultSummary,
   feelsOf,
   formatDate,
@@ -212,7 +213,23 @@ export function heroProfileGroups({ answers, renting, size, fitName }) {
       lines: [{ value: row.value, clamp: row.label === "Fit notes" }],
     });
   }
-  return groups;
+  return renting ? groups : withUnanswered(groups);
+}
+
+// v3 questions stay in the profile even when skipped, as "Not answered" with an Add
+// link, so the shopper can add one answer from the results page without retaking the quiz.
+const PROFILE_ORDER = ["Fit Preference", "Occasion", "Colors", "Material", "Budget"];
+
+function withUnanswered(groups) {
+  const answered = new Map(groups.filter((group) => PROFILE_ORDER.includes(group.label)).map((group) => [group.label, group]));
+  const other = groups.filter((group) => !PROFILE_ORDER.includes(group.label));
+  const profile = PROFILE_ORDER.map((label) => answered.get(label) ?? {
+    id: `unanswered-${label}`,
+    label,
+    missing: true,
+    lines: [{ value: "Not answered", missing: true }],
+  });
+  return [...other, ...profile];
 }
 
 function heightLabel(height) {
@@ -1340,14 +1357,19 @@ function fitArticle(word) {
   return /^[aeiou]/i.test(word || "") ? "an" : "a";
 }
 
-function bestMatchProof({ fit, size, occasion, pricePassed }) {
+function bestMatchProof({ fit, size, occasion, pricePassed, fitAnswered = true }) {
   const fitSize = fit && size
     ? `${fitArticle(fit)} ${fit} in ${size}`
     : fit
       ? `${fitArticle(fit)} ${fit}`
-      : size || "your size";
-  const occasionBit = occasion ? `, right for ${occasion}` : "";
+      : size || (fitAnswered ? "in your fit" : null);
   const budgetBit = pricePassed ? ", and inside your budget" : "";
+  if (!fitSize) {
+    return occasion
+      ? `Your best match is right for ${occasion}${budgetBit}.`
+      : `Your best match meets the most of your answers${budgetBit}.`;
+  }
+  const occasionBit = occasion ? `, right for ${occasion}` : "";
   return `Your best match is ${fitSize}${occasionBit}${budgetBit}.`;
 }
 
@@ -1358,6 +1380,9 @@ export function heroCopy({
   size,
   occasion,
   occasionKey,
+  fitAnswered = true,
+  nothingAnswered = false,
+  budgetSet = false,
 } = {}) {
   const list = Array.isArray(products) ? products : [];
   const best = list.filter((item) => item?.badge?.tier === "best");
@@ -1367,28 +1392,43 @@ export function heroCopy({
   const noun = renting ? "look" : "suit";
   const nouns = renting ? "looks" : "suits";
 
+  // Nothing answered: no matches to rank, so be honest and point back to the questions.
+  if (nothingAnswered) {
+    return {
+      headline: "Not sure yet? Start here.",
+      subhead: `You skipped the questions, so these are our most popular ${nouns}${budgetSet ? " in your budget" : ""}. Add an answer or two and we'll sort them into matches.`,
+    };
+  }
+
   if (best.length === 1) {
     const n = good.length;
     const option = renting ? (n === 1 ? "look" : "looks") : (n === 1 ? "option" : "options");
     const more = n > 0 ? ` ${n} more good ${option} ${n === 1 ? "is" : "are"} below.` : "";
     return {
       headline: WARM_OCCASIONS.has(occasionKey) ? "Your best match is here." : "The right fit for the right day.",
-      subhead: `${bestMatchProof({ fit, size, occasion, pricePassed })}${more}`,
+      subhead: `${bestMatchProof({ fit, size, occasion: occasionKey ? occasion : null, pricePassed, fitAnswered })}${more}`,
     };
   }
 
   if (best.length >= 2) {
+    const all = best.length === 2 ? "Both" : "All";
+    if (!fitAnswered) {
+      return {
+        headline: `${best.length} ${nouns} that match your answers.`,
+        subhead: occasionKey ? `${all} are right for ${occasion}. Compare them below.` : "Compare them below.",
+      };
+    }
     const fitSize = fit && size ? `${fit} in ${size}` : fit || size || "your fit";
-    const right = occasion ? ` and right for ${occasion}` : "";
+    const right = occasion && occasionKey ? ` and right for ${occasion}` : "";
     return {
       headline: `${best.length} ${nouns} made for your fit.`,
-      subhead: `${best.length === 2 ? "Both" : "All"} are ${fitSize}${right}. Compare them below.`,
+      subhead: `${all} are ${fitSize}${right}. Compare them below.`,
     };
   }
 
   if (good.length > 0) {
     return {
-      headline: "These come closest to your fit.",
+      headline: fitAnswered ? "These come closest to your fit." : "These come closest to your answers.",
       subhead: `No ${noun} matches every answer, so we show how each lines up with what you picked.`,
     };
   }
@@ -1403,7 +1443,7 @@ export function heroCopy({
 
 export function profileChipText(groups, colors) {
   const lines = groups.flatMap((group) => group.lines.map((line) => ({ ...line, label: line.label ?? group.label })));
-  const value = (label) => lines.find((line) => line.label === label)?.value;
+  const value = (label) => lines.find((line) => line.label === label && !line.missing)?.value;
   const picked = Array.isArray(colors) ? colors : colors?.prefer;
   const colorText = colorAnswerLabel(picked)?.split(" · ").join(", ");
   return [value("Jacket"), value("Fit Preference"), colorText].filter(Boolean).join(" · ");
@@ -1432,13 +1472,14 @@ const PROFILE_QUESTION = {
   Budget: "budget",
 };
 
-function FitEditButton({ label, questionId, onEdit }) {
+// The same pencil opens just that question, whether it was answered or skipped.
+function FitEditButton({ label, questionId, onEdit, verb = "Edit" }) {
   if (!onEdit || !questionId) return null;
   return (
     <button
       className="fit-line-edit"
       type="button"
-      aria-label={`Edit ${label.toLowerCase()}`}
+      aria-label={`${verb} ${label.toLowerCase()}`}
       onClick={() => onEdit(questionId, { single: true })}
     >
       <PencilIcon />
@@ -1463,7 +1504,7 @@ function HeroFitLine({ line, onEdit }) {
       </div>
     );
   }
-  if (!line.clamp) return <p className="fit-group-line">{text}</p>;
+  if (!line.clamp) return <p className={line.missing ? "fit-group-line is-unanswered" : "fit-group-line"}>{text}</p>;
   return (
     <div className="fit-notes">
       <p className={open ? "fit-group-line" : "fit-group-line is-clamped"}>{text}</p>
@@ -1483,7 +1524,9 @@ function HeroFitGroup({ group, onEdit }) {
           {group.label && <p className="fit-group-label">{group.label}</p>}
           {first && <HeroFitLine line={first} onEdit={onEdit} />}
         </div>
-        {group.label && <FitEditButton label={group.label} questionId={PROFILE_QUESTION[group.label]} onEdit={onEdit} />}
+        {group.label && (
+          <FitEditButton label={group.label} questionId={PROFILE_QUESTION[group.label]} onEdit={onEdit} verb={group.missing ? "Add" : "Edit"} />
+        )}
       </div>
       {rest.map((line) => (
         <HeroFitLine line={line} onEdit={onEdit} key={`${line.label ?? "line"}-${line.value}`} />
@@ -1749,6 +1792,8 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
   ));
   const shownRecommendations = [...visibleRecommendations, ...pinned];
   const occasion = resolvedOccasion(answers);
+  // Every question that shapes a match was skipped: show popular suits, not "matches".
+  const browseOnly = !renting && answeredNothing(answers);
   const profileGroups = heroProfileGroups({
     answers,
     renting,
@@ -1764,6 +1809,9 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
     size: profileLine("Jacket"),
     occasion: OCCASION_PHRASES[occasion] ?? OCCASION_PHRASES[answers.occasion] ?? "your event",
     occasionKey: answers.occasion,
+    fitAnswered: renting || feelsOf(answers).length > 0,
+    nothingAnswered: browseOnly,
+    budgetSet: Boolean(answers.budget && answers.budget !== "flexible"),
   });
 
   const selectedOptions = selected ? variantOptions(selected) : [];
@@ -2000,7 +2048,7 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
         <div className="results-stage">
           <div className="results-list" id="results-list">
           {(() => {
-          const renderTile = (product) => {
+          const renderTile = (product, { plain = false } = {}) => {
             const { options, variantIndex, shown } = shownFor(product);
             const isChosen = chosen?.id === product.id;
             return (
@@ -2021,7 +2069,7 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
                   onClick={() => onViewDetails?.(product.id, shown?.colorKey)}
                 >
                   <img src={shown.image} alt="" loading="lazy" />
-                  <MatchBadge badge={product.badge} className="result-tile-badge" />
+                  {!plain && <MatchBadge badge={product.badge} className="result-tile-badge" />}
                 </button>
                 <div className="result-tile-copy">
                   <p className="result-tile-price">
@@ -2058,23 +2106,37 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
                       <span>{product.rating.toFixed(1)} ({product.reviews.toLocaleString("en-US")})</span>
                     </p>
                   )}
-                  <p className="result-tile-why">Why it&apos;s a match</p>
-                  <MatchChecks badge={product.badge} compact />
+                  {!plain && (
+                    <>
+                      <p className="result-tile-why">Why it&apos;s a match</p>
+                      <MatchChecks badge={product.badge} compact />
+                    </>
+                  )}
                 </div>
               </article>
               </li>
             );
           };
           const noun = renting ? "look" : "suit";
-          const tiers = [
-            { tier: "best", title: "Best matches", note: `Your fit, plus most of what you asked for` },
-            { tier: "good", title: "Good matches", note: `Your fit, with fewer of your other picks` },
-            { tier: "partial", title: "Partial matches", note: `Close, but the size or fit is different` },
-          ];
+          const fitPicked = renting || feelsOf(answers).length > 0;
+          const tiers = browseOnly
+            ? [{ tier: "popular", title: "Popular suits", note: "Most reviewed first" }]
+            : [
+              { tier: "best", title: "Best matches", note: fitPicked ? "Your fit, plus most of what you asked for" : "Most of what you asked for" },
+              { tier: "good", title: "Good matches", note: fitPicked ? "Your fit, with fewer of your other picks" : "Some of what you asked for" },
+              { tier: "partial", title: "Partial matches", note: "Close, but the size or fit is different" },
+            ];
+          // Nothing answered: in-budget suits first, then by review count.
+          const popular = browseOnly
+            ? [...shownRecommendations].sort((a, b) => Number(b.inBudget !== false) - Number(a.inBudget !== false)
+              || (b.reviews ?? 0) - (a.reviews ?? 0) || (b.rating ?? 0) - (a.rating ?? 0))
+            : [];
           return (
             <>
               {tiers.map(({ tier, title, note }) => {
-                const all = shownRecommendations.filter((product) => (product.badge?.tier ?? "partial") === tier);
+                const all = tier === "popular"
+                  ? popular
+                  : shownRecommendations.filter((product) => (product.badge?.tier ?? "partial") === tier);
                 if (!all.length) return null;
                 const open = openTiers.has(tier);
                 const items = open ? all : all.slice(0, GROUP_PREVIEW);
@@ -2089,7 +2151,7 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
                       <p className="results-grid-count">{count}</p>
                     </div>
                     <ul className="results-grid">
-                      {items.map((product) => renderTile(product))}
+                      {items.map((product) => renderTile(product, { plain: tier === "popular" }))}
                     </ul>
                     {all.length > GROUP_PREVIEW && (
                       <div className="more-matches-row">

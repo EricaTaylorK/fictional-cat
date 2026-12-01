@@ -579,3 +579,21 @@ describe("four-card fit step", () => {
     expect(fit({ fit: "close", fitName: "Slim Fit" }).line).toBe("Slim Fit");
   });
 });
+
+describe("skipped questions", () => {
+  it("treats a skipped fit as no fit, so suits aren't marked down for it", async () => {
+    const { feelsOf, getRecommendations } = await import("./recommendation.js");
+    expect(feelsOf({ feel: ["none"] })).toEqual([]);
+    const recs = getRecommendations({ mode: "buy", occasion: "wedding", feel: ["none"], budget: "flexible" });
+    expect(recs.every((item) => !item.badge.checks.some((check) => check.id === "fit"))).toBe(true);
+    expect(recs.some((item) => item.badge.tier === "partial")).toBe(false);
+  });
+
+  it("knows when nothing that shapes a match was answered", async () => {
+    const { answeredNothing } = await import("./recommendation.js");
+    expect(answeredNothing({ feel: ["none"], budget: "flexible" })).toBe(true);
+    expect(answeredNothing({ feel: ["none"], budget: "under-100" })).toBe(true);
+    expect(answeredNothing({ occasion: "wedding" })).toBe(false);
+    expect(answeredNothing({ colors: { prefer: ["classics"] } })).toBe(false);
+  });
+});
