@@ -276,14 +276,6 @@
   padding-bottom: 16px;
 }
 
-.rpgp-applied-label {
-  color: var(--rpgp-ink);
-  flex: 0 0 auto;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-}
-
 .rpgp-chip {
   align-items: center;
   background: #fff;
@@ -452,23 +444,47 @@
 }
 
 /* Empty and load-more */
+/* Empty state: Figma "PGP / No Results" (RFW-609), with extra room: 56px below the chips,
+   H2 message, 24px gap, primary "clear all" button. */
 .rpgp-empty {
   align-items: flex-start;
-  border-top: 1px solid var(--rpgp-line);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 32px 0 16px;
+  gap: 24px;
+  padding-top: 40px;
 }
 
-.rpgp-empty p {
-  font-size: 16px;
-  line-height: 24px;
+.rpgp-empty-title {
+  color: var(--rpgp-ink);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.24px;
+  line-height: 32px;
   margin: 0;
-  max-width: 36em;
 }
 
-.rpgp-empty-restart,
+.rpgp-empty-clear {
+  background: var(--rpgp-navy);
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.14px;
+  line-height: 24px;
+  padding: 16px 72px;
+  text-transform: uppercase;
+}
+
+.rpgp-empty-clear:hover {
+  background: #00143b;
+}
+
+.rpgp-empty-clear:focus-visible {
+  outline: 2px solid var(--rpgp-navy);
+  outline-offset: 2px;
+}
+
 .rpgp-more button {
   background: #fff;
   border: 1px solid var(--rpgp-navy);
@@ -624,7 +640,20 @@
     padding: 0 8px;
   }
 
+  /* Phone: 32px below the chips, 16px between message and button. */
   .rpgp-empty {
+    gap: 16px;
     margin: 0 16px;
+    padding-top: 16px;
+  }
+
+  .rpgp-empty-title {
+    font-size: 20px;
+    letter-spacing: 0;
+    line-height: 24px;
+  }
+
+  .rpgp-empty-clear {
+    padding: 16px 24px;
   }
 }

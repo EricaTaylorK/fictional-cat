@@ -52,6 +52,8 @@ const COLOR_CHIPS = {
   lightSoft: "Light & Soft",
 };
 
+const EMPTY_MESSAGE = "No results match your filters";
+
 function optionLabel(question, value) {
   return question?.options?.find((option) => option.value === value) ?? null;
 }
@@ -103,7 +105,6 @@ export function pgpCopy(answers, count) {
     BUDGET_CHIPS[answers.budget] ? "budget" : null,
   ].filter(Boolean);
   const occasion = OCCASION_LEDE[answers.occasion];
-  const sizeLine = "Pick your size, and our tailors can dial in the rest.";
 
   if (answeredNothing(answers) && !BUDGET_CHIPS[answers.budget]) {
     return {
@@ -111,10 +112,12 @@ export function pgpCopy(answers, count) {
       lede: "You skipped the questions, so these are our most-reviewed suits. Answer a few and we'll narrow it down.",
     };
   }
+  // Zero results keep the normal header, like the PGP keeps its title and count
+  // (RFW-609). The empty message itself lives in the grid area.
   if (count === 0) {
     return {
-      headline: "No suits check every box yet.",
-      lede: "No suit matches all of your answers at once. Remove an answer below to see more suits.",
+      headline: "0 suits that check every box.",
+      lede: "Try removing a filter below, or retake the quiz for a fresh lineup of suits.",
     };
   }
   const headline = count === 1 ? "1 suit that checks every box." : `${count} suits that check every box.`;
@@ -127,7 +130,7 @@ export function pgpCopy(answers, count) {
   } else {
     lede = `${all} matches all of your answers—${joinList(parts)}.`;
   }
-  return { headline, lede: `${lede} ${sizeLine}` };
+  return { headline, lede };
 }
 
 function variantOptions(product) {
@@ -377,8 +380,7 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
         </div>
 
         {chips.length > 0 && (
-          <div className="rpgp-scroller rpgp-applied" role="group" aria-label="Your answers">
-            <span className="rpgp-applied-label">Your answers</span>
+          <div className="rpgp-scroller rpgp-applied" role="group" aria-label="Applied filters">
             {chips.map((chip) => (
               <button
                 key={chip.key}
@@ -394,7 +396,9 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
           </div>
         )}
 
-        <p className="visually-hidden" aria-live="polite">{copy.headline}</p>
+        <p className="visually-hidden" aria-live="polite">
+          {products.length > 0 ? copy.headline : EMPTY_MESSAGE}
+        </p>
 
         {products.length > 0 ? (
           <ul className="rpgp-grid">
@@ -403,9 +407,12 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
             ))}
           </ul>
         ) : (
+          // PGP empty state (RFW-609) layout; the CTA restarts the quiz instead of clearing filters.
           <div className="rpgp-empty">
-            <p>Try removing the answer that matters least to you. Each one you remove shows more suits.</p>
-            <button className="rpgp-empty-restart" type="button" onClick={() => onRestart?.()}>Restart quiz</button>
+            <p className="rpgp-empty-title">{EMPTY_MESSAGE}</p>
+            <button className="rpgp-empty-clear" type="button" onClick={() => onRestart?.()}>
+              Restart quiz
+            </button>
           </div>
         )}
 
