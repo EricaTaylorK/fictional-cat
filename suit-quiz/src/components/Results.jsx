@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import SiteFooter from "../../../src/components/SiteFooter.jsx";
 import { MatchBadge, MatchChecks } from "./MatchBadge.jsx";
+import ResultsPgp from "./ResultsPgp.jsx";
 import {
   lookForColor,
   SWATCH_HEX,
@@ -2003,6 +2004,11 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
       onRemoveLook={removeLook}
     />
   );
+
+  // v4: buying shows a standard product grid of full matches only.
+  if (!renting) {
+    return <ResultsPgp answers={answers} onRestart={onRestart} onViewDetails={onViewDetails} />;
+  }
 
   return (
     <div className="results-layout">
