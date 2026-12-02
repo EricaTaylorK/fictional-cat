@@ -1165,7 +1165,7 @@
   white-space: nowrap;
 }
 
-/* Results hero, tablet and up: the AI Style Expert label, headline and
+/* Results hero, tablet and up: the Style Expert label, headline and
    Restart quiz read as one block, centered against the fit profile card,
    with equal space above and below. */
 @media (min-width: 768px) {

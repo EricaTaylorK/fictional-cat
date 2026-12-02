@@ -78,7 +78,7 @@ export default function IntroModal({ onStart, onClose, onBack, progress, stepLab
           ) : <span />}
           <span className="intro-brand">
             <span className="intro-badge" aria-hidden="true">MW</span>
-            <span className="intro-header-title">AI Style Expert</span>
+            <span className="intro-header-title">Style Expert</span>
           </span>
           <span className="intro-header-end">
             {stepLabel && <span className="intro-step">{stepLabel}</span>}

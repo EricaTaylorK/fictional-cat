@@ -318,7 +318,7 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
           <div className="rpgp-intro-toolbar">
             <div className="rpgp-expert">
               <span className="rpgp-monogram" aria-hidden="true">M|W</span>
-              <span className="rpgp-expert-label">AI Style Expert</span>
+              <span className="rpgp-expert-label">Style Expert</span>
             </div>
             <button className="rpgp-restart" type="button" onClick={() => onRestart?.()}>
               <ShuffleIcon />

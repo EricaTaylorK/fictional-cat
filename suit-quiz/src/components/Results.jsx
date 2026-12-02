@@ -2018,7 +2018,7 @@ export default function Results({ answers, moreMode = "toggle", onSeeAll, onEdit
             <div className="results-hero-toolbar">
               <div className="results-expert">
                 <span className="results-monogram" aria-hidden="true">M|W</span>
-                <span className="results-expert-label">AI Style Expert</span>
+                <span className="results-expert-label">Style Expert</span>
               </div>
               <div className="results-hero-actions">
                 <button className="results-hero-action" type="button" aria-label="Restart quiz" onClick={() => onRestart?.()}>
