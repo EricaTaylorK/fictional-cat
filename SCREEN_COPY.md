@@ -10,7 +10,7 @@ Source: `components/entries/SuitFinderEntries.jsx`. All variants share this copy
 
 | Element | Copy |
 |---|---|
-| Badge | AI Style Expert |
+| Badge | Style Expert |
 | Mark | M\|W |
 | Headline | What’s the occasion? We’ll find the suit. |
 | Lede | Answer a few quick questions and see your best matches. **Under a minute.** |
@@ -24,7 +24,7 @@ Source: `components/IntroModal.jsx`.
 
 | Element | Copy |
 |---|---|
-| Header title | AI Style Expert |
+| Header title | Style Expert |
 | Back button | Back |
 | Close button (aria) | Close |
 | Title | Tell us the occasion. We'll find the suit. |
@@ -192,7 +192,7 @@ Steps appear only when the answers use them. Each step shows an in-progress line
 Source: `components/Results.jsx`.
 
 ### 5.1 Hero
-- **Brand line:** AI Style Expert (monogram M|W)
+- **Brand line:** Style Expert (monogram M|W)
 - **Actions:** Share results · Restart quiz
 - **Headline and subhead (template)**
   - 2+ matches: **{n} suits made for your fit.** / "Both are {fit} in {size} and right for {occasion}. Compare them below." (or "All are …" for 3+)

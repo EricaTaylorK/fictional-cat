@@ -22,7 +22,7 @@ Opened by the **Find the suit** banner on the homepage. Renders as a modal over 
       <span></span>                                  <!-- grid spacer -->
       <span class="intro-brand">
         <span class="intro-badge">MW</span>
-        <span class="intro-header-title">AI Style Expert</span>
+        <span class="intro-header-title">Style Expert</span>
       </span>
       <span class="intro-header-end">
         <button class="intro-close" aria-label="Close"><svg><path /></svg></button>
@@ -216,7 +216,7 @@ Shown after the quiz's last step (**See recommendations**). Desktop and mobile u
         <div class="results-hero-toolbar">
           <div class="results-expert">
             <span class="results-monogram">MW</span>
-            <span class="results-expert-label">AI Style Expert</span>
+            <span class="results-expert-label">Style Expert</span>
           </div>
           <div class="results-hero-actions">
             <button class="results-hero-action"><svg /><span>Share results</span></button>

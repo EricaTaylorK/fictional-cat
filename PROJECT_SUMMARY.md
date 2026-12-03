@@ -1,7 +1,7 @@
 # Project summary: Suit Finder v2 (Men's Wearhouse prototype)
 
 ## What it is
-A clickable prototype of a "Suit Finder" AI style quiz for Men's Wearhouse, built inside a store-like shell. A shopper answers questions about the event, fit, colors, size, and budget, then gets ranked suit recommendations with reasons. It also covers tuxedo rental, saved sizes on an account page, and the entry points that open the quiz across the site. It is a design and UX prototype, not a production build.
+A clickable prototype of a "Suit Finder" style quiz for Men's Wearhouse, built inside a store-like shell. A shopper answers questions about the event, fit, colors, size, and budget, then gets ranked suit recommendations with reasons. It also covers tuxedo rental, saved sizes on an account page, and the entry points that open the quiz across the site. It is a design and UX prototype, not a production build.
 
 ## Where it lives
 - Repo: `my-prototypes`. The project is in the `v2/` folder, on the Git branch `suit-finder-v2`, remote `EricaTaylorK/fictional-cat`.

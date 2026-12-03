@@ -2,7 +2,7 @@ import { quizHref, trackEntryClick } from "./quizEntry.js";
 import "./entries.css";
 
 const COPY = {
-  badge: "AI Style Expert",
+  badge: "Style Expert",
   headline: "What’s the occasion? We’ll find the suit.",
   cta: "Find the suit",
 };
