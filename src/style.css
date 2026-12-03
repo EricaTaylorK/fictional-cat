@@ -1217,13 +1217,6 @@ h1 {
   .chip-find-suit { order: -1; }
 }
 
-.chip-find-icon {
-  display: block;
-  flex: none;
-  height: 16px;
-  width: 16px;
-}
-
 .pickup {
   flex: none;
   display: inline-flex;
@@ -1347,10 +1340,6 @@ h1 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 8px;
   row-gap: 0;
-}
-
-.sf-espot {
-  min-width: 0;
 }
 
 .sf-hero-slot {

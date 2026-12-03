@@ -4663,27 +4663,8 @@ h2 {
 
 .intro-start {
   align-items: center;
-  background: #1f5be6;
-  border: 0;
-  border-radius: 6px;
-  color: #fff;
   display: inline-flex;
-  font-size: var(--font-size-16);
-  font-weight: var(--font-weight-medium);
-  gap: 8px;
   justify-content: center;
-  min-height: 56px;
-  min-width: 192px;
-  padding: 0 32px;
-  transition: background 150ms ease, transform 150ms ease;
-}
-
-.intro-start:hover {
-  background: #1648c4;
-}
-
-.intro-start:active {
-  transform: translateY(1px);
 }
 
 .intro-note {

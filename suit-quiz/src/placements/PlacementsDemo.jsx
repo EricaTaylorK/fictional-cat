@@ -150,18 +150,6 @@ export default function PlacementsDemo() {
         </div>
       </Surface>
 
-      <Surface id="pgp-suits" label="Suits PGP" slot="Compact card after row 2, spanning 3 of 12 columns">
-        <ProductSpot title="Suits" crumb="Suits" afterRow={2}>
-          <CompactCard entrypoint="pgp-suits" />
-        </ProductSpot>
-      </Surface>
-
-      <Surface id="pgp-tux" label="Tuxedos PGP" slot="Compact card after row 2, spanning 3 of 12 columns">
-        <ProductSpot title="Tuxedos" crumb="Tuxedos" afterRow={2}>
-          <CompactCard entrypoint="pgp-tux" />
-        </ProductSpot>
-      </Surface>
-
       <Surface id="pgp-separates" label="Separates PGP" slot="Wide slim band after row 3">
         <ProductSpot title="Suit Separates" crumb="Suit Separates" afterRow={3} band>
           <WideSlimBanner entrypoint="pgp-separates" />

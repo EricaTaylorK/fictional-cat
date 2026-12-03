@@ -111,7 +111,6 @@ export default function FilterBar({
         })}
         {onFindSuit && (
           <button type="button" className="chip chip-find-suit" onClick={onFindSuit}>
-            <img className="chip-find-icon" src="/icons/site/sparkle-chip.svg" alt="" width="16" height="16" />
             Find My Suit
           </button>
         )}

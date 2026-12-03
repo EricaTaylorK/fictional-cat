@@ -47,6 +47,8 @@ function loadProgress() {
       if (saved.currentId === "mode") saved.currentId = "occasion";
       // The PDP is only open while the URL names a product; otherwise land on the results.
       if (saved.screen === "product" && !linkedProduct()) saved.screen = "results";
+      // Finished quizzes always reopen on the results page, never the matches listing.
+      if (saved.screen === "matches") saved.screen = "results";
       const next = { ...saved, answers };
       const place = next.place === "sale" || next.place === "home" || next.place === "look"
         ? next.place
@@ -594,7 +596,6 @@ export default function App() {
         ...previous,
         screen: "question",
         currentId,
-        entry: null,
         editing: { answers: previous.answers, single: single && known },
       };
     });
@@ -615,7 +616,7 @@ export default function App() {
     setState((previous) => ({
       ...previous,
       editing: null,
-      screen: previous.entry === "pgp-filter-chip" ? "matches" : "results",
+      screen: "results",
     }));
   }, []);
 
@@ -665,11 +666,8 @@ export default function App() {
     return () => window.cancelAnimationFrame(frame);
   }, [screen]);
 
-  // Remember where the quiz was opened. From the listing's Find My Suit chip,
-  // finishing the quiz returns to the listing filtered to the matches.
-  function openIntro(source) {
-    const entry = typeof source === "string" ? source : null;
-    setState((previous) => ({ ...previous, screen: "intro", entry }));
+  function openIntro() {
+    setState((previous) => ({ ...previous, screen: "intro" }));
   }
 
   const closeIntro = useCallback(() => {

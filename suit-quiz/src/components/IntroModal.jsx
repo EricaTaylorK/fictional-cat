@@ -12,14 +12,6 @@ function IntroIllustration() {
   );
 }
 
-function SparkleIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <path fill="currentColor" d="M6.5 1.5 7.8 5.2l3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7L1.5 6.5l3.7-1.3zM12 9l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
-    </svg>
-  );
-}
-
 export default function IntroModal({ onStart, onClose, onBack, progress, stepLabel, children, labelledBy = "intro-title" }) {
   const dialogRef = useRef(null);
   const startRef = useRef(null);
@@ -104,8 +96,7 @@ export default function IntroModal({ onStart, onClose, onBack, progress, stepLab
             </p>
           </div>
           <div className="quiz-dock">
-            <button className="intro-start" type="button" ref={startRef} onClick={onStart}>
-              <SparkleIcon />
+            <button className="button intro-start" type="button" ref={startRef} onClick={onStart}>
               Start the quiz
             </button>
           </div>

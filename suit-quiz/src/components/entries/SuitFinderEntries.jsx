@@ -2,21 +2,10 @@ import { quizHref, trackEntryClick } from "./quizEntry.js";
 import "./entries.css";
 
 const COPY = {
-  badge: "Style Expert",
-  headline: "Meet your personal style expert",
+  badge: "AI Style Expert",
+  headline: "What’s the occasion? We’ll find the suit.",
   cta: "Find the suit",
 };
-
-function SparkleIcon() {
-  return (
-    <svg className="sf-entry-sparkle" viewBox="0 0 16 16" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M6.5 1.5 7.8 5.2l3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7L1.5 6.5l3.7-1.3zM12 9l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"
-      />
-    </svg>
-  );
-}
 
 function SuitFinderEntry({ variant, entrypoint, priority = false, onActivate }) {
   return (
@@ -51,12 +40,10 @@ function SuitFinderEntry({ variant, entrypoint, priority = false, onActivate }) 
         </span>
         <span className="sf-entry-title">{COPY.headline}</span>
         <span className="sf-entry-lede">
-          In <strong>under a minute</strong> we&apos;ll find the perfect suit for your event, for you.
+          Answer a few quick questions and see your best matches. <strong>Under a minute.</strong>
         </span>
       </span>
       <span className="sf-entry-cta">
-        <SparkleIcon />
-        <img className="sf-entry-sparkle-img" src="/icons/site/sparkle-button.svg" alt="" width="13" height="16" />
         {COPY.cta}
       </span>
     </a>

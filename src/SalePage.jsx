@@ -13,7 +13,7 @@ import FilterSheet from "./components/FilterSheet.jsx";
 import ProductGrid from "./components/ProductGrid.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
-import { CompactCard, LargeHeroBanner, WideSlimBanner } from "../suit-quiz/src/components/entries/SuitFinderEntries.jsx";
+import { LargeHeroBanner, WideSlimBanner } from "../suit-quiz/src/components/entries/SuitFinderEntries.jsx";
 import useDesktop from "./hooks/useDesktop.js";
 
 function money(amount) {
@@ -131,7 +131,6 @@ export default function SalePage({
           products={visible}
           quizMatchIds={quizMatchIds}
           onClear={clearApplied}
-          entry={crumb === "Suits" ? <CompactCard entrypoint="pgp-suits" onActivate={onTakeQuiz} /> : null}
         />
       </main>
       )}
