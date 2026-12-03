@@ -12,8 +12,8 @@ Source: `components/entries/SuitFinderEntries.jsx`. All variants share this copy
 |---|---|
 | Badge | AI Style Expert |
 | Mark | M\|W |
-| Headline | Meet your personal style expert |
-| Lede | In **under a minute** we'll find the perfect suit for your event, for you. |
+| Headline | What’s the occasion? We’ll find the suit. |
+| Lede | Answer a few quick questions and see your best matches. **Under a minute.** |
 | CTA | Find the suit |
 
 ---
