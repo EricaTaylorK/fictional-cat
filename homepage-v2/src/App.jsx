@@ -155,7 +155,7 @@ function ShopTheLook({ look, onOpen, expanded = false }) {
       aria-label={`Shop the look: ${look.title}`}
       onClick={(event) => onOpen(look.id, event.currentTarget)}
     >
-      Shop the look
+      Shop the Look
       <span className="btn-plus" aria-hidden="true">+</span>
     </button>
   );
@@ -359,7 +359,7 @@ function LookDrawer({ look, onClose, returnFocusTo }) {
       >
         <div className="look-head">
           <div>
-            <p className="t-eyebrow look-kicker">Shop the look</p>
+            <p className="t-eyebrow look-kicker">Shop the Look</p>
             <h2 id="look-title" className="t-h4">{look.title}</h2>
           </div>
           <button ref={closeRef} type="button" className="look-close" onClick={close} aria-label="Close">
@@ -491,9 +491,9 @@ function Hero() {
       <div className="hero-grain" aria-hidden="true" />
       <div className="hero-scrim" aria-hidden="true" />
       <div className="hero-lockup">
-        <p className="hero-eyebrow t-eyebrow-lg">Holiday Party, Handled.</p>
+        <p className="hero-eyebrow t-eyebrow">Holiday Party, Handled</p>
         <h1 className="hero-title t-display">Show Up Ready for Every Holiday Party.</h1>
-        <TextureButton>Shop holiday outfits</TextureButton>
+        <TextureButton>Shop Holiday Outfits</TextureButton>
       </div>
     </section>
   );
@@ -743,55 +743,135 @@ function CategoryTags() {
 
 /* ---------- Gifts ---------- */
 
-// Gift guide (Figma "Gifts He'll Love — Concept 1 — Kraft tape chips", 77:5335),
-// set as an editorial spread: a tall lead image on the left five columns and four
-// square gift edits in a 2 x 2 on the right seven. Every tile is labeled by a strip
-// of kraft tape. The lead model was lifted off his gray seamless onto the same
-// warm cream as the slippers and fragrance stills, so the set reads as one shoot.
-// pos = object-position for each photo's crop.
-const giftLead = { label: "Sweaters", photo: "gifts/sweater-lead.jpg", pos: "center 30%" };
-const giftEdits = [
-  { label: "Under $50", photo: "gifts/pants-belt.jpg", pos: "center 52%" },
-  { label: "Under $100", photo: "gifts/slippers-hd.jpg", pos: "center" },
-  { label: "Stocking Stuffers", photo: "gifts/still.png", pos: "42% center" },
-  { label: "Luxury Gifts", photo: "gifts/suitcase.png", pos: "49% center" },
-];
+// Gift guide: a cream parcel tied with red-and-white baker's twine, drawn in
+// CSS, with the MW wax seal pressed where the twine crosses and a loose tail of
+// twine curling away, laid on the gift-guide wax red. The copy sits beside it.
+const giftLinks = ["Sweaters", "Under $50", "Under $100", "Stocking Stuffers"];
 
-function GiftTile({ gift, lead = false }) {
+function GiftsParcel() {
   return (
-    <a className={`gift${lead ? " gift--lead" : ""}`} href="#" onClick={stop}>
-      <span className="gift-media">
-        <img src={A(gift.photo)} alt="" loading="lazy" style={{ objectPosition: gift.pos }} />
-      </span>
-      <span className="gift-chip t-cta">
-        {gift.label}
-        <span className="gift-arrow" aria-hidden="true" />
-      </span>
-    </a>
-  );
-}
-
-function Gifts() {
-  return (
-    <section className="gifts" aria-labelledby="gifts-title">
-      <div className="gifts-head">
-        <h2 id="gifts-title" className="gifts-title t-h1">Gifts That Feel Like Him</h2>
-        <p className="gifts-deck t-lead">
+    <section className="gparcel" aria-labelledby="gparcel-title">
+      <div className="gparcel-scene" aria-hidden="true">
+        <svg className="gparcel-tail" viewBox="0 0 400 300" preserveAspectRatio="none">
+          <path d="M8 40 C 90 60, 120 150, 210 150 S 330 90, 360 170 S 300 290, 392 292" />
+          <path className="gparcel-tail-red" d="M8 40 C 90 60, 120 150, 210 150 S 330 90, 360 170 S 300 290, 392 292" />
+        </svg>
+        <div className="gparcel-box">
+          <span className="gparcel-twine gparcel-twine--v" />
+          <span className="gparcel-twine gparcel-twine--h" />
+          <img className="gparcel-seal" src={A("gifts/wax-seal-360.png")} alt="" width="180" height="180" />
+        </div>
+      </div>
+      <div className="gparcel-copy">
+        <p className="gparcel-kicker t-eyebrow">The Gift Guide</p>
+        <h2 id="gparcel-title" className="gparcel-title t-h2">Gifts That Feel Like Him</h2>
+        <p className="gparcel-deck t-lead">
           From everyday favorites to party-ready finishing touches, find a gift he’ll reach for long after the holidays.
         </p>
         <TextureButton>Shop Gifts for Him</TextureButton>
-      </div>
-      <div className="gifts-spread">
-        <GiftTile gift={giftLead} lead />
-        <ul className="gifts-grid">
-          {giftEdits.map((gift) => (
-            <li key={gift.label}>
-              <GiftTile gift={gift} />
+        <ul className="gparcel-links">
+          {giftLinks.map((label) => (
+            <li key={label}>
+              <a className="gparcel-link t-cta" href="#" onClick={stop}>
+                {label}
+                <span className="gparcel-arrow" aria-hidden="true" />
+              </a>
             </li>
           ))}
         </ul>
       </div>
     </section>
+  );
+}
+
+// Gift guide, from the Figma frames "Gifts He'll Love" (11:352 at 1440, 73:5230
+// on phones), on the page's burgundy: copy on the left with every pathway as
+// the same element, the design system's brushed text link (link-caps), stacked as an equal set; the
+// gift suitcase photo as a fixed 40% column on the right; and the taped
+// still-life print straddling the seam, pinned by the olive-and-gold MW seal.
+// On phones the seam turns horizontal: the photo drops to the bottom and the
+// print bridges it.
+const giftPaths = ["Shop All Gifts", "Under $50", "Under $100", "Stocking Stuffers"];
+
+function GiftsOriginal() {
+  return (
+    <section className="gorig" aria-labelledby="gorig-title">
+      <div className="gorig-copy">
+        <h2 id="gorig-title" className="gorig-title t-h2">Gifts He’ll Love</h2>
+        <p className="gorig-deck t-lead">Find a thoughtful gift that fits his style—and every occasion.</p>
+        <ul className="gorig-paths">
+          {giftPaths.map((label) => (
+            <li key={label}>
+              <a className="link-caps t-cta" href="#" onClick={stop}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="gorig-art" aria-hidden="true">
+        <img
+          className="gorig-photo"
+          src={A("gifts/suitcase.png")}
+          alt=""
+          loading="lazy"
+        />
+        <div className="gorig-print">
+          <img className="gorig-still" src={A("gifts/still.png")} alt="" loading="lazy" />
+          <img className="gorig-tape gorig-tape--top" src={A("gifts/tape-top.png")} alt="" />
+          <img className="gorig-tape gorig-tape--bottom" src={A("gifts/tape-bottom.png")} alt="" />
+          <img className="gorig-seal" src={A("gifts/wax-seal-olive.webp")} alt="" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Two takes on the gift section while the design settles. A small switcher bar,
+// pinned to the bottom of the window, flips between them in place (and keeps
+// the choice in the URL as ?gifts=). Remove it and the take not chosen once
+// one is picked.
+const giftTakes = [
+  { id: "original", label: "Original", Component: GiftsOriginal },
+  { id: "parcel", label: "Red parcel", Component: GiftsParcel },
+];
+
+function Gifts() {
+  const [take, setTake] = useState(() => {
+    const id = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("gifts") : null;
+    return giftTakes.some((t) => t.id === id) ? id : "original";
+  });
+  const anchor = useRef(null);
+  const current = giftTakes.find((t) => t.id === take);
+
+  const choose = (id) => {
+    setTake(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set("gifts", id);
+    window.history.replaceState(null, "", url);
+    requestAnimationFrame(() => anchor.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
+  return (
+    <>
+      <div ref={anchor} className="gtakes-anchor" />
+      <current.Component />
+      {createPortal(
+        <nav className="gtakes" aria-label="Gift section versions">
+          <span className="gtakes-label">Gift section</span>
+          {giftTakes.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className="gtakes-btn"
+              aria-pressed={t.id === take}
+              onClick={() => choose(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>,
+        document.body
+      )}
+    </>
   );
 }
 
@@ -813,8 +893,8 @@ function Moments() {
         />
       </div>
       <div className="story-copy">
-        <p className="story-eyebrow t-eyebrow">A little know-how goes a long way</p>
-        <h2 id="story-title" className="story-title t-h1">Ready for the Moments That Matter</h2>
+        <p className="story-eyebrow t-eyebrow">A Little Know-How Goes a Long Way</p>
+        <h2 id="story-title" className="story-title t-h2">Ready for the Moments That Matter</h2>
         <p className="story-deck t-lead">
           For generations, we’ve helped men get dressed for life’s big moments—and all the ones in between.
         </p>
@@ -871,9 +951,9 @@ function SaleEdit() {
   return (
     <section className="sale">
       <div className="sale-head">
-        <h2 className="h-section t-h1">The Holiday Sale</h2>
+        <h2 className="h-section t-h2">The Holiday Sale</h2>
         <a className="link-caps link-caps--dark t-cta" href="#" onClick={stop}>
-          Shop all sale styles
+          Shop All Sale Styles
         </a>
       </div>
       <div className="sale-grid">
@@ -912,9 +992,13 @@ function SaleEdit() {
 function ShippingBanner() {
   return (
     <section className="ship" aria-label="Holiday shipping">
-      <p className="ship-caps t-eyebrow-lg">Order by Dec 15</p>
-      <p className="ship-title t-h4">Free Shipping</p>
-      <p className="ship-caps t-eyebrow-lg">Arrives by Christmas</p>
+      <p className="ship-msg t-body">
+        <span>
+          Order by <strong className="ship-date">Dec. 15</strong> for delivery by Christmas.
+        </span>{" "}
+        <span className="ship-rule" aria-hidden="true" />{" "}
+        <span className="ship-note">Plus, free shipping</span>
+      </p>
     </section>
   );
 }
@@ -1414,8 +1498,8 @@ export default function App() {
         <CategoryTags />
         <NewArrivals />
         <Moments />
-        <Gifts />
         <ShippingBanner />
+        <Gifts />
         <SaleEdit />
         <LookBook />
         <RecentlyViewed />

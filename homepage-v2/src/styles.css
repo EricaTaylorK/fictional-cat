@@ -45,7 +45,11 @@
   --serif: "Newsreader", Georgia, serif;
   --sans: "Schibsted Grotesk", system-ui, sans-serif;
   /* Thabit is the brand face; Courier Prime stands in until Thabit font files are added. */
-  --mono: "Thabit", "Courier Prime", "Courier New", monospace;
+  --mono: "Thabit", "Courier Prime", "Courier New", monospace; /* now only the hand-typed kraft tags */
+  /* Label serif: Instrument Serif, a condensed editorial face, for eyebrows,
+     captions, links and buttons; a slimmer companion to Newsreader's headlines.
+     One weight only (regular and italic), mixed case, never all caps. */
+  --label-serif: "Instrument Serif", Georgia, serif;
   --ui: "Roboto", system-ui, sans-serif;
 
   /* Type scale (rem, 1rem = 16px) */
@@ -61,19 +65,24 @@
   --fs-56: 3.5rem;
   --fs-80: 5rem;
 
-  /* Type roles: fluid between the mobile step and the desktop step */
+  /* Type roles: eight in all, fluid between the mobile and desktop steps.
+       Display  .t-display     serif  40 → 80  hero headline
+       Title    .t-h2          serif  28 → 48  every section title
+       Subtitle .t-h4          serif  20 → 28  tag rail, reassurance
+       Lead     .t-lead        sans   16 → 20  section intro copy
+       Body     .t-body        sans   16
+       Small    .t-small       sans   14       product cards
+       Caption  .t-eyebrow-lg  Instrument Serif 22 → 30  image tile captions
+       Label    .t-cta / .t-eyebrow  Instrument Serif 20  links and buttons in Title Case;
+                                                     eyebrows in italic Title Case, no end punctuation */
   --type-display: clamp(var(--fs-40), 1.6rem + 4vw, var(--fs-80));   /* 40 → 80 */
-  --type-h1: clamp(var(--fs-32), 1.35rem + 2.5vw, var(--fs-56));     /* 32 → 56 */
   --type-h2: clamp(var(--fs-28), 1.3rem + 1.9vw, var(--fs-48));      /* 28 → 48 */
-  --type-h3: clamp(var(--fs-24), 1.3rem + 0.8vw, var(--fs-32));      /* 24 → 32 */
   --type-h4: clamp(var(--fs-20), 1.1rem + 0.75vw, var(--fs-28));      /* 20 → 28 */
   --type-lead: clamp(var(--fs-16), 0.85rem + 0.5vw, var(--fs-20));   /* 16 → 20 */
-  --type-eyebrow-lg: clamp(var(--fs-16), 0.85rem + 0.5vw, var(--fs-20)); /* 16 → 20 */
+  --type-eyebrow-lg: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);      /* 22 → 30 */
 
   --lh-display: 1.1;    /* 80 → 88 */
-  --lh-h1: 1.1429;      /* 56 → 64 */
   --lh-h2: 1.1667;      /* 48 → 56 */
-  --lh-h3: 1.25;        /* 32 → 40 */
   --lh-h4: 1.1429;      /* 28 → 32 */
   --lh-lead: 1.4;       /* 20 → 28 */
   --lh-body: 1.5;       /* 16 → 24 */
@@ -81,8 +90,6 @@
   --lh-caps: 1.2;       /* 20 → 24 */
   --lh-label: 1.5;      /* 16 → 24 */
 
-  --track-caps: 0.12em;
-  --track-caps-wide: 0.36em; /* editorial tile captions */
 
   /* Space: 8pt grid */
   --space-xs: 4px;
@@ -119,7 +126,6 @@
   --studio-shadow: drop-shadow(0 10px 12px rgba(58, 47, 34, 0.16)) drop-shadow(0 2px 3px rgba(58, 47, 34, 0.12));
 
   --ink-stamp: #1e1610;  /* kraft tape labels: deep espresso, reads crisply on kraft */
-  --cta-ink: #7f5e34;    /* button copy on ivory: 4.9:1 */
   --motion: 0.25s ease;  /* one subtle timing for every CTA and link */
   --radius-s: 4px;
   --radius-m: 8px;
@@ -129,9 +135,7 @@
 /* ---------- Type roles ---------- */
 
 .t-display,
-.t-h1,
 .t-h2,
-.t-h3,
 .t-h4 {
   font-family: var(--serif);
   font-weight: 700;
@@ -144,19 +148,9 @@
   letter-spacing: -0.01em;
 }
 
-.t-h1 {
-  font-size: var(--type-h1);
-  line-height: var(--lh-h1);
-}
-
 .t-h2 {
   font-size: var(--type-h2);
   line-height: var(--lh-h2);
-}
-
-.t-h3 {
-  font-size: var(--type-h3);
-  line-height: var(--lh-h3);
 }
 
 .t-h4 {
@@ -188,29 +182,37 @@
 
 .t-eyebrow,
 .t-eyebrow-lg,
-.t-cta,
+.t-cta {
+  font-family: var(--label-serif);
+  font-weight: 400;
+}
+
 .t-label {
   font-family: var(--mono);
   font-weight: 700;
 }
 
+/* Label: links and buttons in sentence case, eyebrows in italic. Instrument
+   Serif is condensed, so labels run two steps up at 20px. */
 .t-eyebrow,
 .t-cta {
-  font-size: var(--fs-16);
+  font-size: var(--fs-20);
   line-height: var(--lh-label);
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
+.t-eyebrow {
+  font-style: italic;
+}
+
+/* Caption: image tile captions, in title case */
 .t-eyebrow-lg {
   font-size: var(--type-eyebrow-lg);
   line-height: var(--lh-caps);
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
 }
 
 .t-wide {
-  letter-spacing: var(--track-caps-wide);
+  letter-spacing: 0.02em;
 }
 
 /* Mixed-case Thabit for short labels on artwork (kraft tags) */
@@ -289,7 +291,7 @@ input {
 .link-caps {
   position: relative;
   display: inline-block;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   color: var(--ivory);
   text-decoration: none;
   white-space: nowrap;
@@ -351,9 +353,10 @@ input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-m);
-  height: 48px;
+  gap: var(--space-s);
+  height: 40px;
   padding: 0 var(--space-xl);
+  text-box: trim-both cap alphabetic; /* center the serif optically in the pill */
   border: 1px solid var(--ivory);
   border-radius: var(--radius-btn);
   white-space: nowrap;
@@ -363,7 +366,7 @@ input {
 
 .btn--solid {
   background: var(--ivory);
-  color: var(--cta-ink);
+  color: var(--burgundy);
 }
 
 .btn--outline {
@@ -954,126 +957,169 @@ input {
   top: 149.21px;
 }
 
-/* ---------- Gifts: gift guide with kraft tape chips ----------
-   A centered editorial header over the herringbone, then four square shots on
-   the 12-column grid. Each tile is labeled by a strip of kraft tape that
-   overhangs the photo's bottom edge, like a label pinned to a print. The tape
-   stays put on hover; only the photo eases in and the arrow steps forward. */
-.gifts {
-  display: flex;
-  flex-direction: column;
+/* ---------- Gifts: the sealed parcel ----------
+   A cream parcel tied with red-and-white baker's twine, drawn in CSS so it
+   scales crisply, with the MW wax seal pressed where the twine crosses (a
+   little left of center) and a loose tail of twine curling off the scene, laid
+   on deep wax red with a soft vignette and a whisper of film grain. Copy sits
+   beside it in ivory. */
+.gparcel {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
   align-items: center;
-  gap: var(--section-gap);
-  padding: var(--section-y) var(--gutter) calc(var(--section-y) + var(--space-l));
-  background: url("/v2/gifts/herringbone.png") top left / 864.256px 864.256px, #23271c;
+  padding: var(--section-y) var(--gutter);
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse 75% 85% at 38% 48%, #8a1b1b 0%, #6c1414 45%, #4a0c0d 100%);
   color: var(--ivory);
 }
 
-.gifts-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--stack);
-  max-width: 720px;
-  text-align: center;
+/* film grain over the red */
+.gparcel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/v2/hero/grain.png") center / 300px repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.14;
+  pointer-events: none;
 }
 
-.gifts-title {
+.gparcel-scene {
+  position: relative;
+  grid-column: 1 / span 7;
+  aspect-ratio: 4 / 3;
+}
+
+.gparcel-tail {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46%;
+  height: 52%;
+  overflow: visible;
+}
+
+.gparcel-tail path {
+  fill: none;
+  stroke: #f4ede2;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 2px 2px rgba(10, 6, 2, 0.45));
+}
+
+.gparcel-tail .gparcel-tail-red {
+  stroke: #b3302b;
+  stroke-dasharray: 4 5;
+  filter: none;
+}
+
+.gparcel-box {
+  --twine: clamp(9px, 0.9vw, 13px);
+  position: absolute;
+  top: 12%;
+  left: 10%;
+  width: 70%;
+  height: 66%;
+  border-radius: 3px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(#f6efe3, #efe5d4);
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 90, 50, 0.08),
+    inset 0 -6px 10px rgba(120, 90, 50, 0.06),
+    0 2px 4px rgba(10, 6, 2, 0.35),
+    18px 30px 50px rgba(10, 6, 2, 0.5);
+}
+
+/* baker's twine: spiral stripes, a hair of shadow, wrapping past the edges */
+.gparcel-twine {
+  position: absolute;
+  background: repeating-linear-gradient(45deg, #b3302b 0 2px, #f6f0e6 2px 5px);
+  box-shadow: 0 1px 2px rgba(80, 50, 20, 0.22);
+}
+
+.gparcel-twine--v {
+  top: -3px;
+  bottom: -3px;
+  left: calc(42% - var(--twine) / 2);
+  width: var(--twine);
+}
+
+.gparcel-twine--h {
+  top: calc(50% - var(--twine) / 2);
+  left: -3px;
+  right: -3px;
+  height: var(--twine);
+}
+
+.gparcel-seal {
+  position: absolute;
+  top: 50%;
+  left: 42%;
+  width: 36%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  filter: drop-shadow(0 1px 1px rgba(60, 10, 6, 0.35)) drop-shadow(0 8px 12px rgba(60, 10, 6, 0.28));
+}
+
+.gparcel-copy {
+  grid-column: 8 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--stack);
+}
+
+.gparcel-kicker {
+  margin: 0;
+  color: #e9c9a8;
+}
+
+.gparcel-title {
+  margin: 0;
   color: var(--ivory);
   text-wrap: balance;
 }
 
-.gifts-deck {
-  max-width: 56ch;
+.gparcel-deck {
+  max-width: 42ch;
+  margin: 0;
   color: rgba(246, 242, 235, 0.85);
   text-wrap: pretty;
 }
 
-.gifts-head .btn {
+.gparcel-copy .btn {
   margin-top: var(--space-s);
 }
 
-/* lead image on columns 1–5, the 2 x 2 of gift edits on 6–12; rows leave room
-   for the tape that hangs below each photo */
-.gifts-spread {
-  width: 100%;
+
+.gparcel-links {
   display: grid;
-  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
-  column-gap: var(--grid-gap);
-  align-items: stretch;
-}
-
-.gift--lead {
-  grid-column: 1 / span 5;
-  margin-bottom: var(--space-xl); /* bottom edge lines up with the lower row's photos */
-}
-
-/* the lead photo fills the whole row height, down to its tape */
-.gift--lead .gift-media {
-  position: absolute;
-  inset: 0;
-  aspect-ratio: auto;
-}
-
-.gifts-grid {
-  grid-column: 6 / -1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6xl) var(--grid-gap);
-  margin: 0;
-  padding: 0 0 var(--space-xl);
+  grid-template-columns: repeat(2, max-content);
+  gap: var(--space-m) var(--space-3xl);
+  margin: var(--space-l) 0 0;
+  padding: 0;
   list-style: none;
 }
 
-.gift {
-  position: relative;
-  display: block;
-  color: var(--umber);
-}
-
-.gift-media {
-  position: relative;
-  display: block;
-  aspect-ratio: 1;
-  overflow: hidden;
-  background: var(--cream);
-  box-shadow: 0 2px 4px rgba(10, 6, 2, 0.25), 0 14px 28px rgba(10, 6, 2, 0.3);
-}
-
-.gift-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s ease;
-}
-
-/* kraft tape label: overhangs the photo's sides and straddles its bottom edge */
-.gift-chip {
-  position: absolute;
-  left: calc(-1 * var(--space-xs));
-  right: calc(-1 * var(--space-xs));
-  bottom: calc(-1 * var(--space-xl));
-  display: flex;
+.gparcel-link {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-m);
-  min-height: 52px;
-  padding: var(--space-m) var(--space-l);
-  /* three-slice tape: the torn ends keep their shape, only the middle stretches */
-  border: 0 solid transparent;
-  border-width: 0 14px;
-  border-image-source: url("/v2/gifts/tape-chip.png");
-  border-image-slice: 0 22 fill;
-  border-image-width: 0 14px;
-  border-image-repeat: stretch;
-  filter: drop-shadow(0 1px 0.5px rgba(20, 12, 4, 0.3)) drop-shadow(0 2px 3px rgba(20, 12, 4, 0.18));
-  color: var(--ink-stamp);
-  text-align: center;
+  gap: var(--space-s);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid rgba(246, 242, 235, 0.4);
+  color: var(--ivory);
+  transition: border-color var(--motion);
 }
 
-.gift-arrow {
+.gparcel-arrow {
   flex: none;
-  width: 40px;
+  width: 22px;
   height: 9px;
   background: currentColor;
   -webkit-mask: url("/v2/sale/arrow.svg") center / contain no-repeat;
@@ -1082,98 +1128,397 @@ input {
 }
 
 @media (hover: hover) {
-  .gift:hover .gift-media img {
-    transform: scale(1.03);
+  .gparcel-link:hover {
+    border-color: var(--kraft-text);
   }
 
-  .gift:hover .gift-arrow {
+  .gparcel-link:hover .gparcel-arrow {
     transform: translateX(4px);
   }
 }
 
-.gift:focus-visible {
+.gparcel-link:focus-visible {
   outline: 2px solid var(--ivory);
-  outline-offset: 6px;
-}
-
-.gift-chip {
-  white-space: nowrap;
-}
-
-/* small desktop: four narrow tiles, so the chip type steps down to 14px */
-@media (max-width: 1279.98px) {
-  .gift-chip {
-    left: 0;
-    right: 0;
-  }
+  outline-offset: 3px;
 }
 
 @media (min-width: 1024px) and (max-width: 1279.98px) {
-  .gift-chip {
-    padding: var(--space-m) var(--space-l);
-    gap: var(--space-s);
-    font-size: var(--fs-14);
+  .gparcel-scene {
+    grid-column: 1 / span 6;
   }
 
-  .gift-arrow {
-    width: 28px;
+  .gparcel-copy {
+    grid-column: 7 / -1;
   }
 }
 
-/* tablet and phones: the lead runs full width as a 4:5 portrait, the four
-   edits sit two by two beneath it */
 @media (max-width: 1023.98px) {
-  .gifts-spread {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-5xl);
+  .gparcel {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-3xl);
   }
 
-  .gift--lead,
-  .gifts-grid {
-    grid-column: 1 / -1;
+  .gparcel-scene {
+    width: 100%;
+    max-width: 560px;
   }
 
-  .gift--lead {
-    margin-bottom: 0;
+  .gparcel-copy {
+    align-items: center;
+    text-align: center;
   }
 
-  .gift--lead .gift-media {
-    position: relative;
-    inset: auto;
-    aspect-ratio: 4 / 5;
-  }
-
-  .gifts-grid {
-    gap: var(--space-5xl) var(--space-l);
+  .gparcel-links {
+    justify-content: center;
   }
 }
 
 @media (max-width: 767.98px) {
-  .gift-chip {
-    left: 0;
-    right: 0;
-    bottom: calc(-1 * var(--space-l));
-    min-height: 40px;
-    padding: var(--space-s) var(--space-s);
-    gap: var(--space-s);
-    font-size: var(--fs-12);
-    letter-spacing: 0.08em;
+  .gparcel-links {
+    column-gap: var(--space-xl);
   }
 
-  .gift-chip {
-    white-space: nowrap;
-  }
-
-  /* phones: one-line labels; the whole tile is the link, so the arrow can go */
-  .gift-arrow {
+  .gparcel-arrow {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gift-media img,
-  .gift-arrow {
+  .gparcel-arrow {
     transition: none;
+  }
+}
+
+/* ---------- Gifts: the original frame ----------
+   From Figma "Gifts He'll Love" (11:352, 1440 x 560; phone 73:5230, 312 wide)
+   on the page's burgundy. Desktop: the suitcase photo is a fixed 40% column on
+   the right; the still-life print (340 x 417 at 1440) straddles the seam,
+   taped top and bottom, its lower-left corner pinned by the olive-and-gold MW seal. The
+   art is placed in % of the section, and the section's height follows the
+   frame's 1440:560 ratio within a floor and ceiling, so it scales as one.
+   Every pathway is the same element: the design system's brushed text link. */
+.gorig {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: clamp(520px, 38.9vw, 640px);
+  padding: 0 var(--gutter);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    /* soft studio light from the upper left, falling off to a vignette */
+    radial-gradient(ellipse 55% 70% at 22% 30%, rgba(140, 30, 50, 0.38) 0%, rgba(140, 30, 50, 0) 70%),
+    radial-gradient(ellipse 120% 120% at 30% 40%, rgba(0, 0, 0, 0) 45%, rgba(20, 0, 6, 0.45) 100%),
+    linear-gradient(var(--burgundy-cta), var(--burgundy));
+  color: var(--ivory);
+}
+
+/* texture over the burgundy, in two scales so it reads as material, not a
+   filter: a fine, non-repeating fractal speckle (soft-light, low strength)
+   and a faint large mottling like dyed wool or paper */
+.gorig::before,
+.gorig::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.gorig::before {
+  background: url("/v2/textures/grain-fine.svg") 0 0 / 400px 400px;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+
+.gorig::after {
+  background: url("/v2/textures/grain-mottle.svg") center / 900px 900px;
+  mix-blend-mode: soft-light;
+  opacity: 0.22;
+}
+
+.gorig-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: calc(38.2% - var(--gutter) - 40px);
+}
+
+/* the title holds one line beside the print */
+.gorig-title {
+  margin: 0 0 var(--space-m);
+  white-space: nowrap;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+
+.gorig-deck {
+  max-width: 26ch;
+  margin: 0 0 var(--space-2xl);
+  color: rgba(246, 242, 235, 0.88);
+  text-wrap: pretty;
+}
+
+/* every pathway is the same element: the design system's brushed text link
+   (.link-caps, as "Read on Threadworthy"), stacked as an equal set */
+.gorig-paths {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-l);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gorig-art {
+  position: absolute;
+  inset: 0;
+}
+
+.gorig-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% center;
+}
+
+/* the print: 550-890 x 80-497 in the 1440 x 560 frame */
+.gorig-print {
+  position: absolute;
+  left: 38.2%;
+  top: 14.3%;
+  z-index: 1;
+  width: 23.6%;
+  height: 74.5%;
+  box-shadow: 0 2px 3px rgba(30, 2, 8, 0.3), 0 14px 28px rgba(30, 2, 8, 0.35);
+}
+
+.gorig-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% center;
+}
+
+/* tape strips sit at 29-71% of their image height, so +/-50% straddles the edge */
+.gorig-tape {
+  position: absolute;
+  width: 98.5%;
+  height: auto;
+  opacity: 0.95;
+  filter: drop-shadow(0 1px 0.5px rgba(20, 12, 4, 0.3));
+}
+
+.gorig-tape--top {
+  top: 0;
+  left: -23.5%;
+  transform: translateY(-50%) rotate(-0.5deg);
+}
+
+.gorig-tape--bottom {
+  bottom: 0;
+  left: 14.7%;
+  transform: translateY(50%) rotate(0.4deg);
+}
+
+/* the seal: a high-resolution export (720px, cropped to the wax) drawn at
+   about 2x; a tight
+   contact shadow where the wax meets the paper, then a soft cast shadow */
+.gorig-seal {
+  position: absolute;
+  left: -1%;
+  top: 82%;
+  width: 46%;
+  height: auto;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  filter:
+    drop-shadow(0 1px 0.5px rgba(20, 10, 4, 0.55))
+    drop-shadow(0 3px 3px rgba(20, 4, 6, 0.35))
+    drop-shadow(2px 12px 16px rgba(20, 2, 6, 0.4));
+}
+
+/* tablets and phones (Figma 73:5230): copy on top, then the print bridging a
+   horizontal seam, with the photo across the bottom. The art keeps the
+   phone frame's 312 x 613 proportions, capped in width on tablets. */
+@media (max-width: 1023.98px) {
+  .gorig {
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    padding: var(--section-y) 0 0;
+  }
+
+  .gorig-copy {
+    width: auto;
+    padding: 0 var(--gutter) var(--space-4xl);
+  }
+
+  .gorig-title {
+    white-space: normal;
+  }
+}
+
+/* phones: title, deck and buttons centered */
+@media (max-width: 599.98px) {
+  .gorig-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .gorig-deck {
+    margin-inline: auto;
+  }
+
+  .gorig-paths {
+    justify-items: center;
+  }
+}
+
+/* tablets and phones: the art as its own block under the copy */
+@media (max-width: 1023.98px) {
+  .gorig-art {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    aspect-ratio: 312 / 613;
+  }
+
+  .gorig-photo {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 56%;
+    object-position: center 60%;
+  }
+
+  .gorig-print {
+    left: 26.6%;
+    top: 4.6%;
+    width: 73.4%;
+    height: 45.7%;
+  }
+
+  .gorig-seal {
+    left: -4%;
+    top: 86%;
+    width: 42%;
+  }
+}
+
+/* on tablets the art is capped, so let the photo band run full width */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  /* title and deck on the left, the pathways beside them */
+  .gorig-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--grid-gap);
+    align-items: start;
+  }
+
+  .gorig-copy > :not(.gorig-paths) {
+    grid-column: 1;
+  }
+
+  .gorig-paths {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 100%;
+    align-self: center;
+  }
+
+  .gorig-deck {
+    margin-bottom: 0;
+  }
+
+  .gorig-art {
+    max-width: none;
+    aspect-ratio: 16 / 13;
+  }
+
+  .gorig-photo {
+    height: 52%;
+  }
+
+  .gorig-print {
+    left: 46%;
+    top: 7%;
+    width: 38%;
+    height: 66%;
+  }
+}
+
+/* ---------- Gift section version switcher (review aid, temporary) ---------- */
+.gtakes-anchor {
+  scroll-margin-top: var(--space-4xl);
+}
+
+.gtakes {
+  position: fixed;
+  z-index: 1000;
+  bottom: var(--space-l);
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: calc(100vw - 2 * var(--space-l));
+  padding: var(--space-xs);
+  border-radius: 999px;
+  background: rgba(30, 22, 16, 0.92);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  font-family: var(--ui);
+  font-size: 13px;
+  transform: translateX(-50%);
+  backdrop-filter: blur(8px);
+}
+
+.gtakes-label {
+  padding: 0 var(--space-s) 0 var(--space-m);
+  color: rgba(246, 242, 235, 0.6);
+}
+
+.gtakes-btn {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ivory);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gtakes-btn:hover {
+  background: rgba(246, 242, 235, 0.12);
+}
+
+.gtakes-btn[aria-pressed="true"] {
+  background: var(--ivory);
+  color: var(--espresso);
+}
+
+.gtakes-btn:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+  .gtakes {
+    font-size: 12px;
+  }
+
+  .gtakes-label {
+    display: none;
   }
 }
 
@@ -1215,7 +1560,7 @@ input {
 
 .story-title {
   max-width: 14ch;
-  line-height: 1.2; /* a touch more air than --lh-h1 so the three lines balance the photo */
+  line-height: 1.2; /* a touch more air than --lh-h2 so the three lines balance the photo */
   color: var(--burgundy);
   text-wrap: balance;
 }
@@ -1464,40 +1809,53 @@ input {
   outline-offset: 3px;
 }
 
-/* ---------- Shipping banner ---------- */
-
-.ship-caps {
-  margin-right: calc(-1 * var(--track-caps)); /* cancel the tracking after the last letter */
-}
-
-/* the caps and the serif line share one baseline (their line boxes differ) */
+/* ---------- Shipping note ----------
+   A minor detail, built only from the page's own parts: body copy in umber
+   (as in every section deck), the date in burgundy, and the brush stroke from
+   the text links as the divider. */
 .ship {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
   justify-content: center;
-  gap: var(--space-s) var(--space-2xl);
-  padding: var(--band-y) var(--gutter);
-  /* sits between the dark Gifts herringbone and The Holiday Sale: cream above it
-     (the page background) matches the sale's top padding below it */
-  margin-top: var(--section-y);
-  background: linear-gradient(rgba(37, 41, 37, 0.5), rgba(37, 41, 37, 0.5)),
-    url("/v2/banner/woven.png") top left / 627px 627px, var(--umber);
-  color: var(--ivory);
-  white-space: nowrap;
+  padding: var(--space-l) var(--gutter);
+  background: var(--ivory);
 }
 
-/* below desktop the three lines don't fit one row: stack them, centered */
-@media (max-width: 1023.98px) {
-  .ship {
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-xs);
-    padding: var(--space-2xl) var(--gutter);
+.ship-msg {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: var(--space-m);
+  margin: 0;
+  color: var(--umber);
+  text-align: center;
+}
+
+.ship-date {
+  color: var(--burgundy);
+  font-weight: 600;
+}
+
+.ship-rule {
+  width: 28px;
+  height: 4px;
+  background: var(--burgundy);
+  opacity: 0.45;
+  -webkit-mask: url("/v2/links/brush-underline.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("/v2/links/brush-underline.svg") 0 0 / 100% 100% no-repeat;
+}
+
+.ship-note {
+  opacity: 0.75;
+}
+
+@media (max-width: 599.98px) {
+  .ship-rule {
+    display: none;
   }
 
-  .ship-caps {
-    margin-right: 0;
+  .ship-note {
+    flex-basis: 100%;
   }
 }
 
@@ -2955,7 +3313,7 @@ input {
 
   .hero .btn {
     align-self: stretch;
-    height: 48px;
+    height: 44px; /* full-width touch target on phones */
   }
 
   /* B / E / G. Touch-native rails: no arrows on phones, swipe + snap with a peek */
@@ -3091,13 +3449,6 @@ input {
 
   .sale-label {
     left: 20px;
-  }
-
-  .ship {
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-xs);
-    padding: var(--space-2xl) var(--gutter);
   }
 
   .arrivals-carousel {
@@ -3312,26 +3663,6 @@ input {
   .sale-suits,
   .sale-tile {
     aspect-ratio: 4 / 5;
-  }
-
-  /* Shipping ribbon: a crisp band, not a block */
-  /* "Free Shipping" anchors the exact page center; the caps lines hug it from
-     each side, so unequal phrase lengths never pull it off-center */
-  .ship {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: var(--space-2xl);
-    padding-top: var(--space-l);
-    padding-bottom: var(--space-l);
-  }
-
-  .ship-caps:first-child {
-    justify-self: end;
-  }
-
-  .ship-caps:last-child {
-    justify-self: start;
   }
 
   /* Just In: three whole tiles inside the gutters */
