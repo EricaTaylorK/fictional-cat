@@ -923,7 +923,7 @@ function LookBook() {
       <div className="real-row" ref={lookRail.railRef} onScroll={lookRail.onScroll}>
         <article className="real-tile real-tile--office">
           <img className="real-office-photo" src={A("realworld/club-car.jpg")} alt="" />
-          <h3 className="real-office-title t-eyebrow-lg t-wide">The Club Car</h3>
+          <h3 className="real-office-title t-h4">The Club Car</h3>
           <div className="real-office-cta">
             <ShopTheLook look={looks.clubcar} onOpen={openLook} expanded={open === "clubcar"} />
           </div>
@@ -932,7 +932,7 @@ function LookBook() {
           <img className="real-family-photo" src={A("realworld/cabin-getaway.jpg")} alt="" />
           <div className="real-family-scrim" aria-hidden="true" />
           <div className="real-family-copy">
-            <h3 className="real-family-title t-eyebrow-lg t-wide">The Cabin Getaway</h3>
+            <h3 className="real-family-title t-h4">The Cabin Getaway</h3>
             <ShopTheLook look={looks.cabin} onOpen={openLook} expanded={open === "cabin"} />
           </div>
         </article>
@@ -993,11 +993,13 @@ function ShippingBanner() {
   return (
     <section className="ship" aria-label="Holiday shipping">
       <p className="ship-msg t-body">
+        <span className="ship-icon ship-icon--van" aria-hidden="true" />
         <span>
           Order by <strong className="ship-date">Dec. 15</strong> for delivery by Christmas.
         </span>{" "}
         <span className="ship-rule" aria-hidden="true" />{" "}
         <span className="ship-note">Plus, free shipping</span>
+        <span className="ship-icon ship-icon--gift" aria-hidden="true" />
       </p>
     </section>
   );
@@ -1492,7 +1494,7 @@ export default function App() {
     <div className="page">
       <GlobalNav />
       <main>
-        {/* Strict 1:1 rhythm: every dark plaid band is separated by a cream one,
+        {/* Strict 1:1 rhythm: every dark tweed band is separated by a cream one,
             then the burgundy trust strip leads into the referral bar and footer */}
         <Hero />
         <CategoryTags />

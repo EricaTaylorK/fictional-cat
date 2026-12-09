@@ -8,8 +8,8 @@
   Type    Minor-third scale (x1.2) from a 16px base, rounded to the 4px grid:
           12 · 14 · 16 · 20 · 24 · 28 · 32 · 40 · 48 · 56 · 80
           Headlines   Newsreader Bold
-          Eyebrows    Thabit Bold, uppercase, 0.12em tracking
-          CTAs        Thabit Bold, uppercase, 0.12em tracking
+          Eyebrows    Instrument Serif italic, Title Case
+          CTAs        Instrument Serif, Title Case
           Body        Schibsted Grotesk
           Global nav + footer keep Roboto from the Replatform system.
           Line heights land on the 4px grid at each role's desktop size.
@@ -30,6 +30,22 @@
   --ivory: #f6f2eb;
   --cream: #efe8dc;
   --linen: #e8dfd0; /* the "Love," label fabric: sets the story band apart from ivory sections */
+  /* Fabric palette: one loden-wine-gold story shared by the tweed, the
+     herringbone, the wax seal and the jacket lining */
+  --loden: #3b3f27;       /* the herringbone, the seal */
+  --loden-deep: #23271a;  /* fabric bands while images load */
+  --antique-gold: #a8884f; /* the seal's monogram */
+  /* The page's one fabric: a loden herringbone tweed with the gift section's
+     fine grain laid over it (soft-light), lightly shaded where text sits on it */
+  --fabric-raw:
+    url("/v2/textures/grain-fine.svg") 0 0 / 400px 400px,
+    url("/v2/realworld/herringbone-loden.jpg") top left / 512px 512px;
+  --fabric:
+    url("/v2/textures/grain-fine.svg") 0 0 / 400px 400px,
+    linear-gradient(rgba(20, 21, 13, 0.2), rgba(20, 21, 13, 0.2)),
+    url("/v2/realworld/herringbone-loden.jpg") top left / 512px 512px,
+    var(--loden-deep);
+  --fabric-blend: soft-light, normal, normal;
   --burgundy: #480013;
   --burgundy-cta: #570515;
   --kraft-text: #dec7ab;
@@ -44,8 +60,6 @@
   /* Font families */
   --serif: "Newsreader", Georgia, serif;
   --sans: "Schibsted Grotesk", system-ui, sans-serif;
-  /* Thabit is the brand face; Courier Prime stands in until Thabit font files are added. */
-  --mono: "Thabit", "Courier Prime", "Courier New", monospace; /* now only the hand-typed kraft tags */
   /* Label serif: Instrument Serif, a condensed editorial face, for eyebrows,
      captions, links and buttons; a slimmer companion to Newsreader's headlines.
      One weight only (regular and italic), mixed case, never all caps. */
@@ -188,8 +202,8 @@
 }
 
 .t-label {
-  font-family: var(--mono);
-  font-weight: 700;
+  font-family: var(--label-serif);
+  font-weight: 400;
 }
 
 /* Label: links and buttons in sentence case, eyebrows in italic. Instrument
@@ -211,15 +225,12 @@
   line-height: var(--lh-caps);
 }
 
-.t-wide {
-  letter-spacing: 0.02em;
-}
-
-/* Mixed-case Thabit for short labels on artwork (kraft tags) */
+/* Kraft tag labels: the label serif, set a touch larger than the links since
+   it sits on a printed texture, tight leading for the two-line names */
 .t-label {
-  font-size: var(--fs-14);
-  line-height: var(--lh-small);
-  letter-spacing: 0.04em;
+  font-size: 1.1875rem;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
 }
 
 *,
@@ -285,7 +296,7 @@ input {
 /* ---------- Shared type ---------- */
 
 /* ---------- Text links ----------
-   One style for every text link: Thabit caps (.t-cta) over a hand-drawn brush
+   One style for every text link: Instrument Serif (.t-cta) over a hand-drawn brush
    stroke that echoes the brush arrows, drawn in the link's own color.
    At rest the stroke is a quiet half-strength accent; hover brings it to full. */
 .link-caps {
@@ -316,7 +327,7 @@ input {
 }
 
 .link-caps--white {
-  color: #fff;
+  color: var(--ivory);
 }
 
 .link-caps--burgundy {
@@ -385,7 +396,7 @@ input {
 
 @media (hover: hover) {
   .btn--solid:hover {
-    background: #ebe3d6;
+    background: var(--cream);
   }
 
   .btn--outline:hover {
@@ -604,7 +615,7 @@ input {
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(246, 242, 235, 0.2);
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.35);
   -webkit-backdrop-filter: blur(8px);
@@ -616,7 +627,7 @@ input {
 
 .hero-pause:hover {
   background: rgba(0, 0, 0, 0.5);
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(246, 242, 235, 0.45);
 }
 
 .hero-scrim {
@@ -665,7 +676,8 @@ input {
   justify-content: center;
   gap: var(--stack);
   padding: var(--band-y) var(--gutter);
-  background: url("/v2/tags/plaid.png") top left / 627px 627px;
+  background: var(--fabric-raw);
+  background-blend-mode: soft-light, normal;
   isolation: isolate;
 }
 
@@ -673,8 +685,7 @@ input {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--umber);
-  mix-blend-mode: overlay;
+  background: rgba(20, 21, 13, 0.15); /* a light loden shade, for tag contrast */
   z-index: -1;
 }
 
@@ -801,8 +812,8 @@ input {
 /* Label-only tags (categories without a Figma icon) */
 .tag--plain .tag-label {
   top: 108px;
-  font-size: var(--fs-16);
-  line-height: 20px;
+  font-size: var(--fs-20);
+  line-height: 1.1;
 }
 
 /* Prev / next drawn from Figma's brush-arrow artwork */
@@ -810,7 +821,7 @@ input {
   display: flex;
   align-items: center;
   gap: var(--space-s);
-  color: inherit; /* ivory on the plaid band, umber on light sections */
+  color: inherit; /* ivory on the tweed band, umber on light sections */
 }
 
 .tags-actions {
@@ -944,7 +955,7 @@ input {
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: rgba(17, 17, 17, 0.92);
+  color: var(--ink-stamp);
 }
 
 .tag--right .tag-label {
@@ -1208,15 +1219,14 @@ input {
   isolation: isolate;
   background:
     /* soft studio light from the upper left, falling off to a vignette */
-    radial-gradient(ellipse 55% 70% at 22% 30%, rgba(140, 30, 50, 0.38) 0%, rgba(140, 30, 50, 0) 70%),
-    radial-gradient(ellipse 120% 120% at 30% 40%, rgba(0, 0, 0, 0) 45%, rgba(20, 0, 6, 0.45) 100%),
-    linear-gradient(var(--burgundy-cta), var(--burgundy));
+    radial-gradient(ellipse 55% 70% at 22% 30%, rgba(140, 30, 50, 0.2) 0%, rgba(140, 30, 50, 0) 70%),
+    radial-gradient(ellipse 120% 120% at 30% 40%, rgba(0, 0, 0, 0) 45%, rgba(20, 0, 6, 0.3) 100%),
+    var(--burgundy); /* the page's burgundy, as on the reassurance band */
   color: var(--ivory);
 }
 
-/* texture over the burgundy, in two scales so it reads as material, not a
-   filter: a fine, non-repeating fractal speckle (soft-light, low strength)
-   and a faint large mottling like dyed wool or paper */
+/* texture over the burgundy, so it reads as cloth: the fine grain
+   (soft-light) and the page's herringbone tweed woven in tonally */
 .gorig::before,
 .gorig::after {
   content: "";
@@ -1233,9 +1243,9 @@ input {
 }
 
 .gorig::after {
-  background: url("/v2/textures/grain-mottle.svg") center / 900px 900px;
-  mix-blend-mode: soft-light;
-  opacity: 0.22;
+  background: url("/v2/realworld/herringbone-loden.jpg") top left / 512px 512px;
+  mix-blend-mode: luminosity;
+  opacity: 0.28;
 }
 
 .gorig-copy {
@@ -1536,7 +1546,7 @@ input {
 .story-media {
   position: relative;
   overflow: hidden;
-  background: #1f2a22; /* the lining's green, while the photo loads */
+  background: var(--loden-deep); /* the lining's green, while the photo loads */
 }
 
 .story-media img {
@@ -1598,11 +1608,11 @@ input {
   display: none;
 }
 
-/* Shop the Look sits on dark plaid: hidden under the full-bleed photos on
+/* Shop the Look sits on dark tweed: hidden under the full-bleed photos on
    desktop, it frames the swipeable lookbook and its pager on phones */
 .lookbook {
-  background: linear-gradient(rgba(18, 14, 10, 0.62), rgba(18, 14, 10, 0.62)),
-    url("/v2/brands/plaid.png") center / cover, #2c3324;
+  background: var(--fabric);
+  background-blend-mode: var(--fabric-blend);
 }
 
 @media (max-width: 767.98px) {
@@ -1637,7 +1647,7 @@ input {
   flex: 1 0 0;
   height: 100%;
   overflow: hidden;
-  color: #fff;
+  color: var(--ivory);
 }
 
 .real-office-photo {
@@ -1678,7 +1688,7 @@ input {
 }
 
 .real-tile--family {
-  background: url("/v2/realworld/herringbone.png") top left / 512px 512px;
+  background: url("/v2/realworld/herringbone-loden.jpg") top left / 512px 512px;
 }
 
 .real-family-photo,
@@ -1849,7 +1859,31 @@ input {
   opacity: 0.75;
 }
 
+/* hand-drawn line icons in the kraft-tag style, inked in burgundy */
+.ship-icon {
+  flex: none;
+  height: 22px;
+  background: var(--burgundy);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.ship-icon--van {
+  --icon: url("/v2/ship/van.svg");
+  width: 33px;
+  margin-right: var(--space-xs);
+}
+
+.ship-icon--gift {
+  --icon: url("/v2/ship/gift.svg");
+  width: 22px;
+  margin-left: var(--space-xs);
+}
+
+/* phones: the message wraps to two centered lines; the icons and rule only
+   work on one line, so they step out */
 @media (max-width: 599.98px) {
+  .ship-icon,
   .ship-rule {
     display: none;
   }
@@ -2035,7 +2069,7 @@ input {
 }
 
 .reassure-body {
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(246, 242, 235, 0.85);
 }
 
 /* ---------- Recently viewed ---------- */
@@ -2079,6 +2113,7 @@ input {
 .recent-cards {
   display: flex;
   gap: var(--space-l);
+  padding-bottom: var(--space-s); /* room for the swatch rings, which the scroller would clip */
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -2273,8 +2308,8 @@ input {
   align-items: center;
   gap: var(--space-6xl);
   padding: var(--section-y) 0 var(--section-y) var(--gutter);
-  background: linear-gradient(rgba(18, 14, 10, 0.62), rgba(18, 14, 10, 0.62)),
-    url("/v2/brands/plaid.png") center / cover, #2c3324;
+  background: var(--fabric);
+  background-blend-mode: var(--fabric-blend);
   color: var(--ivory);
 }
 
@@ -2838,7 +2873,7 @@ input {
   gap: var(--space-xl);
   padding: var(--space-xl) var(--space-xl) var(--space-2xl);
   overflow-y: auto;
-  background: #fff;
+  background: var(--ivory);
   color: var(--umber);
   box-shadow: -8px 0 32px rgba(18, 14, 10, 0.2);
   animation: look-in-side 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -2927,7 +2962,7 @@ input {
   place-items: center;
   aspect-ratio: 272 / 268;
   overflow: hidden;
-  background: #f2eee5;
+  background: var(--cream);
 }
 
 .pcard-media img {
