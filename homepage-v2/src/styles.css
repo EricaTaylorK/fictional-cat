@@ -1,0 +1,3858 @@
+/*
+  Homepage V2 — Men's Wearhouse holiday homepage.
+  Layout from Figma "MW Homepage — Refined (Holiday)" (frame 5:51, 1440 wide);
+  global nav, search and footer from "Replatform – S/N Epic Build" (8P7Mou78hdsT3cIqaXlFxT).
+
+  DESIGN TOKENS
+  -------------
+  Type    Minor-third scale (x1.2) from a 16px base, rounded to the 4px grid:
+          12 · 14 · 16 · 20 · 24 · 28 · 32 · 40 · 48 · 56 · 80
+          Headlines   Newsreader Bold
+          Eyebrows    Instrument Serif italic, Title Case
+          CTAs        Instrument Serif, Title Case
+          Body        Schibsted Grotesk
+          Global nav + footer keep Roboto from the Replatform system.
+          Line heights land on the 4px grid at each role's desktop size.
+          Headline sizes are fluid between their mobile and desktop steps.
+
+  Space   8pt grid, named like the Replatform system (space/xs = 4, s = 8, …).
+          4 and 12 are half-steps for tight UI only.
+
+  Breakpoints (Replatform frames: 375 / 768 / 1440; desktop nav from 1024)
+          mobile   0–767     @media (max-width: 767.98px)
+          tablet   768–1023  @media (max-width: 1023.98px)   mobile nav
+          desktop  1024–1279 @media (max-width: 1279.98px)
+          wide     1280+     design frame is 1440
+*/
+
+:root {
+  /* Color */
+  --ivory: #f6f2eb;
+  --cream: #efe8dc;
+  --linen: #e8dfd0; /* the "Love," label fabric: sets the story band apart from ivory sections */
+  /* Fabric palette: one loden-wine-gold story shared by the tweed, the
+     herringbone, the wax seal and the jacket lining */
+  --loden: #3b3f27;       /* the herringbone, the seal */
+  --loden-deep: #23271a;  /* fabric bands while images load */
+  --antique-gold: #a8884f; /* the seal's monogram */
+  /* The page's one fabric: a loden herringbone tweed with the gift section's
+     fine grain laid over it (soft-light), lightly shaded where text sits on it */
+  --fabric-raw:
+    url("/v2/textures/grain-fine.svg") 0 0 / 400px 400px,
+    url("/v2/realworld/herringbone-loden.jpg") top left / 512px 512px;
+  --fabric:
+    url("/v2/textures/grain-fine.svg") 0 0 / 400px 400px,
+    linear-gradient(rgba(20, 21, 13, 0.2), rgba(20, 21, 13, 0.2)),
+    url("/v2/realworld/herringbone-loden.jpg") top left / 512px 512px,
+    var(--loden-deep);
+  --fabric-blend: soft-light, normal, normal;
+  --burgundy: #480013;
+  --burgundy-cta: #570515;
+  --kraft-text: #dec7ab;
+  --umber: #3a2f22;
+  --espresso: #2a1d14;
+  --ink: #232323;
+  --ui-text: #3a3a3a;
+  --ui-muted: #747474;
+  --ui-border: rgba(0, 0, 0, 0.1);
+  --ui-fill: rgba(0, 0, 0, 0.05);
+
+  /* Font families */
+  --serif: "Newsreader", Georgia, serif;
+  --sans: "Schibsted Grotesk", system-ui, sans-serif;
+  /* Label serif: Instrument Serif, a condensed editorial face, for eyebrows,
+     captions, links and buttons; a slimmer companion to Newsreader's headlines.
+     One weight only (regular and italic), mixed case, never all caps. */
+  --label-serif: "Instrument Serif", Georgia, serif;
+  --ui: "Roboto", system-ui, sans-serif;
+
+  /* Type scale (rem, 1rem = 16px) */
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-28: 1.75rem;
+  --fs-32: 2rem;
+  --fs-40: 2.5rem;
+  --fs-48: 3rem;
+  --fs-56: 3.5rem;
+  --fs-80: 5rem;
+
+  /* Type roles: eight in all, fluid between the mobile and desktop steps.
+       Display  .t-display     serif  40 → 80  hero headline
+       Title    .t-h2          serif  28 → 48  every section title
+       Subtitle .t-h4          serif  20 → 28  tag rail, reassurance
+       Lead     .t-lead        sans   16 → 20  section intro copy
+       Body     .t-body        sans   16
+       Small    .t-small       sans   14       product cards
+       Caption  .t-eyebrow-lg  Instrument Serif 22 → 30  image tile captions
+       Label    .t-cta / .t-eyebrow  Instrument Serif 20  links and buttons in Title Case;
+                                                     eyebrows in italic Title Case, no end punctuation */
+  --type-display: clamp(var(--fs-40), 1.6rem + 4vw, var(--fs-80));   /* 40 → 80 */
+  --type-h2: clamp(var(--fs-28), 1.3rem + 1.9vw, var(--fs-48));      /* 28 → 48 */
+  --type-h4: clamp(var(--fs-20), 1.1rem + 0.75vw, var(--fs-28));      /* 20 → 28 */
+  --type-lead: clamp(var(--fs-16), 0.85rem + 0.5vw, var(--fs-20));   /* 16 → 20 */
+  --type-eyebrow-lg: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);      /* 22 → 30 */
+
+  --lh-display: 1.1;    /* 80 → 88 */
+  --lh-h2: 1.1667;      /* 48 → 56 */
+  --lh-h4: 1.1429;      /* 28 → 32 */
+  --lh-lead: 1.4;       /* 20 → 28 */
+  --lh-body: 1.5;       /* 16 → 24 */
+  --lh-small: 1.4286;   /* 14 → 20 */
+  --lh-caps: 1.2;       /* 20 → 24 */
+  --lh-label: 1.5;      /* 16 → 24 */
+
+
+  /* Space: 8pt grid */
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 40px;
+  --space-4xl: 48px;
+  --space-5xl: 56px;
+  --space-6xl: 64px;
+  --space-7xl: 80px;
+  --space-8xl: 96px;
+  --space-9xl: 112px;
+  --space-10xl: 128px;
+
+  /* Layout rhythm */
+  --content-max: 1680px;                                                /* centered content column on wide screens */
+  --gutter-base: clamp(var(--space-xl), 5vw, var(--space-7xl));          /* 24 → 80 */
+  --chrome-gutter-base: clamp(var(--space-l), 3.6111vw, 52px);           /* Replatform nav/footer: 16 → 52 */
+  --section-y: clamp(var(--space-6xl), 6.6667vw, var(--space-8xl));      /* 64 → 96 */
+  --band-y: var(--space-3xl);                                           /* 40: bands */
+  --section-gap: clamp(var(--space-xl), 2.7778vw, var(--space-3xl));     /* 24 → 40: title → content */
+  --stack: var(--space-l);                                              /* 16: within a copy block */
+  --grid-cols: 12;                                                      /* desktop content column: 12 columns */
+  --grid-gap: clamp(var(--space-l), 1.6667vw, var(--space-xl));          /* 16 → 24: column gutter, also card gaps */
+
+  /* Studio set for product cutouts (Recently Viewed, Just In) */
+  --studio-sweep:
+    radial-gradient(ellipse 75% 60% at 50% 42%, #faf7f2 0%, rgba(250, 247, 242, 0) 100%),
+    linear-gradient(180deg, #efe8dc 0%, #ebe3d5 68%, #e3d9c8 100%);
+  --studio-vignette: radial-gradient(ellipse 90% 80% at 50% 45%, transparent 60%, rgba(58, 47, 34, 0.07) 100%);
+  --studio-shadow: drop-shadow(0 10px 12px rgba(58, 47, 34, 0.16)) drop-shadow(0 2px 3px rgba(58, 47, 34, 0.12));
+
+  --ink-stamp: #1e1610;  /* kraft tape labels: deep espresso, reads crisply on kraft */
+  --motion: 0.25s ease;  /* one subtle timing for every CTA and link */
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-btn: 16px; /* every button: CTAs, Shop the look, footer refer */
+}
+
+/* ---------- Type roles ---------- */
+
+.t-display,
+.t-h2,
+.t-h4 {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.t-display {
+  font-size: var(--type-display);
+  line-height: var(--lh-display);
+  letter-spacing: -0.01em;
+}
+
+.t-h2 {
+  font-size: var(--type-h2);
+  line-height: var(--lh-h2);
+}
+
+.t-h4 {
+  font-size: var(--type-h4);
+  line-height: var(--lh-h4);
+}
+
+.t-lead,
+.t-body,
+.t-small {
+  font-family: var(--sans);
+  font-weight: 400;
+}
+
+.t-lead {
+  font-size: var(--type-lead);
+  line-height: var(--lh-lead);
+}
+
+.t-body {
+  font-size: var(--fs-16);
+  line-height: var(--lh-body);
+}
+
+.t-small {
+  font-size: var(--fs-14);
+  line-height: var(--lh-small);
+}
+
+.t-eyebrow,
+.t-eyebrow-lg,
+.t-cta {
+  font-family: var(--label-serif);
+  font-weight: 400;
+}
+
+.t-label {
+  font-family: var(--label-serif);
+  font-weight: 400;
+}
+
+/* Label: links and buttons in sentence case, eyebrows in italic. Instrument
+   Serif is condensed, so labels run two steps up at 20px. */
+.t-eyebrow,
+.t-cta {
+  font-size: var(--fs-20);
+  line-height: var(--lh-label);
+  letter-spacing: 0.01em;
+}
+
+.t-eyebrow {
+  font-style: italic;
+}
+
+/* Caption: image tile captions, in title case */
+.t-eyebrow-lg {
+  font-size: var(--type-eyebrow-lg);
+  line-height: var(--lh-caps);
+}
+
+/* Kraft tag labels: the label serif, set a touch larger than the links since
+   it sits on a printed texture, tight leading for the two-line names */
+.t-label {
+  font-size: 1.1875rem;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--ivory);
+}
+
+body {
+  font-family: var(--ui);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.page {
+  /* Full-bleed: sections span the viewport; content keeps a centered 1680 column.
+     cqw = page width without the scrollbar, so gutters stay true on wide screens. */
+  container-type: inline-size;
+  --gutter: max(var(--gutter-base), calc((100cqw - var(--content-max)) / 2 + var(--gutter-base)));
+  --chrome-gutter: max(var(--chrome-gutter-base), calc((100cqw - var(--content-max)) / 2 + 52px));
+  width: 100%;
+  margin: 0 auto;
+  background: var(--ivory);
+  overflow: hidden;
+}
+
+/* ---------- Shared type ---------- */
+
+/* ---------- Text links ----------
+   One style for every text link: Instrument Serif (.t-cta) over a hand-drawn brush
+   stroke that echoes the brush arrows, drawn in the link's own color.
+   At rest the stroke is a quiet half-strength accent; hover brings it to full. */
+.link-caps {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 4px;
+  color: var(--ivory);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link-caps::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -4px;
+  bottom: 0;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.5;
+  -webkit-mask: url("/v2/links/brush-underline.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("/v2/links/brush-underline.svg") 0 0 / 100% 100% no-repeat;
+  transition: opacity var(--motion);
+}
+
+.link-caps--dark {
+  color: var(--umber);
+}
+
+.link-caps--white {
+  color: var(--ivory);
+}
+
+.link-caps--burgundy {
+  color: var(--burgundy);
+}
+
+@media (hover: hover) {
+  .link-caps:hover::after {
+    opacity: 1;
+  }
+}
+
+.link-caps:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.eyebrow {
+  color: var(--umber);
+}
+
+.h-section {
+  color: var(--burgundy);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ----------
+   Square, 1px, 48px tall; copy uses .t-cta, the same type token as text links.
+   Hover: the fill shifts gently (the "+" on Shop the look turns a quarter).
+   - Solid:   ivory fill, #7F5E34 copy
+   - Outline: ivory line + copy on photos */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  height: 40px;
+  padding: 0 var(--space-xl);
+  text-box: trim-both cap alphabetic; /* center the serif optically in the pill */
+  border: 1px solid var(--ivory);
+  border-radius: var(--radius-btn);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion);
+}
+
+.btn--solid {
+  background: var(--ivory);
+  color: var(--burgundy);
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--ivory);
+}
+
+.btn-plus {
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+  font-weight: 400;
+  letter-spacing: 0;
+  transition: transform var(--motion);
+}
+
+@media (hover: hover) {
+  .btn--solid:hover {
+    background: var(--cream);
+  }
+
+  .btn--outline:hover {
+    background: rgba(246, 242, 235, 0.14);
+  }
+
+  .btn:hover .btn-plus {
+    transform: rotate(90deg);
+  }
+}
+
+.btn[aria-expanded="true"] .btn-plus {
+  transform: rotate(45deg);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 3px;
+}
+
+/* ---------- Global navigation ---------- */
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: var(--space-l) var(--chrome-gutter);
+  background: #fff;
+  box-shadow: inset 0 -1px 0 #f2f2f2; /* Figma stroke sits inside the 120px frame */
+  font-family: var(--ui);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+}
+
+.nav-utility {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 4.4444vw, 64px);
+}
+
+.nav-logo img {
+  width: 256.083px;
+  height: 14px;
+}
+
+.nav-search {
+  flex: 1 0 0;
+  min-width: 1px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  padding: 0 8px 0 16px;
+  background: #f2f2f2;
+  border-radius: 4px;
+}
+
+.nav-search input {
+  flex: 1 0 0;
+  min-width: 1px;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  outline: none;
+}
+
+.nav-search input::placeholder {
+  color: #b9b9b9;
+}
+
+.nav-search button {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: #001e56;
+  cursor: pointer;
+}
+
+.nav-utility-items {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+}
+
+.nav-store {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.nav-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px; /* 12px in Figma, minus the 1px inside stroke */
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.1));
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.nav-account-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.nav-bag {
+  display: flex;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.nav-sale {
+  display: flex;
+  align-items: center;
+  color: #da3535;
+}
+
+/* Mobile/tablet bar (Replatform "Global Navigation / Mobile"): hidden on desktop */
+.nav-mobile,
+.nav-mobile-search,
+.nav-drawer {
+  display: none;
+}
+
+.nav-icon-btn {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  height: clamp(560px, 53.75vw, 774px);
+  background: #1c140c;
+  overflow: hidden;
+}
+
+.hero-photo,
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-photo {
+  object-fit: cover;
+  /* The source footage is 854x480: a light tone lift reads as crisper when enlarged */
+  filter: contrast(1.06) saturate(1.08);
+}
+
+/* Fine film grain over the footage: masks upscaling softness and compression,
+   and suits the tactile, editorial look. Shifts slowly unless motion is reduced. */
+.hero-grain {
+  position: absolute;
+  inset: -50%;
+  background: url("/v2/hero/grain.png") 0 0 / 256px 256px;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  animation: hero-grain 0.9s steps(6) infinite;
+}
+
+@keyframes hero-grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-7%, 4%); }
+  33% { transform: translate(5%, -6%); }
+  50% { transform: translate(-3%, 8%); }
+  67% { transform: translate(8%, 2%); }
+  83% { transform: translate(-6%, -4%); }
+  100% { transform: translate(0, 0); }
+}
+
+.hero-video {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hero-video.is-playing {
+  opacity: 1; /* fade in over the poster once frames are moving */
+}
+
+/* Small, quiet pause control (WCAG 2.2.2 for motion longer than 5s) */
+.hero-pause {
+  position: absolute;
+  right: calc(var(--gutter) + var(--space-s));
+  bottom: clamp(var(--space-2xl), 4.4444vw, var(--space-6xl));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(246, 242, 235, 0.2);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--ivory);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-pause:hover {
+  background: rgba(0, 0, 0, 0.5);
+  border-color: rgba(246, 242, 235, 0.45);
+}
+
+.hero-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(18, 14, 10, 0) 0%,
+    rgba(18, 14, 10, 0) 40%,
+    rgba(18, 14, 10, 0.28) 68%,
+    rgba(18, 14, 10, 0.62) 100%
+  );
+}
+
+.hero-lockup {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(var(--space-2xl), 4.4444vw, var(--space-6xl));
+  width: min(798px, calc(100% - 2 * var(--gutter)));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xl);
+  color: var(--ivory);
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
+}
+
+.hero-eyebrow {
+  max-width: 680px;
+}
+
+.hero-title {
+  width: 100%;
+  text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hero .btn {
+  text-shadow: none;
+}
+
+/* ---------- Category tags ---------- */
+
+.tags {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--stack);
+  padding: var(--band-y) var(--gutter);
+  background: var(--fabric-raw);
+  background-blend-mode: soft-light, normal;
+  isolation: isolate;
+}
+
+.tags::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 21, 13, 0.15); /* a light loden shade, for tag contrast */
+  z-index: -1;
+}
+
+/* Section header lockups: the title and its actions share one baseline
+   (same rule on Tags, Just In and Sale); the arrows center on the link */
+.tags-head {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.tags-title {
+  flex: 1 0 0;
+  color: var(--ivory);
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* the aside reads as a softer, regular-weight italic beside the bold line */
+.tags-title em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* phones: the aside drops to its own line, whole */
+@media (max-width: 599.98px) {
+  .tags-title em {
+    display: block;
+  }
+}
+
+.tags-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3xl);
+}
+
+.tags-actions {
+  align-items: center;
+}
+
+/* Category rail: swipe / drag / arrows. Bleeds to the viewport edge, snaps to the gutter. */
+.tags-row {
+  width: calc(100% + 2 * var(--gutter));
+  /* room above and below for a swinging tag's corners and its shadow, which
+     the scrolling row would otherwise clip; the negative margin keeps the
+     band's spacing as it was */
+  margin: calc(-1 * var(--space-xl)) calc(-1 * var(--gutter));
+  padding: var(--space-xl) var(--gutter);
+  scroll-padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-l), 4.4444vw, var(--space-6xl)); /* 64 at 1440: the 6th tag peeks past the edge */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.tags-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Twine through the eyelets (see TagTwine): a photographed jute cord with a
+   soft shadow on the tweed. Back copy under the tags, front copy over them. */
+.tags-row {
+  position: relative;
+  z-index: 1;
+}
+
+.tags-head {
+  position: relative;
+  z-index: 3;
+}
+
+.twine {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.twine--back {
+  z-index: 0;
+}
+
+.twine--front {
+  z-index: 2;
+}
+
+.twine-shadow {
+  stroke: rgba(10, 10, 4, 0.55);
+  stroke-width: 3.5;
+  transform: translate(0, 2.5px);
+  filter: blur(1.4px);
+}
+
+.twine--front .twine-shadow {
+  stroke: rgba(40, 26, 10, 0.35);
+}
+
+/* Touch sizes only: rails bleed off the right edge with a soft fade so the next
+   card reads as swipeable. Desktop rails stay inside the grid and use arrows. */
+@media (max-width: 1023.98px) {
+  .tags-row,
+  .arrivals-row,
+  .brands-rail {
+    -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+  }
+}
+
+.tags-row.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.tag-slot {
+  scroll-snap-align: start;
+  transform-origin: 76px 40px; /* the punch hole: tags pivot on their twine */
+  border-radius: var(--radius-m);
+  /* rotate is driven per frame by the pendulum in useTagSwing */
+}
+
+.tag-slot:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: -4px;
+}
+
+/* Label-only tags (categories without a Figma icon) */
+.tag--plain .tag-label {
+  top: 108px;
+  font-size: var(--fs-20);
+  line-height: 1.1;
+}
+
+/* Prev / next drawn from Figma's brush-arrow artwork */
+.brush-arrows {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  color: inherit; /* ivory on the tweed band, umber on light sections */
+}
+
+.tags-actions {
+  color: var(--ivory);
+}
+
+.brush-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color var(--motion);
+}
+
+/* hit state: a soft round chip in the arrows' own color */
+@media (hover: hover) {
+  .brush-arrow:not(:disabled):hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+
+.brush-arrow:not(:disabled):active {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.brush-arrow span {
+  display: block;
+  width: 44px;
+  height: 19px;
+  /* Figma's arrow artwork as a mask, so the arrows take the surrounding text color */
+  background: currentColor;
+  -webkit-mask: url("/v2/tags/arrows.svg") 0 0 / 128px 19px no-repeat;
+  mask: url("/v2/tags/arrows.svg") 0 0 / 128px 19px no-repeat;
+}
+
+.brush-arrow--next span {
+  -webkit-mask-position: -76px 0; /* right-hand arrow sits at x 78–118 in the artwork */
+  mask-position: -76px 0;
+}
+
+.brush-arrow:not(:disabled):hover.brush-arrow--prev {
+  transform: translateX(-3px);
+}
+
+.brush-arrow:not(:disabled):hover.brush-arrow--next {
+  transform: translateX(3px);
+}
+
+.brush-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.brush-arrow:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.brush-arrows-rule {
+  width: 1px;
+  height: 19px;
+  background: currentColor;
+}
+
+.tag-slot {
+  position: relative;
+  width: 152px;
+  height: 236px;
+  flex-shrink: 0;
+}
+
+.tag {
+  position: absolute;
+  top: 23px;
+  left: 10px;
+  width: 132px;
+  height: 184px;
+  /* a card hanging a little off the cloth: a soft, close shadow at the edges
+     and a wider, fainter one falling below where it hangs free */
+  filter:
+    drop-shadow(0 1px 1px rgba(15, 10, 4, 0.35))
+    drop-shadow(2px 9px 9px rgba(12, 10, 4, 0.32));
+  transition: transform 0.25s ease;
+}
+
+/* Rotated variants: Figma's 141.45 x 190.66 bounding box, centered on the tag */
+.tag--right {
+  left: 6.07px;
+  top: 22.9px;
+  transform: rotate(3deg);
+}
+
+.tag--left {
+  left: 13.92px;
+  top: 22.9px;
+  transform: rotate(-3deg);
+}
+
+.tag-body {
+  position: absolute;
+  inset: 0;
+  width: 132px;
+  height: 184px;
+}
+
+.tag-washer {
+  position: absolute;
+  left: 55.5px;
+  top: 6.5px;
+  width: 21px;
+  height: 21px;
+  /* the reinforcement ring is glued on: it stands a hair proud of the card */
+  filter: drop-shadow(0 0.6px 0.5px rgba(30, 10, 6, 0.5)) brightness(0.96);
+}
+
+/* Printed, not placed: the ink multiplies into the kraft (its fibres show
+   through), as ink sits in uncoated paper */
+.tag-icon,
+.tag-label {
+  mix-blend-mode: multiply;
+}
+
+.tag-icon {
+  opacity: 0.88;
+}
+
+.tag-icon {
+  position: absolute;
+  left: 30px;
+  top: 52px;
+  width: 72px;
+  height: 72px;
+}
+
+.tag-label {
+  position: absolute;
+  left: 66px;
+  top: 151px;
+  width: 116px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink-stamp);
+  opacity: 0.9;
+}
+
+.tag--right .tag-label {
+  left: 65.54px;
+  top: 149.21px;
+}
+
+.tag--left .tag-label {
+  left: 66.46px;
+  top: 149.21px;
+}
+
+/* ---------- Gifts: the sealed parcel ----------
+   A cream parcel tied with red-and-white baker's twine, drawn in CSS so it
+   scales crisply, with the MW wax seal pressed where the twine crosses (a
+   little left of center) and a loose tail of twine curling off the scene, laid
+   on deep wax red with a soft vignette and a whisper of film grain. Copy sits
+   beside it in ivory. */
+.gparcel {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  align-items: center;
+  padding: var(--section-y) var(--gutter);
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse 75% 85% at 38% 48%, #8a1b1b 0%, #6c1414 45%, #4a0c0d 100%);
+  color: var(--ivory);
+}
+
+/* film grain over the red */
+.gparcel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/v2/hero/grain.png") center / 300px repeat;
+  mix-blend-mode: overlay;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.gparcel-scene {
+  position: relative;
+  grid-column: 1 / span 7;
+  aspect-ratio: 4 / 3;
+}
+
+.gparcel-tail {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46%;
+  height: 52%;
+  overflow: visible;
+}
+
+.gparcel-tail path {
+  fill: none;
+  stroke: #f4ede2;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 2px 2px rgba(10, 6, 2, 0.45));
+}
+
+.gparcel-tail .gparcel-tail-red {
+  stroke: #b3302b;
+  stroke-dasharray: 4 5;
+  filter: none;
+}
+
+.gparcel-box {
+  --twine: clamp(9px, 0.9vw, 13px);
+  position: absolute;
+  top: 12%;
+  left: 10%;
+  width: 70%;
+  height: 66%;
+  border-radius: 3px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(#f6efe3, #efe5d4);
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 90, 50, 0.08),
+    inset 0 -6px 10px rgba(120, 90, 50, 0.06),
+    0 2px 4px rgba(10, 6, 2, 0.35),
+    18px 30px 50px rgba(10, 6, 2, 0.5);
+}
+
+/* baker's twine: spiral stripes, a hair of shadow, wrapping past the edges */
+.gparcel-twine {
+  position: absolute;
+  background: repeating-linear-gradient(45deg, #b3302b 0 2px, #f6f0e6 2px 5px);
+  box-shadow: 0 1px 2px rgba(80, 50, 20, 0.22);
+}
+
+.gparcel-twine--v {
+  top: -3px;
+  bottom: -3px;
+  left: calc(42% - var(--twine) / 2);
+  width: var(--twine);
+}
+
+.gparcel-twine--h {
+  top: calc(50% - var(--twine) / 2);
+  left: -3px;
+  right: -3px;
+  height: var(--twine);
+}
+
+.gparcel-seal {
+  position: absolute;
+  top: 50%;
+  left: 42%;
+  width: 36%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  filter: drop-shadow(0 1px 1px rgba(60, 10, 6, 0.35)) drop-shadow(0 8px 12px rgba(60, 10, 6, 0.28));
+}
+
+.gparcel-copy {
+  grid-column: 8 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--stack);
+}
+
+.gparcel-kicker {
+  margin: 0;
+  color: #e9c9a8;
+}
+
+.gparcel-title {
+  margin: 0;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+
+.gparcel-deck {
+  max-width: 42ch;
+  margin: 0;
+  color: rgba(246, 242, 235, 0.85);
+  text-wrap: pretty;
+}
+
+.gparcel-copy .btn {
+  margin-top: var(--space-s);
+}
+
+
+.gparcel-links {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: var(--space-m) var(--space-3xl);
+  margin: var(--space-l) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gparcel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid rgba(246, 242, 235, 0.4);
+  color: var(--ivory);
+  transition: border-color var(--motion);
+}
+
+.gparcel-arrow {
+  flex: none;
+  width: 22px;
+  height: 9px;
+  background: currentColor;
+  -webkit-mask: url("/v2/sale/arrow.svg") center / contain no-repeat;
+  mask: url("/v2/sale/arrow.svg") center / contain no-repeat;
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .gparcel-link:hover {
+    border-color: var(--kraft-text);
+  }
+
+  .gparcel-link:hover .gparcel-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.gparcel-link:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 3px;
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .gparcel-scene {
+    grid-column: 1 / span 6;
+  }
+
+  .gparcel-copy {
+    grid-column: 7 / -1;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .gparcel {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-3xl);
+  }
+
+  .gparcel-scene {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .gparcel-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .gparcel-links {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .gparcel-links {
+    column-gap: var(--space-xl);
+  }
+
+  .gparcel-arrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gparcel-arrow {
+    transition: none;
+  }
+}
+
+/* ---------- Gifts: the original frame ----------
+   From Figma "Gifts He'll Love" (11:352, 1440 x 560; phone 73:5230, 312 wide)
+   on the page's burgundy. Desktop: the suitcase photo is a fixed 40% column on
+   the right; the still-life print (340 x 417 at 1440) straddles the seam,
+   taped top and bottom, its lower-left corner pinned by the olive-and-gold MW seal. The
+   art is placed in % of the section, and the section's height follows the
+   frame's 1440:560 ratio within a floor and ceiling, so it scales as one.
+   Every pathway is the same element: the design system's brushed text link. */
+.gorig {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: clamp(520px, 38.9vw, 640px);
+  padding: 0 var(--gutter);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    /* soft studio light from the upper left, falling off to a vignette */
+    radial-gradient(ellipse 55% 70% at 22% 30%, rgba(140, 30, 50, 0.2) 0%, rgba(140, 30, 50, 0) 70%),
+    radial-gradient(ellipse 120% 120% at 30% 40%, rgba(0, 0, 0, 0) 45%, rgba(20, 0, 6, 0.3) 100%),
+    var(--burgundy); /* the page's burgundy, as on the reassurance band */
+  color: var(--ivory);
+}
+
+/* texture over the burgundy, so it reads as cloth: the fine grain
+   (soft-light) and the page's herringbone tweed woven in tonally */
+.gorig::before,
+.gorig::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.gorig::before {
+  background: url("/v2/textures/grain-fine.svg") 0 0 / 400px 400px;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+
+.gorig::after {
+  background: url("/v2/realworld/herringbone-loden.jpg") top left / 512px 512px;
+  mix-blend-mode: luminosity;
+  opacity: 0.28;
+}
+
+.gorig-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: calc(38.2% - var(--gutter) - 40px);
+}
+
+/* the title holds one line beside the print */
+.gorig-title {
+  margin: 0 0 var(--space-m);
+  white-space: nowrap;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+
+.gorig-deck {
+  max-width: 26ch;
+  margin: 0 0 var(--space-2xl);
+  color: rgba(246, 242, 235, 0.88);
+  text-wrap: pretty;
+}
+
+/* every pathway is the same element: the design system's brushed text link
+   (.link-caps, as "Read on Threadworthy"), stacked as an equal set */
+.gorig-paths {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-l);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gorig-art {
+  position: absolute;
+  inset: 0;
+}
+
+.gorig-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% center;
+}
+
+/* the print: 550-890 x 80-497 in the 1440 x 560 frame */
+.gorig-print {
+  position: absolute;
+  left: 38.2%;
+  top: 14.3%;
+  z-index: 1;
+  width: 23.6%;
+  height: 74.5%;
+  box-shadow: 0 2px 3px rgba(30, 2, 8, 0.3), 0 14px 28px rgba(30, 2, 8, 0.35);
+}
+
+.gorig-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% center;
+}
+
+/* tape strips sit at 29-71% of their image height, so +/-50% straddles the edge */
+.gorig-tape {
+  position: absolute;
+  width: 98.5%;
+  height: auto;
+  opacity: 0.95;
+  filter: drop-shadow(0 1px 0.5px rgba(20, 12, 4, 0.3));
+}
+
+.gorig-tape--top {
+  top: 0;
+  left: -23.5%;
+  transform: translateY(-50%) rotate(-0.5deg);
+}
+
+.gorig-tape--bottom {
+  bottom: 0;
+  left: 14.7%;
+  transform: translateY(50%) rotate(0.4deg);
+}
+
+/* the seal: a high-resolution export (720px, cropped to the wax) drawn at
+   about 2x; a tight
+   contact shadow where the wax meets the paper, then a soft cast shadow */
+/* The wax seal, pressed onto the print. To read as real wax rather than a
+   sticker: a tight contact shadow (it sits on the paper, it doesn't float),
+   the photo's light falling across it from the upper left, the gold knocked
+   back a touch, and the same grain as the photo, all clipped to the seal. */
+.gorig-seal {
+  position: absolute;
+  left: -1%;
+  top: 82%;
+  width: 42%;
+  aspect-ratio: 704 / 720;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  /* a contact line, then a soft shadow cast down onto the cloth below */
+  filter:
+    drop-shadow(0 1px 0.8px rgba(20, 4, 6, 0.7))
+    drop-shadow(2px 5px 6px rgba(30, 0, 8, 0.45))
+    drop-shadow(4px 14px 18px rgba(30, 0, 8, 0.35));
+}
+
+.gorig-seal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: saturate(0.88) contrast(1.06) brightness(0.96);
+}
+
+.gorig-seal::before,
+.gorig-seal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--seal) center / 100% 100% no-repeat;
+  mask: var(--seal) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* key light from the upper left, falling off to shade at the lower right */
+.gorig-seal::before {
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 90%, rgba(120, 20, 40, 0.5), rgba(120, 20, 40, 0) 70%),
+    linear-gradient(140deg, rgba(255, 246, 225, 0.55) 0%, rgba(255, 246, 225, 0) 45%, rgba(20, 12, 4, 0) 55%, rgba(20, 12, 4, 0.6) 100%);
+  mix-blend-mode: soft-light;
+}
+
+/* photographic grain, as on the print */
+.gorig-seal::after {
+  background: url("/v2/textures/grain-fine.svg") 0 0 / 220px 220px;
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
+}
+
+/* tablets and phones (Figma 73:5230): copy on top, then the print bridging a
+   horizontal seam, with the photo across the bottom. The art keeps the
+   phone frame's 312 x 613 proportions, capped in width on tablets. */
+@media (max-width: 1023.98px) {
+  .gorig {
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    padding: var(--section-y) 0 0;
+  }
+
+  .gorig-copy {
+    width: auto;
+    padding: 0 var(--gutter) var(--space-4xl);
+  }
+
+  .gorig-title {
+    white-space: normal;
+  }
+}
+
+/* phones: title, deck and buttons centered */
+@media (max-width: 599.98px) {
+  .gorig-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .gorig-deck {
+    margin-inline: auto;
+  }
+
+  .gorig-deck {
+    margin-bottom: var(--space-3xl);
+  }
+
+  /* hierarchy: "Shop All Gifts" leads as the solid pill, the three shortcuts
+     follow as one quieter row of brushed links */
+  .gorig-paths {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: var(--space-xl);
+    row-gap: var(--space-m);
+  }
+
+  .gorig-path--all {
+    flex-basis: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--space-l);
+  }
+
+  .gorig-path--all .link-caps {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 var(--space-2xl);
+    text-box: trim-both cap alphabetic;
+    border-radius: var(--radius-btn);
+    background: var(--ivory);
+    color: var(--burgundy);
+  }
+
+  .gorig-path--all .link-caps::after {
+    display: none;
+  }
+
+  .gorig-paths li:not(.gorig-path--all) .link-caps {
+    font-size: var(--fs-18, 1.125rem);
+  }
+}
+
+/* tablets and phones: the art as its own block under the copy */
+@media (max-width: 1023.98px) {
+  .gorig-art {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    aspect-ratio: 312 / 613;
+  }
+
+  .gorig-photo {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 56%;
+    object-position: center 60%;
+  }
+
+  .gorig-print {
+    left: 26.6%;
+    top: 4.6%;
+    width: 73.4%;
+    height: 45.7%;
+  }
+
+  .gorig-seal {
+    left: -4%;
+    top: 86%;
+    width: 40%;
+  }
+}
+
+/* on tablets the art is capped, so let the photo band run full width */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  /* title and deck on the left, the pathways beside them */
+  .gorig-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--grid-gap);
+    align-items: start;
+  }
+
+  .gorig-copy > :not(.gorig-paths) {
+    grid-column: 1;
+  }
+
+  .gorig-paths {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 100%;
+    align-self: center;
+  }
+
+  .gorig-deck {
+    margin-bottom: 0;
+  }
+
+  .gorig-art {
+    max-width: none;
+    aspect-ratio: 16 / 13;
+  }
+
+  .gorig-photo {
+    height: 52%;
+  }
+
+  .gorig-print {
+    left: 46%;
+    top: 7%;
+    width: 38%;
+    height: 66%;
+  }
+}
+
+/* ---------- Moments That Matter: the Threadworthy story ----------
+   A full-width 50/50 split: the lining photo bleeds to the left edge and runs
+   the full height; the copy sits on cream in the right half, its left edge one
+   column gutter past the midline and its right edge on the page gutter. */
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: clamp(560px, 46vw, 760px);
+  background: var(--linen);
+}
+
+.story-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--loden-deep); /* the lining's green, while the photo loads */
+}
+
+.story-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%; /* the label sits just above center */
+}
+
+.story-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--stack);
+  padding: var(--section-y) var(--gutter) var(--section-y) clamp(var(--space-3xl), 6vw, var(--space-9xl));
+  color: var(--umber);
+}
+
+.story-title {
+  max-width: 14ch;
+  line-height: 1.2; /* a touch more air than --lh-h2 so the three lines balance the photo */
+  color: var(--burgundy);
+  text-wrap: balance;
+}
+
+.story-deck {
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+.story-copy .link-caps {
+  margin-top: var(--space-s);
+}
+
+/* phones: the photo leads as a portrait, the story follows */
+@media (max-width: 767.98px) {
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .story-media {
+    aspect-ratio: 4 / 3; /* a shorter crop on phones: just the label and pocket */
+  }
+
+  .story-media img {
+    object-position: center 34%; /* centers the label in the 4:3 crop */
+  }
+
+  .story-copy {
+    padding: var(--space-3xl) var(--gutter) var(--space-3xl);
+  }
+}
+
+.real-pager {
+  display: none;
+}
+
+/* Shop the Look sits on dark tweed: hidden under the full-bleed photos on
+   desktop, it frames the swipeable lookbook and its pager on phones */
+.lookbook {
+  background: var(--fabric);
+  background-blend-mode: var(--fabric-blend);
+}
+
+@media (max-width: 767.98px) {
+  .lookbook {
+    padding: var(--space-2xl) 0;
+  }
+
+  .lookbook .real-pager {
+    background: var(--ivory);
+    color: var(--umber);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.real-row {
+  display: flex;
+  height: clamp(480px, 44.9306vw, 647px); /* keeps Figma's 720 x 647 tile shape */
+  background: var(--umber);
+  overflow: hidden;
+}
+
+.real-tile {
+  position: relative;
+  flex: 1 0 0;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ivory);
+}
+
+.real-office-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 12%; /* keep his head clear of the top edge */
+}
+
+/* bottom shade behind the caps, so they stay legible over the ivory sweater */
+.real-tile--office::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 40%, transparent 80%);
+  pointer-events: none;
+}
+
+.real-office-title,
+.real-office-cta {
+  z-index: 2;
+}
+
+.real-office-title {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 146.73px; /* Figma: top 474 in a 647 tile */
+  white-space: nowrap;
+}
+
+.real-office-cta {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 82.35px; /* Figma: top 517 in a 647 tile */
+}
+
+.real-tile--family {
+  background: url("/v2/realworld/herringbone-loden.jpg") top left / 512px 512px;
+}
+
+.real-family-photo,
+.real-family-scrim {
+  position: absolute;
+  left: 5.9722%; /* Figma: 634 x 569 at 43, 39 in a 720 x 647 tile */
+  top: 6.0278%;
+  width: 88.0556%;
+  height: 87.9444%;
+}
+
+.real-family-photo {
+  object-fit: cover;
+  object-position: center 40%; /* lower crop: more of the jacket, flannel and jeans */
+}
+
+.real-family-scrim {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(13, 8, 5, 0) 45%, rgba(13, 8, 5, 0.72) 100%);
+}
+
+.real-family-copy {
+  position: absolute;
+  left: 11.5278%; /* Figma: x 83 of 720 */
+  bottom: 82.73px; /* Figma: top 477 in a 647 tile */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--stack);
+}
+
+.real-family-title {
+  white-space: nowrap;
+}
+
+/* ---------- The Sale Edit ---------- */
+
+.sale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding: var(--section-y) var(--gutter);
+  background: var(--ivory);
+}
+
+.sale-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-l) var(--space-2xl);
+}
+
+.sale-grid {
+  display: flex;
+  gap: var(--space-l);
+}
+
+.sale-suits {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 600 / 717;
+  overflow: hidden;
+}
+
+.sale-suits-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* 4:5 photo in a 600:717 tile */
+  object-position: center 20%;
+}
+
+.sale-shade {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 161px;
+  background: linear-gradient(0deg, var(--umber) 0%, rgba(58, 47, 34, 0) 100%);
+  mix-blend-mode: multiply;
+}
+
+.sale-label {
+  position: absolute;
+  left: var(--space-2xl);
+  bottom: var(--space-2xl);
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  color: var(--cream);
+}
+
+.sale-label img {
+  transition: transform 0.2s ease;
+  width: 40px;
+  height: 9px;
+}
+
+.sale-pair {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.sale-tile {
+  position: relative;
+  flex: 1 0 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--espresso);
+}
+
+.sale-tile-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+
+.sale-tile:focus-visible {
+  outline: 2px solid var(--umber);
+  outline-offset: 3px;
+}
+
+/* ---------- Shipping note ----------
+   A minor detail, built only from the page's own parts: body copy in umber
+   (as in every section deck), the date in burgundy, and the brush stroke from
+   the text links as the divider. */
+.ship {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-l) var(--gutter);
+  background: var(--ivory);
+}
+
+.ship-msg {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: var(--space-m);
+  margin: 0;
+  color: var(--umber);
+  text-align: center;
+}
+
+.ship-date {
+  color: var(--burgundy);
+  font-weight: 600;
+}
+
+.ship-rule {
+  width: 28px;
+  height: 4px;
+  background: var(--burgundy);
+  opacity: 0.45;
+  -webkit-mask: url("/v2/links/brush-underline.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("/v2/links/brush-underline.svg") 0 0 / 100% 100% no-repeat;
+}
+
+.ship-note {
+  opacity: 0.75;
+}
+
+/* hand-drawn line icons in the kraft-tag style, inked in burgundy */
+.ship-icon {
+  flex: none;
+  height: 22px;
+  background: var(--burgundy);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.ship-icon--van {
+  --icon: url("/v2/ship/van.svg");
+  width: 33px;
+  margin-right: var(--space-xs);
+}
+
+.ship-icon--gift {
+  --icon: url("/v2/ship/gift.svg");
+  width: 22px;
+  margin-left: var(--space-xs);
+}
+
+/* phones: the message wraps to centered lines; the gift and rule only
+   work on one line, so they step out */
+/* phones: the van sits centered on its own line above the message */
+@media (max-width: 599.98px) {
+  .ship-icon--gift,
+  .ship-rule {
+    display: none;
+  }
+
+  .ship-icon--van {
+    order: -1;
+    flex-basis: 100%;
+    height: 22px;
+    margin: 0 0 4px;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  .ship-note {
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- New Arrivals ---------- */
+
+.arrivals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding: var(--section-y) var(--gutter);
+  background: var(--ivory);
+}
+
+.arrivals-title {
+  color: var(--burgundy);
+  white-space: nowrap;
+}
+
+/* Editorial rail: tall 3:4 photography, bleeding off the right edge so the next
+   look peeks in. --visible = how many tiles fit across. */
+.arrivals-carousel {
+  --visible: 2.5;
+  --gaps: 2; /* gaps inside the visible span */
+  margin-right: calc(-1 * var(--gutter));
+}
+
+.arrivals-row {
+  display: flex;
+  gap: var(--space-l);
+  padding-right: var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.arrivals-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Same studio set as the Recently Viewed cards: product cutouts on a warm
+   seamless sweep, lit at center, with an umber caption below the product */
+.arrival {
+  position: relative;
+  flex: none;
+  width: calc((100% - var(--gaps) * var(--space-l)) / var(--visible));
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  scroll-snap-align: start;
+  color: var(--umber);
+  background: var(--studio-sweep);
+}
+
+.arrival::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--studio-vignette);
+  pointer-events: none;
+}
+
+.arrival-photo {
+  position: absolute;
+  top: 9%;
+  left: 12%;
+  width: 76%;
+  height: 70%; /* the bottom of the frame stays clear for the caption */
+  object-fit: contain;
+  filter: var(--studio-shadow);
+  transition: transform 0.6s ease;
+}
+
+@media (hover: hover) {
+  .arrival:hover .arrival-photo {
+    transform: scale(1.03);
+  }
+}
+
+.arrivals-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-l) var(--space-2xl);
+}
+
+/* the rail bleeds right; keep the progress track in the column */
+.arrivals .rail-track {
+  margin-right: var(--gutter);
+}
+
+.arrival-label {
+  position: absolute;
+  left: var(--space-2xl);
+  bottom: var(--space-2xl);
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+.arrival-label {
+  z-index: 1;
+}
+
+/* the caption arrow is drawn in the caption's color */
+.arrival-arrow {
+  display: block;
+  width: 40px;
+  height: 9px;
+  background: currentColor;
+  -webkit-mask: url("/v2/sale/arrow.svg") center / contain no-repeat;
+  mask: url("/v2/sale/arrow.svg") center / contain no-repeat;
+  transition: transform 0.2s ease;
+}
+
+/* Image tiles: the caption's arrow steps forward, matching the buttons */
+@media (hover: hover) {
+  .arrival:hover .arrival-arrow,
+  .sale-suits:hover .sale-label img,
+  .sale-tile:hover .sale-label img {
+    transform: translateX(4px);
+  }
+}
+
+.sale-suits:focus-visible {
+  outline: 2px solid var(--umber);
+  outline-offset: 3px;
+}
+
+.arrival:focus-visible {
+  outline: 2px solid var(--umber);
+  outline-offset: 3px;
+}
+
+/* ---------- Reassurance ---------- */
+
+.reassure {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--band-y) var(--gutter);
+  background: var(--burgundy);
+}
+
+/* Three columns hold until mobile; they share the row below 320px each */
+.reassure-item {
+  flex: 0 1 320px;
+  min-width: 0;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+  padding: 0 var(--space-xl);
+  text-align: center;
+}
+
+.reassure-item + .reassure-item {
+  border-left: 1px solid rgba(239, 232, 220, 0.22);
+}
+
+.reassure-icon {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+/* Lottie files draw in black; recolor the strokes for the burgundy band */
+.reassure-icon svg path {
+  stroke: var(--ivory);
+}
+
+.reassure-title {
+  white-space: nowrap;
+  color: var(--ivory);
+}
+
+.reassure-body {
+  color: rgba(246, 242, 235, 0.85);
+}
+
+/* ---------- Recently viewed ---------- */
+
+/* Header row on top (copy left, arrows right, one top edge), the full-width
+   rail of product cards below it */
+.recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding: var(--section-y) var(--gutter);
+  background: var(--ivory);
+}
+
+.recent-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2xl);
+}
+
+.recent-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--stack);
+  color: var(--umber);
+}
+
+.recent-deck {
+  max-width: 36ch;
+}
+
+.recent-carousel {
+  --card: 295px; /* Figma product card */
+  position: relative;
+  min-width: 0;
+}
+
+.recent-cards {
+  display: flex;
+  gap: var(--space-l);
+  padding-bottom: var(--space-s); /* room for the swatch rings, which the scroller would clip */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.recent-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.recent-card {
+  width: var(--card);
+  scroll-snap-align: start;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--umber);
+}
+
+/* Studio set: a 4:5 portrait frame on a warm seamless sweep. The light falls
+   on the product (ivory at center) and drops to a deeper cream at the edges and
+   floor, like seamless paper. The socks are transparent cutouts,
+   so every product sits on the same backdrop. */
+.recent-photo-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: var(--space-m);
+  overflow: hidden;
+  background: var(--studio-sweep);
+}
+
+/* a soft vignette, kept just above the threshold of notice */
+.recent-photo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--studio-vignette);
+  pointer-events: none;
+}
+
+.recent-photo {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  /* contact shadow: the sock rests on the sweep */
+  filter: var(--studio-shadow);
+  transition: transform 0.4s ease;
+}
+
+/* Figma card spec: names clamp to two lines so prices share a baseline */
+.recent-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: calc(2 * 1.4286em);
+  overflow: hidden;
+  font-weight: 500;
+  margin-bottom: var(--space-xs);
+}
+
+@media (hover: hover) {
+  .recent-card:hover .recent-photo {
+    transform: scale(1.04);
+  }
+
+  .recent-card:hover .recent-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.recent-card {
+  position: relative;
+}
+
+.recent-link {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-link:focus-visible {
+  outline: 2px solid var(--umber);
+  outline-offset: 4px;
+}
+
+.recent-price {
+  font-weight: 600;
+}
+
+/* "Shop all" + brush arrows: the category band's header pattern, in umber */
+.rail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-l) var(--space-3xl);
+  color: var(--umber);
+}
+
+/* arrows centered on the headline's first line (56px line box, 44px buttons) */
+.recent .rail-actions {
+  flex-shrink: 0;
+  margin-top: calc((var(--type-h2) * var(--lh-h2) - 44px) / 2);
+}
+
+.rail-actions .brush-arrows {
+  margin-left: auto; /* arrows stay at the right edge, even when the row wraps */
+}
+
+.rail-track {
+  position: relative;
+  display: block;
+  margin-top: var(--space-xl);
+  height: 2px;
+  background: rgba(0, 30, 86, 0.15);
+}
+
+.rail-progress {
+  position: absolute;
+  left: calc(var(--progress, 0) * 64.6919%);
+  top: -1px;
+  width: 35.3081%; /* Figma: 298 of 844 */
+  height: 3px;
+  background: var(--burgundy);
+}
+
+/* Swatch: one dot for the product's color (approximate, sampled from the photo) */
+.recent-swatch {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: var(--space-s) 0 0 4px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px rgba(58, 47, 34, 0.25), 0 0 0 3px var(--ivory), 0 0 0 4px rgba(58, 47, 34, 0.35);
+}
+
+/* Wishlist heart on the product image */
+.recent-heart {
+  position: absolute;
+  top: var(--space-s);
+  right: var(--space-s);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(246, 242, 235, 0.9);
+  color: var(--umber);
+  cursor: pointer;
+  transition: transform var(--motion), background-color var(--motion);
+}
+
+.recent-heart path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.recent-heart.is-saved {
+  color: var(--burgundy);
+}
+
+.recent-heart.is-saved path {
+  fill: currentColor;
+}
+
+@media (hover: hover) {
+  .recent-heart:hover {
+    background: var(--ivory);
+    transform: scale(1.06);
+  }
+}
+
+.recent-heart:focus-visible {
+  outline: 2px solid var(--umber);
+  outline-offset: 2px;
+}
+
+/* ---------- Brands ----------
+   Editorial rail in the spirit of luxury brand carousels: a copy column on the
+   left, tall cards bleeding off the right edge. Cards are made of our materials
+   (herringbone, ivory canvas, plaid, woven), stitched inside, and pinned with a
+   strip of kraft washi tape (it stays put). Hover / focus slides up the descriptor. */
+.brands {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6xl);
+  padding: var(--section-y) 0 var(--section-y) var(--gutter);
+  background: var(--fabric);
+  background-blend-mode: var(--fabric-blend);
+  color: var(--ivory);
+}
+
+.brands-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--stack);
+}
+
+.brands-kicker {
+  color: rgba(246, 242, 235, 0.8);
+}
+
+.brands-title {
+  color: var(--ivory);
+}
+
+.brands-deck {
+  color: rgba(239, 232, 220, 0.85);
+  margin-bottom: var(--space-s);
+}
+
+.brands-carousel {
+  min-width: 0;
+  --visible: 2.4;
+}
+
+.brands .rail-actions {
+  justify-content: flex-end;
+  margin: 0 var(--gutter) var(--space-s) 0;
+  color: var(--ivory);
+}
+
+.brands-rail {
+  display: flex;
+  gap: var(--space-l);
+  /* room above for the tape, which overhangs each card's top edge */
+  padding: var(--space-xl) var(--gutter) var(--space-xs) 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.brands-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.brands .rail-track {
+  margin-right: var(--gutter);
+  background: rgba(246, 242, 235, 0.25);
+}
+
+.brands .rail-progress {
+  background: var(--ivory);
+}
+
+.brand-card {
+  position: relative;
+  flex: none;
+  width: calc((100% - 2 * var(--space-l)) / var(--visible));
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 var(--space-xl) var(--space-4xl);
+  text-align: center;
+  color: var(--ivory);
+  isolation: isolate;
+  scroll-snap-align: start;
+  box-shadow: 0 10px 24px rgba(10, 6, 2, 0.35);
+}
+
+/* photo in its own clipped frame, so the tape can overhang the card */
+.brand-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--espresso);
+}
+
+.brand-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+/* bottom scrim so the ivory wordmark reads on any photo */
+.brand-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 6, 2, 0.72) 0%, rgba(10, 6, 2, 0.25) 38%, rgba(10, 6, 2, 0) 60%);
+}
+
+/* washi tape pinning the card's top edge. The strip sits at 29–71% of its image
+   height, so shifting up by half the image straddles the edge: half on the photo,
+   half above it. Thin paper tape casts only a tight contact shadow. */
+.brand-tape {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 52%;
+  height: auto;
+  transform: translate(-50%, -50%) rotate(var(--tilt, -2deg));
+  opacity: 0.95;
+  filter: drop-shadow(0 1px 0.5px rgba(20, 12, 4, 0.3)) drop-shadow(0 1.5px 2px rgba(20, 12, 4, 0.12));
+  pointer-events: none;
+}
+
+/* wordmarks, set large in each brand's style */
+.brand-mark {
+  line-height: 1.1;
+  transition: transform var(--motion);
+}
+
+.brand-mark--kenneth {
+  font-family: "Barlow", sans-serif;
+  font-weight: 600;
+  font-size: clamp(22px, 2vw, 28px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.brand-mark--calvin {
+  font-family: "Barlow", sans-serif;
+  font-weight: 400;
+  font-size: clamp(26px, 2.4vw, 34px);
+  letter-spacing: 0.01em;
+}
+
+.brand-mark--cole {
+  font-family: "Castoro", serif;
+  font-size: clamp(24px, 2.2vw, 32px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.brand-mark-sub {
+  display: block;
+  margin-top: var(--space-xs);
+  font-family: "Barlow", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+}
+
+.brand-mark--tommy {
+  font-family: "Barlow", sans-serif;
+  font-weight: 700;
+  font-size: clamp(22px, 2vw, 28px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.brand-mark--kors {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(26px, 2.4vw, 34px);
+}
+
+/* descriptor + shop line, revealed from the bottom */
+.brand-reveal {
+  position: absolute;
+  left: var(--space-m);
+  right: var(--space-m);
+  bottom: var(--space-m);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+  padding: 0 var(--space-l) var(--space-l);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--motion), transform var(--motion);
+}
+
+.brand-descriptor {
+  color: inherit;
+  opacity: 0.9;
+}
+
+.brand-shop {
+  position: relative;
+  padding-bottom: 6px;
+}
+
+.brand-shop::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -4px;
+  bottom: 0;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.6;
+  -webkit-mask: url("/v2/links/brush-underline.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("/v2/links/brush-underline.svg") 0 0 / 100% 100% no-repeat;
+}
+
+@media (hover: hover) {
+  .brand-card:hover .brand-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .brand-card:hover .brand-mark {
+    transform: translateY(-48px);
+  }
+
+  .brand-card:hover .brand-media img {
+    transform: scale(1.03);
+  }
+
+}
+
+.brand-card:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 4px;
+}
+
+.brand-card:focus-visible .brand-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* touch screens have no hover: the descriptor sits in the flow under the wordmark
+   (no overlay, so wrapped lines can't collide), and the whole card is the tap target,
+   so the "Shop {brand}" line is dropped */
+@media (hover: none) {
+  .brand-reveal {
+    position: static;
+    padding: 0;
+    margin-top: var(--space-s);
+    opacity: 1;
+    transform: none;
+  }
+
+  .brand-shop {
+    display: none;
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  font-family: var(--ui);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.refer {
+  min-height: 116px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between; /* Figma: 293px gaps at 1440 */
+  gap: 16px 24px;
+  padding: 30px var(--chrome-gutter);
+  background: var(--burgundy);
+  border-top: 1px solid rgba(239, 232, 220, 0.18); /* hairline from the burgundy trust strip above */
+  color: #fff;
+}
+
+.refer-title {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.24px;
+  white-space: nowrap;
+}
+
+.refer-copy {
+  width: 331px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.refer-btn {
+  width: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 23px; /* 16px 24px in Figma, minus the 1px inside stroke */
+  background: #fff;
+  border: 1px solid #000c2c;
+  border-radius: var(--radius-btn);
+  color: #000c2c;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: 0.14px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.footer-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xl);
+  padding: clamp(var(--space-6xl), 5.5556vw, var(--space-7xl)) var(--chrome-gutter) var(--space-xl);
+  background: #fff;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3xl) clamp(var(--space-2xl), 4.4444vw, var(--space-6xl));
+}
+
+.footer-col {
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.footer-col-title {
+  display: block;
+  height: 17px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-text);
+  text-align: left;
+  cursor: default;
+}
+
+.footer-col-chevron {
+  display: none;
+}
+
+.footer-col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #747474;
+  white-space: nowrap;
+}
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-social-icon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.footer-social-icon img {
+  width: 100%;
+  height: 100%;
+}
+
+.footer-social-icon--x {
+  padding: 2px 2.264px 2px 2px; /* Figma insets 12.5% 14.15% 12.5% 12.5% of 16px */
+}
+
+.footer-optin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-optin-top {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-optin-title {
+  width: min(384px, 100%);
+  color: #3a3a3a;
+}
+
+.footer-fields {
+  max-width: 100%;
+  height: 136px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-field {
+  width: min(440px, 100%);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+.footer-field input {
+  flex: 1 0 0;
+  min-width: 1px;
+  border: 0;
+  padding: 0;
+  outline: none;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.footer-field input::placeholder {
+  color: #747474;
+}
+
+.footer-texts {
+  position: relative;
+  width: max-content;
+  height: 29px;
+  color: #3a3a3a;
+  white-space: nowrap;
+}
+
+.footer-texts img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: scaleY(-1);
+}
+
+.footer-texts span {
+  display: block;
+  margin-left: 34px;
+  padding-top: 9px;
+}
+
+.footer-texts a {
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.footer-secondary {
+  width: 100%;
+  max-width: 1337px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.footer-terms {
+  min-height: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: #747474;
+  white-space: pre;
+}
+
+.footer-terms .dot {
+  margin-left: -1px;
+}
+
+.footer-privacy {
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.footer-dns {
+  color: #232323;
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-position: from-font;
+}
+
+.footer-a11y {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-a11y-icons {
+  display: flex;
+  align-items: center;
+}
+
+.footer-a11y-icons > img {
+  margin-right: -4px;
+}
+
+.footer-a11y-digital {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-a11y-digital img {
+  width: 12.094px;
+  height: 15.982px;
+}
+
+.footer-divider {
+  width: 100%;
+  max-width: 1336px;
+  height: 1px;
+  margin-top: -1px; /* Figma draws the 0px-tall divider's stroke above its line */
+}
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #747474;
+}
+
+.footer-bottom p {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.24px;
+}
+
+.footer-bottom img {
+  width: 84px;
+  height: 44px;
+  object-fit: cover;
+}
+
+/* ---------- Shop the look drawer (rendered on <body>) ---------- */
+
+.look-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.look-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 14, 10, 0.5);
+  animation: look-fade 0.25s ease both;
+}
+
+.look-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-xl) var(--space-xl) var(--space-2xl);
+  overflow-y: auto;
+  background: var(--ivory);
+  color: var(--umber);
+  box-shadow: -8px 0 32px rgba(18, 14, 10, 0.2);
+  animation: look-in-side 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.look-layer.is-closing .look-scrim {
+  animation: look-fade 0.2s ease reverse both;
+}
+
+.look-layer.is-closing .look-panel {
+  animation: look-out-side 0.22s ease-in both;
+}
+
+.look-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+
+.look-kicker {
+  margin-bottom: var(--space-xs);
+}
+
+.look-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: calc(-1 * var(--space-s)) calc(-1 * var(--space-s)) 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--umber);
+  cursor: pointer;
+}
+
+.look-close:hover {
+  background: rgba(58, 47, 34, 0.08);
+}
+
+.look-close:focus-visible {
+  outline: 2px solid var(--umber);
+  outline-offset: 2px;
+}
+
+.look-hero {
+  flex: none;
+  aspect-ratio: 3 / 4; /* full frame: the whole outfit, head to jeans */
+  overflow: hidden;
+  border-radius: var(--radius-s);
+}
+
+.look-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.look-count {
+  margin-bottom: calc(-1 * var(--space-s));
+  color: rgba(58, 47, 34, 0.75);
+}
+
+.look-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xl) var(--space-l);
+}
+
+/* ---------- Product card (Shop the look) ---------- */
+
+.pcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  color: var(--ui-text);
+  font-family: var(--ui);
+  text-decoration: none;
+}
+
+.pcard-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 272 / 268;
+  overflow: hidden;
+  background: var(--cream);
+}
+
+.pcard-media img {
+  width: 100%;
+  height: 100%;
+  padding: 10%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform 0.3s ease;
+}
+
+.pcard-media--photo img {
+  padding: 0;
+  object-fit: cover;
+  object-position: center 20%;
+  mix-blend-mode: normal;
+}
+
+.pcard:hover .pcard-media img {
+  transform: scale(1.04);
+}
+
+.pcard:focus-visible {
+  outline: 2px solid var(--umber);
+  outline-offset: 4px;
+}
+
+.pcard-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.pcard-brand {
+  margin-bottom: 2px;
+  color: var(--ui-muted);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pcard-name {
+  font-size: var(--fs-16);
+  line-height: 24px;
+}
+
+.pcard:hover .pcard-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pcard-price {
+  margin-top: var(--space-s);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.pcard-was {
+  margin-left: var(--space-s);
+  color: var(--ui-muted);
+  font-weight: 400;
+}
+
+.pcard-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-s);
+  color: var(--ui-muted);
+  font-size: var(--fs-14);
+  line-height: 20px;
+}
+
+.pcard-stars {
+  display: flex;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes look-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes look-in-side {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+@keyframes look-out-side {
+  from { transform: none; }
+  to { transform: translateX(100%); }
+}
+
+@keyframes look-in-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes look-out-up {
+  from { transform: none; }
+  to { transform: translateY(100%); }
+}
+
+/* Mobile: bottom sheet */
+@media (max-width: 767.98px) {
+  .look-panel {
+    top: auto;
+    left: 0;
+    width: 100%;
+    /* near full screen, so the photo and product cards are easy to browse;
+       a sliver of the page stays visible above it (tap it to close) */
+    height: 92vh;
+    height: 92dvh;
+    border-radius: var(--radius-m) var(--radius-m) 0 0;
+    padding-bottom: calc(var(--space-2xl) + env(safe-area-inset-bottom));
+    animation-name: look-in-up;
+  }
+
+  .look-layer.is-closing .look-panel {
+    animation-name: look-out-up;
+  }
+
+  .look-hero {
+    aspect-ratio: 4 / 5; /* the whole outfit, like desktop's 3:4 */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-scrim,
+  .look-panel {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   Responsive
+   The Figma frame is 1440 wide; everything above matches it exactly there.
+   Below that, sections reflow using the same materials (kraft, plaid,
+   herringbone, the patch) so smaller screens keep the cozy, editorial feel.
+   ===================================================================== */
+
+/* ---------- Desktop (1024–1279): rails instead of fixed rows ---------- */
+@media (max-width: 1279.98px) {
+  .nav-links {
+    justify-content: flex-start;
+    gap: var(--space-xl);
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 calc(-1 * var(--chrome-gutter));
+    padding: 0 var(--chrome-gutter);
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Kraft tags become a swipeable rail */
+  .tags {
+    height: auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+
+}
+
+/* ---------- Small desktop: Just In shows a peek of the next tile ---------- */
+@media (max-width: 1279.98px) {
+  .arrivals-carousel {
+    --visible: 2.1;
+  }
+}
+
+/* ---------- Tablet: recently viewed stacks ---------- */
+@media (max-width: 1023.98px) {
+  .brands {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--section-gap);
+  }
+
+  .brands-copy {
+    padding-right: var(--gutter);
+  }
+
+  .brands-carousel {
+    --visible: 2.2;
+  }
+
+  /* Recently viewed: the rail bleeds right on touch sizes */
+  .recent-carousel {
+    flex: none;
+    margin-right: calc(-1 * var(--gutter));
+  }
+
+  .recent-cards {
+    padding-right: var(--gutter);
+  }
+
+  .recent .rail-track {
+    margin-right: var(--gutter); /* the rail bleeds right; keep the track in the column */
+  }
+
+  .arrivals-carousel {
+    --visible: 1.6;
+    --gaps: 1;
+  }
+}
+
+/* ---------- Tablet (768–1023) ---------- */
+@media (max-width: 1023.98px) {
+  /* Replatform: tablet and mobile share the mobile nav */
+  .nav {
+    padding: 0;
+    gap: 0;
+    box-shadow: none;
+  }
+
+  .nav-utility,
+  .nav-links {
+    display: none;
+  }
+
+  .nav-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-m) var(--space-l);
+    box-shadow: inset 0 -1px 0 var(--ui-border); /* Figma stroke sits inside the 64px bar */
+    background: #fff;
+  }
+
+  .nav-mobile-start {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .nav-mobile-logo img {
+    width: 168px;
+    height: 9px;
+  }
+
+  .nav-mobile-end {
+    display: flex;
+    gap: var(--space-xs);
+    padding: var(--space-xs) 0;
+  }
+
+  .nav-mobile-search {
+    display: block;
+    padding: var(--space-m) var(--space-l);
+    border-bottom: 1px solid var(--ui-border);
+    background: #fff;
+  }
+
+  .nav-mobile-search input {
+    width: 100%;
+    height: 44px;
+    padding: 0 var(--space-l);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: #f2f2f2;
+    font-family: var(--ui);
+    font-size: var(--fs-14);
+    line-height: 20px;
+  }
+
+  .nav-drawer {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--ui-border);
+    background: #fff;
+    font-family: var(--ui);
+    font-size: var(--fs-16);
+    line-height: 24px;
+  }
+
+  .nav-drawer a {
+    padding: var(--space-m) var(--space-l);
+    border-top: 1px solid var(--ui-border);
+  }
+
+  /* Even line breaks once headlines wrap more than in Figma */
+  .hero-title,
+  .h-section,
+  .recent-title,
+  .arrivals-title {
+    text-wrap: balance;
+  }
+
+  .footer-optin {
+    flex-basis: 100%;
+    min-width: 0;
+    align-items: flex-start;
+  }
+
+  .footer-optin-top,
+  .footer-fields {
+    width: 100%;
+  }
+}
+
+/* ---------- Tablet: stacked tiles and bands ---------- */
+@media (max-width: 1023.98px) {
+  .reassure-item {
+    padding: 0 var(--space-l);
+  }
+
+  /* Holiday tiles stack */
+  .real-row {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .real-tile {
+    flex: none;
+    height: clamp(460px, 110vw, 647px);
+  }
+
+  .real-family-photo,
+  .real-family-scrim {
+    left: 20px;
+    top: 20px;
+    width: calc(100% - 40px);
+    height: calc(100% - 40px);
+  }
+
+  .real-family-copy {
+    left: calc(20px + var(--gutter));
+    bottom: 52px;
+  }
+
+  /* Sale: lead tile on top, pair side by side below */
+  .sale-grid {
+    flex-direction: column;
+  }
+
+  .sale-suits {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+  }
+
+  .sale-suits-photo {
+    object-fit: cover;
+    object-position: center 30%;
+  }
+
+  .sale-pair {
+    flex-direction: row;
+    height: auto;
+  }
+
+  .sale-tile {
+    flex: 1 0 0;
+    aspect-ratio: 3 / 4;
+  }
+
+  .refer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ---------- Mobile (0–767) ---------- */
+@media (max-width: 767.98px) {
+  /* A. Hero: brief's bottom-up scrim over the lower half; CTA full width at 48px;
+     pause control moves to the top-right of the video */
+  .hero-scrim {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.2) 30%, transparent 50%);
+  }
+
+  .hero-pause {
+    top: var(--space-l);
+    right: var(--space-l);
+    bottom: auto;
+  }
+
+  .hero .btn {
+    align-self: stretch;
+    height: 44px; /* full-width touch target on phones */
+  }
+
+  /* B / E / G. Touch-native rails: no arrows on phones, swipe + snap with a peek */
+  .tags .brush-arrows,
+  .rail-actions .brush-arrows {
+    display: none;
+  }
+
+  .recent .rail-actions,
+  .brands .rail-actions {
+    display: none;
+  }
+
+  .tags-row {
+    scroll-snap-type: x mandatory;
+  }
+
+  /* about 2.2 tags at rest */
+  .tag-slot {
+    width: 128px;
+    height: 199px;
+  }
+
+  /* D. Shop the Look: a swipeable lookbook, 85% card + 15% peek, with a pager */
+  .real-row {
+    flex-direction: row;
+    gap: var(--space-s);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    background: var(--ivory);
+  }
+
+  .real-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .real-tile {
+    flex: 0 0 85%;
+    height: min(125vw, 560px);
+    scroll-snap-align: start;
+  }
+
+  .real-pager {
+    display: block;
+    width: fit-content;
+    margin: var(--space-m) auto 0;
+    padding: var(--space-xs) var(--space-m);
+    border-radius: 999px;
+    background: var(--umber);
+    color: var(--ivory);
+    font-size: var(--fs-14);
+    line-height: 20px;
+  }
+
+  /* E. Sale labels on the smaller 2-up tiles */
+  .sale-tile .sale-label {
+    left: var(--space-l);
+    bottom: var(--space-l);
+  }
+
+  .sale-tile .sale-label img {
+    display: none;
+  }
+
+  /* F. Value props: one compact 3-across badge bar instead of a tall stack */
+  .reassure {
+    padding: var(--space-xl) var(--space-s);
+  }
+
+  .reassure-item {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 0 var(--space-xs);
+    gap: var(--space-xs);
+  }
+
+  .reassure-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .reassure-title {
+    white-space: normal;
+    font-size: var(--fs-14);
+    line-height: 1.25;
+  }
+
+  .reassure-body {
+    display: none;
+  }
+
+  .hero-photo {
+    object-position: 28% center;
+  }
+
+  .hero-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(18, 14, 10, 0) 0%,
+      rgba(18, 14, 10, 0.2) 45%,
+      rgba(18, 14, 10, 0.72) 100%
+    );
+  }
+
+  .tags-head {
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .tags-actions img {
+    display: none;
+  }
+
+  .tag {
+    scale: 0.842; /* 128 / 152: about 2.2 tags at rest */
+    transform-origin: top left;
+  }
+
+  .real-office-title,
+  .real-family-title {
+    max-width: calc(100% - 2 * var(--gutter));
+    white-space: normal;
+  }
+
+  .real-family-copy {
+    right: calc(20px + var(--gutter));
+  }
+
+  .real-family-title {
+    max-width: none;
+  }
+
+  .sale-label {
+    left: 20px;
+  }
+
+  .arrivals-carousel {
+    --visible: 1.1;
+    --gaps: 1;
+  }
+
+  .arrival-label {
+    left: var(--space-xl);
+    bottom: var(--space-xl);
+  }
+
+  .arrivals-head .rail-actions {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+
+  .recent .rail-actions {
+    justify-content: space-between;
+  }
+
+  .recent-carousel {
+    --card: 220px;
+  }
+
+  /* Brands: copy above, a swipeable rail of larger cards */
+  .brands-carousel {
+    --visible: 1.2;
+  }
+
+  .brands-rail .brand-card {
+    padding: 0 var(--space-l) var(--space-3xl);
+  }
+
+  /* Replatform "Footer / Mobile": link groups become accordion rows */
+  .footer-main {
+    padding: var(--space-2xl) var(--space-xl) var(--space-xl);
+  }
+
+  .footer-links {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .footer-col {
+    width: 100%;
+    gap: 0;
+  }
+
+  .footer-col-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+    padding: var(--space-l) var(--space-s);
+    border-bottom: 1px solid var(--ui-border);
+    cursor: pointer;
+  }
+
+  .footer-col-chevron {
+    display: block;
+    transition: transform 0.2s ease;
+  }
+
+  .footer-col.is-open .footer-col-chevron {
+    transform: rotate(180deg);
+  }
+
+  .footer-col ul {
+    display: none;
+    padding: var(--space-l) var(--space-s);
+  }
+
+  .footer-col.is-open ul {
+    display: flex;
+  }
+
+  .footer-optin {
+    margin-top: var(--space-2xl);
+  }
+
+  .footer-field {
+    height: 56px;
+  }
+
+  .footer-terms {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-texts {
+    width: 100%;
+    height: auto;
+    white-space: normal;
+  }
+
+  .footer-terms .dot {
+    display: none;
+  }
+
+  .footer-terms {
+    gap: var(--space-s) var(--space-l);
+  }
+
+  .footer-bottom {
+    gap: var(--space-l);
+  }
+
+  .footer-bottom p {
+    white-space: normal;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-grain {
+    animation: none;
+  }
+
+  .btn,
+  .btn-plus,
+  .recent-heart,
+  .brand-mark,
+  .brand-reveal,
+  .brand-media img,
+  .link-caps::after {
+    transition: none;
+  }
+
+  .btn:hover .btn-plus {
+    transform: none;
+  }
+
+  .hero-video,
+  .brush-arrow,
+  .recent-photo,
+  .arrival-arrow,
+  .arrival-photo {
+    transition: none;
+  }
+
+  .recent-card:hover .recent-photo {
+    transform: none;
+  }
+}
+
+/* =====================================================================
+   Desktop grid (1024+)
+   Every section sits on the 12-column content column: left and right
+   gutters match, card gaps equal the column gutter (--grid-gap), and
+   nothing runs off the page. Rails that hold more than fits page with
+   their arrows and show whole cards only.
+   ===================================================================== */
+@media (min-width: 1024px) {
+  /* Category tags: header → rack spacing, rack held inside the gutters */
+  .tags {
+    gap: var(--space-2xl);
+    padding-top: var(--space-4xl);
+    padding-bottom: var(--space-l); /* each tag slot carries ~30px of air under the tag */
+  }
+
+
+  /* Shop the look stays full-bleed (edge to edge, no gap), like the hero:
+     an editorial break from the grid in the spirit of Ralph Lauren's split tiles */
+
+  /* Both tiles share one caption inset: the family photo's frame (6%) + 32px,
+     so titles and buttons line up across the pair */
+  .real-office-title {
+    left: calc(5.9722% + var(--space-2xl));
+    bottom: calc(6.0278% + var(--space-2xl) + 48px + var(--space-l)); /* one stack above the 48px button */
+  }
+
+  .real-office-cta {
+    left: calc(5.9722% + var(--space-2xl));
+    bottom: calc(6.0278% + var(--space-2xl));
+  }
+
+  .real-family-copy {
+    left: calc(5.9722% + var(--space-2xl)); /* inside the photo's frame, same inset as the office caption */
+    bottom: calc(6.0278% + var(--space-2xl));
+  }
+
+  /* Sale: three portrait tiles in a row, each the photos' own 4:5, so every
+     photo shows whole (heads and outfits); uniform gutters */
+  .sale-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .sale-pair {
+    display: contents;
+  }
+
+  .sale-suits,
+  .sale-tile {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* Just In: three whole tiles inside the gutters */
+  .arrivals-carousel {
+    --visible: 4; /* four whole tiles at 1280+; three at 1024–1279 */
+    --gaps: 3;
+    margin-right: 0;
+  }
+
+  .arrivals-row {
+    gap: var(--grid-gap);
+    padding-right: 0;
+  }
+
+  .arrival {
+    width: calc((100% - var(--gaps) * var(--grid-gap)) / var(--visible));
+  }
+
+  .arrivals .rail-track {
+    margin-right: 0;
+  }
+
+  .rail-track {
+    margin-top: var(--space-2xl);
+  }
+
+  /* Value props: three equal columns across the full grid */
+  .reassure {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .reassure-item {
+    padding: 0 var(--space-2xl);
+  }
+
+  .reassure-body {
+    max-width: 36ch;
+  }
+
+  /* Recently viewed: header row above, four whole cards across all 12 columns */
+  .recent-cards {
+    gap: var(--grid-gap);
+  }
+
+  .recent-carousel {
+    --per-view: 4;
+  }
+
+  .recent-card {
+    width: calc((100% - (var(--per-view) - 1) * var(--grid-gap)) / var(--per-view)); /* whole cards only */
+  }
+
+  /* Brands: copy on columns 1–4, rail on 5–12, both gutters respected */
+  .brands {
+    grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    padding-right: var(--gutter);
+  }
+
+  .brands-copy {
+    grid-column: 1 / span 4;
+    padding-right: var(--space-2xl);
+  }
+
+  .brands-deck {
+    margin-bottom: var(--space-l); /* deck → CTA matches the other editorial modules */
+  }
+
+  .brands-carousel {
+    grid-column: 5 / -1;
+    --visible: 3;
+  }
+
+  .brands .rail-actions {
+    margin-right: 0;
+  }
+
+  .brands-rail {
+    gap: var(--grid-gap);
+    padding-right: 0;
+  }
+
+  .brands-rail .brand-card {
+    width: calc((100% - (var(--visible) - 1) * var(--grid-gap)) / var(--visible));
+  }
+
+  .brands .rail-track {
+    margin-right: 0;
+  }
+}
+
+/* Small desktop (1024–1279): two whole cards keep product and brand cards near their 295px design size */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .recent-carousel {
+    --per-view: 3;
+  }
+
+  .arrivals-carousel {
+    --visible: 3;
+    --gaps: 2;
+  }
+
+  .brands-carousel {
+    --visible: 2;
+  }
+}
+
+
+/* Phones, Shop the Look: the lookbook band is already tweed, so the cards sit
+   straight on it. The family card drops its own tweed frame (a frame inside
+   the same cloth read as a mistake) and fills the card like the office card,
+   and the rail shows the tweed, not a cream strip, past the last card. */
+@media (max-width: 767.98px) {
+  .real-row {
+    background: transparent;
+  }
+
+  .real-tile--family {
+    background: var(--loden-deep);
+  }
+
+  .real-family-photo,
+  .real-family-scrim {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
