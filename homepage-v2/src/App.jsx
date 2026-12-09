@@ -662,13 +662,13 @@ function BrushArrows({ edges, step, controls, label }) {
 const TWINE_TILE_W = 416 / 3;
 const TWINE_TILE_H = 24 / 3;
 
-function twineSegments(pts) {
+function twineSegments(pts, extra) {
   const poly = [{ x: pts[0].x, y: pts[0].y }];
   let originIndex = 0;
   for (let i = 1; i < pts.length; i += 1) {
     const a = pts[i - 1];
     const b = pts[i];
-    const sag = Math.min(16, Math.abs(b.x - a.x) * 0.06);
+    const sag = Math.min(16, Math.abs(b.x - a.x) * 0.06) + (extra ? extra[i - 1] || 0 : 0);
     const cx = (a.x + b.x) / 2;
     const cy = (a.y + b.y) / 2 + sag * 2;
     const n = Math.max(2, Math.ceil(Math.abs(b.x - a.x) / 10));
@@ -696,7 +696,7 @@ function twineSegments(pts) {
 // every eyelet. It is drawn twice from the same path: the back copy sits behind
 // the tags (hidden by the paper), the front copy is clipped to each tag's
 // left side, so the cord enters the eyelet from the front and leaves behind.
-function TagTwine({ sectionRef, railRef }) {
+function TagTwine({ sectionRef, railRef, motionRef }) {
   const [geo, setGeo] = useState(null);
 
   useEffect(() => {
@@ -740,6 +740,7 @@ function TagTwine({ sectionRef, railRef }) {
     rail.addEventListener("scroll", onRail, { passive: true });
     rail.addEventListener("pointerover", onRail);
     rail.addEventListener("pointerout", onRail);
+    section.addEventListener("tagswing", queue);
     window.addEventListener("load", queue);
     queue();
     return () => {
@@ -748,6 +749,7 @@ function TagTwine({ sectionRef, railRef }) {
       rail.removeEventListener("scroll", onRail);
       rail.removeEventListener("pointerover", onRail);
       rail.removeEventListener("pointerout", onRail);
+      section.removeEventListener("tagswing", queue);
       window.removeEventListener("load", queue);
     };
   }, [sectionRef, railRef]);
@@ -763,16 +765,17 @@ function TagTwine({ sectionRef, railRef }) {
     ...holes,
     { x: Math.max(w + 20, last.x + 160), y: last.y - 18 },
   ];
+  const bounce = motionRef.current ? motionRef.current.bounce : null;
   let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
   for (let i = 1; i < pts.length; i += 1) {
     const a = pts[i - 1];
     const b = pts[i];
-    const sag = Math.min(16, Math.abs(b.x - a.x) * 0.06);
+    const sag = Math.min(16, Math.abs(b.x - a.x) * 0.06) + (bounce ? bounce[i - 1] || 0 : 0);
     const mx = (a.x + b.x) / 2;
     const my = (a.y + b.y) / 2 + sag * 2;
     d += ` Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
   }
-  const segs = twineSegments(pts);
+  const segs = twineSegments(pts, bounce);
   const cord = (
     <>
       <path className="twine-shadow" d={d} />
@@ -820,51 +823,142 @@ function TagTwine({ sectionRef, railRef }) {
   );
 }
 
+// Tags hang from the twine like small pendulums. Each has a slightly different
+// natural swing (about 1.1 to 1.3 per second) and light damping, so after a
+// push they sway back and forth a few times and settle out of step with one
+// another. When the rail scrolls, its acceleration pushes them: the bottoms lag
+// behind as it starts and carry on as it stops. A passing cursor nudges the tag
+// it brushes in the direction it was moving. The twine dips a little under the
+// tags that are swinging, on a spring of its own, so it bobs as they settle.
+function useTagSwing(railRef, motionRef, reduced) {
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail || reduced) return undefined;
+    const section = rail.closest(".tags");
+    const slots = [...rail.querySelectorAll(".tag-slot")];
+    const n = slots.length;
+    const ang = new Float64Array(n); // degrees
+    const vel = new Float64Array(n); // degrees per second
+    const omega = slots.map((_, i) => 2 * Math.PI * (1.08 + (((i * 7) % 5) / 5) * 0.2));
+    const ZETA = 0.11;
+    const bounce = new Float64Array(n + 1); // px of extra sag per span
+    const bvel = new Float64Array(n + 1);
+    const BW = 2 * Math.PI * 1.6;
+    const BZ = 0.2;
+    motionRef.current = { bounce };
+
+    let frame = 0;
+    let last = 0;
+    let lastX = rail.scrollLeft;
+    let lastV = 0;
+    let quiet = 0;
+    let pointerVX = 0;
+    let lastPX = null;
+    let lastPT = 0;
+
+    const tick = (now) => {
+      const dt = last ? Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000)) : 1 / 60;
+      last = now;
+      const x = rail.scrollLeft;
+      const v = (x - lastX) / dt;
+      lastX = x;
+      const vs = lastV + (v - lastV) * 0.3; // smoothed rail speed
+      const accel = Math.max(-9000, Math.min(9000, (vs - lastV) / dt));
+      lastV = vs;
+      let energy = Math.abs(vs) * 0.01;
+      for (let i = 0; i < n; i += 1) {
+        const w = omega[i];
+        const a = -w * w * ang[i] - 2 * ZETA * w * vel[i] - 0.034 * accel;
+        vel[i] += a * dt;
+        ang[i] = Math.max(-16, Math.min(16, ang[i] + vel[i] * dt));
+        slots[i].style.rotate = `${ang[i].toFixed(3)}deg`;
+        energy += Math.abs(ang[i]) + Math.abs(vel[i]) * 0.05;
+      }
+      for (let j = 0; j <= n; j += 1) {
+        const l = j > 0 ? ang[j - 1] : 0;
+        const r = j < n ? ang[j] : 0;
+        const target = 0.03 * (l * l + r * r);
+        const a = BW * BW * (target - bounce[j]) - 2 * BZ * BW * bvel[j];
+        bvel[j] += a * dt;
+        bounce[j] += bvel[j] * dt;
+        energy += Math.abs(bounce[j]) + Math.abs(bvel[j]) * 0.05;
+      }
+      section.dispatchEvent(new Event("tagswing"));
+      quiet = energy < 0.04 ? quiet + 1 : 0;
+    };
+
+    const loop = (now) => {
+      tick(now);
+      if (quiet > 12) {
+        frame = 0;
+        for (let i = 0; i < n; i += 1) {
+          ang[i] = 0;
+          vel[i] = 0;
+          slots[i].style.rotate = "";
+        }
+        bounce.fill(0);
+        bvel.fill(0);
+        section.dispatchEvent(new Event("tagswing"));
+        return;
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    const wake = () => {
+      quiet = 0;
+      if (frame) return;
+      last = 0;
+      lastX = rail.scrollLeft;
+      lastV = 0;
+      frame = requestAnimationFrame(loop);
+    };
+
+    const onPointerMove = (event) => {
+      if (lastPX !== null && event.timeStamp > lastPT) {
+        pointerVX = pointerVX * 0.5 + ((event.clientX - lastPX) / (event.timeStamp - lastPT)) * 0.5;
+      }
+      lastPX = event.clientX;
+      lastPT = event.timeStamp;
+    };
+    const nudges = slots.map((slot, i) => {
+      const onEnter = (event) => {
+        if (event.pointerType !== "mouse") return;
+        // brushing past pushes the bottom the way the cursor travels
+        const push = Math.max(-1, Math.min(1, pointerVX * 1.4));
+        const kick = 34 * (Math.abs(push) < 0.25 ? Math.sign(push || 1) * 0.6 : push);
+        vel[i] -= kick;
+        wake();
+      };
+      slot.addEventListener("pointerenter", onEnter);
+      return () => slot.removeEventListener("pointerenter", onEnter);
+    });
+
+    rail.addEventListener("scroll", wake, { passive: true });
+    rail.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      rail.removeEventListener("scroll", wake);
+      rail.removeEventListener("pointermove", onPointerMove);
+      nudges.forEach((off) => off());
+      slots.forEach((slot) => {
+        slot.style.rotate = "";
+      });
+      motionRef.current = null;
+    };
+  }, [railRef, motionRef, reduced]);
+}
+
+const NO_SETTLE = () => {};
+
 function CategoryTags() {
   const sectionRef = useRef(null);
+  const motionRef = useRef(null);
   const reduced = usePrefersReducedMotion();
-  const [settling, setSettling] = useState(0);
-  // "moving": the row is scrolling or its settle wiggle is still playing. Hover
-  // swings pause meanwhile, so tags sliding under a resting cursor don't swing and
-  // the two rotations never stack.
-  const [moving, setMoving] = useState(false);
-  const movingRef = useRef(false);
-  const restTimer = useRef(null);
-  const setMove = (value) => {
-    if (movingRef.current === value) return;
-    movingRef.current = value;
-    setMoving(value);
-  };
-  const restAfter = (ms) => {
-    clearTimeout(restTimer.current);
-    restTimer.current = setTimeout(() => setMove(false), ms);
-  };
-  const onSettle = useRef(() => {});
-  onSettle.current = () => {
-    if (!reduced) setSettling((n) => n + 1);
-    restAfter(reduced ? 0 : 1100); // 0.9s wiggle + up to 120ms stagger
-  };
-  const stableSettle = useRef(() => onSettle.current()).current;
-  const { railRef, edges, step, dragHandlers } = useRail({ onSettle: stableSettle });
-
-  useEffect(() => {
-    const el = railRef.current;
-    if (!el) return undefined;
-    const onScroll = () => {
-      setMove(true);
-      restAfter(1500); // fallback if no settle event arrives
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      el.removeEventListener("scroll", onScroll);
-      clearTimeout(restTimer.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { railRef, edges, step, dragHandlers } = useRail({ onSettle: NO_SETTLE });
+  useTagSwing(railRef, motionRef, reduced);
 
   return (
     <section className="tags" ref={sectionRef} aria-label="Shop by category">
-      <TagTwine sectionRef={sectionRef} railRef={railRef} />
+      <TagTwine sectionRef={sectionRef} railRef={railRef} motionRef={motionRef} />
       <div className="tags-head">
         <h2 className="tags-title t-h4">
           Oh What Fun It Is to Buy... <em>(or Something Like That)</em>
@@ -876,25 +970,12 @@ function CategoryTags() {
           <BrushArrows edges={edges} step={step} controls="tag-rail" label="categories" />
         </div>
       </div>
-      <div
-        id="tag-rail"
-        ref={railRef}
-        className={`tags-row${moving ? " is-moving" : ""}`}
-        // re-keying the class restarts the wiggle each time scrolling settles
-        data-settle={settling % 2}
-        {...dragHandlers}
-      >
+      <div id="tag-rail" ref={railRef} className="tags-row" {...dragHandlers}>
         {tags.map((tag, index) => (
-          <a
-            key={tag.label}
-            className={`tag-slot${settling ? (settling % 2 ? " is-wiggle-a" : " is-wiggle-b") : ""}`}
-            style={{ "--i": index % 4 }}
-            href="#"
-            onClick={stop}
-            draggable={false}
-          >
+          <a key={tag.label} className="tag-slot" href="#" onClick={stop} draggable={false}>
             <span className={`tag tag--${tag.swing}${tag.icon ? "" : " tag--plain"}`}>
-              <img className="tag-body" src={A("tags/kraft.svg")} alt="" width="132" height="184" draggable={false} />
+              {/* three kraft sheets, so neighbouring tags never match exactly */}
+              <img className="tag-body" src={A(`tags/kraft-${(index % 3) + 1}.webp`)} alt="" width="132" height="184" draggable={false} />
               <img className="tag-washer" src={A("tags/washer.svg")} alt="" width="21" height="21" draggable={false} />
               {tag.icon ? (
                 <img className="tag-icon" src={A(`tags/${tag.icon}.svg`)} alt="" width="72" height="72" draggable={false} />
@@ -998,57 +1079,13 @@ function GiftsOriginal() {
 // pinned to the bottom of the window, flips between them in place (and keeps
 // the choice in the URL as ?gifts=). Remove it and the take not chosen once
 // one is picked.
-const giftTakes = [
-  { id: "original", label: "Original", Component: GiftsOriginal },
-  { id: "parcel", label: "Red parcel", Component: GiftsParcel },
-];
-
-// The version switcher is a local design tool only: production builds always
-// show the original gift section, with no toggle.
+// The gift section. The red parcel take stays in the code for reference only
+// (?gifts=parcel in local dev); there is no on-page switcher anywhere.
 function Gifts() {
-  if (!import.meta.env.DEV) return <GiftsOriginal />;
-  return <GiftsWithSwitcher />;
-}
-
-function GiftsWithSwitcher() {
-  const [take, setTake] = useState(() => {
-    const id = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("gifts") : null;
-    return giftTakes.some((t) => t.id === id) ? id : "original";
-  });
-  const anchor = useRef(null);
-  const current = giftTakes.find((t) => t.id === take);
-
-  const choose = (id) => {
-    setTake(id);
-    const url = new URL(window.location.href);
-    url.searchParams.set("gifts", id);
-    window.history.replaceState(null, "", url);
-    requestAnimationFrame(() => anchor.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  };
-
-  return (
-    <>
-      <div ref={anchor} className="gtakes-anchor" />
-      <current.Component />
-      {createPortal(
-        <nav className="gtakes" aria-label="Gift section versions">
-          <span className="gtakes-label">Gift section</span>
-          {giftTakes.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className="gtakes-btn"
-              aria-pressed={t.id === take}
-              onClick={() => choose(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>,
-        document.body
-      )}
-    </>
-  );
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get("gifts") === "parcel") {
+    return <GiftsParcel />;
+  }
+  return <GiftsOriginal />;
 }
 
 /* ---------- Holiday, in the real world ---------- */

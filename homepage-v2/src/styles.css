@@ -730,8 +730,11 @@ input {
 /* Category rail: swipe / drag / arrows. Bleeds to the viewport edge, snaps to the gutter. */
 .tags-row {
   width: calc(100% + 2 * var(--gutter));
-  margin: calc(-1 * var(--space-s)) calc(-1 * var(--gutter));
-  padding: var(--space-s) var(--gutter);
+  /* room above and below for a swinging tag's corners and its shadow, which
+     the scrolling row would otherwise clip; the negative margin keeps the
+     band's spacing as it was */
+  margin: calc(-1 * var(--space-xl)) calc(-1 * var(--gutter));
+  padding: var(--space-xl) var(--gutter);
   scroll-padding-inline: var(--gutter);
   display: flex;
   align-items: center;
@@ -808,52 +811,12 @@ input {
   scroll-snap-align: start;
   transform-origin: 76px 40px; /* the punch hole: tags pivot on their twine */
   border-radius: var(--radius-m);
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-/* pendulum: a hovered tag swings gently from its eyelet */
-@media (hover: hover) {
-  .tag-slot:hover {
-    transform: rotate(-3.5deg) translateY(-2px);
-  }
-
-  /* while the row scrolls and settles, hover rests: the tag under the cursor eases
-     back to straight (no springy overshoot), and the settle wiggle plays on its own */
-  .tags-row.is-moving .tag-slot {
-    transition: transform 0.25s ease-out;
-  }
-
-  .tags-row.is-moving .tag-slot:hover {
-    transform: none;
-  }
+  /* rotate is driven per frame by the pendulum in useTagSwing */
 }
 
 .tag-slot:focus-visible {
   outline: 2px solid var(--ivory);
   outline-offset: -4px;
-}
-
-/* A brief settle after scrolling stops. Two identical keyframes let it restart. */
-.tag-slot.is-wiggle-a {
-  animation: tag-settle-a 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) calc(var(--i) * 40ms) both;
-}
-
-.tag-slot.is-wiggle-b {
-  animation: tag-settle-b 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) calc(var(--i) * 40ms) both;
-}
-
-@keyframes tag-settle-a {
-  0% { rotate: 0deg; }
-  30% { rotate: -3deg; }
-  65% { rotate: 2deg; }
-  100% { rotate: 0deg; }
-}
-
-@keyframes tag-settle-b {
-  0% { rotate: 0deg; }
-  30% { rotate: -3deg; }
-  65% { rotate: 2deg; }
-  100% { rotate: 0deg; }
 }
 
 /* Label-only tags (categories without a Figma icon) */
@@ -951,7 +914,11 @@ input {
   left: 10px;
   width: 132px;
   height: 184px;
-  filter: drop-shadow(1px 5px 3.5px rgba(20, 13, 5, 0.38));
+  /* a card hanging a little off the cloth: a soft, close shadow at the edges
+     and a wider, fainter one falling below where it hangs free */
+  filter:
+    drop-shadow(0 1px 1px rgba(15, 10, 4, 0.35))
+    drop-shadow(2px 9px 9px rgba(12, 10, 4, 0.32));
   transition: transform 0.25s ease;
 }
 
@@ -981,6 +948,19 @@ input {
   top: 6.5px;
   width: 21px;
   height: 21px;
+  /* the reinforcement ring is glued on: it stands a hair proud of the card */
+  filter: drop-shadow(0 0.6px 0.5px rgba(30, 10, 6, 0.5)) brightness(0.96);
+}
+
+/* Printed, not placed: the ink multiplies into the kraft (its fibres show
+   through), as ink sits in uncoated paper */
+.tag-icon,
+.tag-label {
+  mix-blend-mode: multiply;
+}
+
+.tag-icon {
+  opacity: 0.88;
 }
 
 .tag-icon {
@@ -1003,6 +983,7 @@ input {
   justify-content: center;
   text-align: center;
   color: var(--ink-stamp);
+  opacity: 0.9;
 }
 
 .tag--right .tag-label {
@@ -1583,72 +1564,6 @@ input {
     top: 7%;
     width: 38%;
     height: 66%;
-  }
-}
-
-/* ---------- Gift section version switcher (review aid, temporary) ---------- */
-.gtakes-anchor {
-  scroll-margin-top: var(--space-4xl);
-}
-
-.gtakes {
-  position: fixed;
-  z-index: 1000;
-  bottom: var(--space-l);
-  left: 50%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-xs);
-  max-width: calc(100vw - 2 * var(--space-l));
-  padding: var(--space-xs);
-  border-radius: 999px;
-  background: rgba(30, 22, 16, 0.92);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
-  font-family: var(--ui);
-  font-size: 13px;
-  transform: translateX(-50%);
-  backdrop-filter: blur(8px);
-}
-
-.gtakes-label {
-  padding: 0 var(--space-s) 0 var(--space-m);
-  color: rgba(246, 242, 235, 0.6);
-}
-
-.gtakes-btn {
-  padding: 7px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ivory);
-  font: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.gtakes-btn:hover {
-  background: rgba(246, 242, 235, 0.12);
-}
-
-.gtakes-btn[aria-pressed="true"] {
-  background: var(--ivory);
-  color: var(--espresso);
-}
-
-.gtakes-btn:focus-visible {
-  outline: 2px solid var(--ivory);
-  outline-offset: 2px;
-}
-
-@media (max-width: 767.98px) {
-  .gtakes {
-    font-size: 12px;
-  }
-
-  .gtakes-label {
-    display: none;
   }
 }
 
@@ -3730,11 +3645,6 @@ input {
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .tag-slot.is-wiggle-a,
-  .tag-slot.is-wiggle-b {
-    animation: none;
-  }
-
   .hero-grain {
     animation: none;
   }
@@ -3742,7 +3652,6 @@ input {
   .btn,
   .btn-plus,
   .recent-heart,
-  .tag-slot,
   .brand-mark,
   .brand-reveal,
   .brand-media img,
@@ -3751,10 +3660,6 @@ input {
   }
 
   .btn:hover .btn-plus {
-    transform: none;
-  }
-
-  .tag-slot:hover {
     transform: none;
   }
 
@@ -3786,12 +3691,6 @@ input {
     padding-bottom: var(--space-l); /* each tag slot carries ~30px of air under the tag */
   }
 
-  .tags-row {
-    width: 100%;
-    margin: calc(-1 * var(--space-s)) 0;
-    padding: var(--space-s) 0;
-    scroll-padding-inline: 0;
-  }
 
   /* Shop the look stays full-bleed (edge to edge, no gap), like the hero:
      an editorial break from the grid in the spirit of Ralph Lauren's split tiles */
