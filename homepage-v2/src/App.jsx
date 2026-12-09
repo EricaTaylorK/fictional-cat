@@ -655,7 +655,173 @@ function BrushArrows({ edges, step, controls, label }) {
   );
 }
 
+// The twine is a photographed jute cord (tags/twine.webp: a seamless strip,
+// 416 x 24 at 3x), laid along the sagging path in short straight pieces. Each
+// piece is drawn in the cord's own along-the-length coordinates, so the strip
+// runs on unbroken from piece to piece, counted from the first eyelet.
+const TWINE_TILE_W = 416 / 3;
+const TWINE_TILE_H = 24 / 3;
+
+function twineSegments(pts) {
+  const poly = [{ x: pts[0].x, y: pts[0].y }];
+  let originIndex = 0;
+  for (let i = 1; i < pts.length; i += 1) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const sag = Math.min(16, Math.abs(b.x - a.x) * 0.06);
+    const cx = (a.x + b.x) / 2;
+    const cy = (a.y + b.y) / 2 + sag * 2;
+    const n = Math.max(2, Math.ceil(Math.abs(b.x - a.x) / 10));
+    for (let j = 1; j <= n; j += 1) {
+      const t = j / n;
+      const u = 1 - t;
+      poly.push({ x: u * u * a.x + 2 * u * t * cx + t * t * b.x, y: u * u * a.y + 2 * u * t * cy + t * t * b.y });
+    }
+    if (i === 1) originIndex = poly.length - 1; // the first eyelet
+  }
+  let at = 0;
+  const segs = [];
+  for (let i = 1; i < poly.length; i += 1) {
+    const p = poly[i - 1];
+    const q = poly[i];
+    const len = Math.hypot(q.x - p.x, q.y - p.y);
+    segs.push({ x: p.x, y: p.y, len, s: at, deg: (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI });
+    at += len;
+  }
+  const origin = segs[originIndex] ? segs[originIndex].s : 0;
+  return segs.map((g) => ({ ...g, s: g.s - origin }));
+}
+
+// Twine: one cord runs edge to edge across the tag rail and threads through
+// every eyelet. It is drawn twice from the same path: the back copy sits behind
+// the tags (hidden by the paper), the front copy is clipped to each tag's
+// left side, so the cord enters the eyelet from the front and leaves behind.
+function TagTwine({ sectionRef, railRef }) {
+  const [geo, setGeo] = useState(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const rail = railRef.current;
+    if (!section || !rail) return undefined;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const box = section.getBoundingClientRect();
+      const holes = [...rail.querySelectorAll(".tag-washer")].map((washer) => {
+        const r = washer.getBoundingClientRect();
+        const tag = washer.closest(".tag").getBoundingClientRect();
+        return {
+          x: r.left + r.width / 2 - box.left,
+          y: r.top + r.height / 2 - box.top,
+          left: tag.left - box.left - 4,
+          top: tag.top - box.top - 12,
+          bottom: tag.bottom - box.top,
+        };
+      });
+      setGeo({ w: box.width, h: box.height, holes });
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    // follow scrolling, resizing and the hover / settle swings
+    let until = 0;
+    const follow = (now) => {
+      measure();
+      if (now < until) frame = requestAnimationFrame(follow);
+    };
+    const followFor = (ms) => {
+      until = performance.now() + ms;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(follow);
+    };
+    const onRail = () => followFor(1200);
+    const ro = new ResizeObserver(queue);
+    ro.observe(section);
+    rail.addEventListener("scroll", onRail, { passive: true });
+    rail.addEventListener("pointerover", onRail);
+    rail.addEventListener("pointerout", onRail);
+    window.addEventListener("load", queue);
+    queue();
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      rail.removeEventListener("scroll", onRail);
+      rail.removeEventListener("pointerover", onRail);
+      rail.removeEventListener("pointerout", onRail);
+      window.removeEventListener("load", queue);
+    };
+  }, [sectionRef, railRef]);
+
+  if (!geo || !geo.holes.length) return null;
+  const { w, h, holes } = geo;
+  // a gentle sag between eyelets, deeper over wider spans
+  const first = holes[0];
+  const last = holes[holes.length - 1];
+  // the ends run past the outermost tags and off both edges of the band
+  const pts = [
+    { x: Math.min(-20, first.x - 160), y: first.y - 18 },
+    ...holes,
+    { x: Math.max(w + 20, last.x + 160), y: last.y - 18 },
+  ];
+  let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 1; i < pts.length; i += 1) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const sag = Math.min(16, Math.abs(b.x - a.x) * 0.06);
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2 + sag * 2;
+    d += ` Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+  }
+  const segs = twineSegments(pts);
+  const cord = (
+    <>
+      <path className="twine-shadow" d={d} />
+      {segs.map((g, i) => (
+        <rect
+          key={i}
+          x={g.s}
+          y={-TWINE_TILE_H / 2}
+          width={g.len + 0.35}
+          height={TWINE_TILE_H}
+          fill="url(#twine-photo)"
+          transform={`translate(${g.x.toFixed(2)} ${g.y.toFixed(2)}) rotate(${g.deg.toFixed(2)}) translate(${(-g.s).toFixed(2)} 0)`}
+        />
+      ))}
+    </>
+  );
+  return (
+    <>
+      <svg className="twine twine--back" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
+        <defs>
+          <pattern
+            id="twine-photo"
+            patternUnits="userSpaceOnUse"
+            x="0"
+            y={-TWINE_TILE_H / 2}
+            width={TWINE_TILE_W}
+            height={TWINE_TILE_H}
+          >
+            <image href={A("tags/twine.webp")} width={TWINE_TILE_W} height={TWINE_TILE_H} preserveAspectRatio="none" />
+          </pattern>
+        </defs>
+        {cord}
+      </svg>
+      <svg className="twine twine--front" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
+        <defs>
+          <clipPath id="twine-front-clip">
+            {holes.map((o, i) => (
+              <rect key={i} x={o.left} y={o.top} width={Math.max(0, o.x - o.left)} height={o.bottom - o.top} />
+            ))}
+          </clipPath>
+        </defs>
+        <g clipPath="url(#twine-front-clip)">{cord}</g>
+      </svg>
+    </>
+  );
+}
+
 function CategoryTags() {
+  const sectionRef = useRef(null);
   const reduced = usePrefersReducedMotion();
   const [settling, setSettling] = useState(0);
   // "moving": the row is scrolling or its settle wiggle is still playing. Hover
@@ -697,7 +863,8 @@ function CategoryTags() {
   }, []);
 
   return (
-    <section className="tags" aria-label="Shop by category">
+    <section className="tags" ref={sectionRef} aria-label="Shop by category">
+      <TagTwine sectionRef={sectionRef} railRef={railRef} />
       <div className="tags-head">
         <h2 className="tags-title t-h4">
           Oh What Fun It Is to Buy... <em>(or Something Like That)</em>
@@ -800,8 +967,8 @@ function GiftsOriginal() {
         <h2 id="gorig-title" className="gorig-title t-h2">Gifts He’ll Love</h2>
         <p className="gorig-deck t-lead">Find a thoughtful gift that fits his style—and every occasion.</p>
         <ul className="gorig-paths">
-          {giftPaths.map((label) => (
-            <li key={label}>
+          {giftPaths.map((label, index) => (
+            <li key={label} className={index === 0 ? "gorig-path--all" : undefined}>
               <a className="link-caps t-cta" href="#" onClick={stop}>{label}</a>
             </li>
           ))}
@@ -818,7 +985,9 @@ function GiftsOriginal() {
           <img className="gorig-still" src={A("gifts/still.png")} alt="" loading="lazy" />
           <img className="gorig-tape gorig-tape--top" src={A("gifts/tape-top.png")} alt="" />
           <img className="gorig-tape gorig-tape--bottom" src={A("gifts/tape-bottom.png")} alt="" />
-          <img className="gorig-seal" src={A("gifts/wax-seal-olive.webp")} alt="" />
+          <span className="gorig-seal" style={{ "--seal": `url(${A("gifts/wax-seal-olive.webp")})` }}>
+            <img src={A("gifts/wax-seal-olive.webp")} alt="" />
+          </span>
         </div>
       </div>
     </section>
@@ -834,7 +1003,14 @@ const giftTakes = [
   { id: "parcel", label: "Red parcel", Component: GiftsParcel },
 ];
 
+// The version switcher is a local design tool only: production builds always
+// show the original gift section, with no toggle.
 function Gifts() {
+  if (!import.meta.env.DEV) return <GiftsOriginal />;
+  return <GiftsWithSwitcher />;
+}
+
+function GiftsWithSwitcher() {
   const [take, setTake] = useState(() => {
     const id = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("gifts") : null;
     return giftTakes.some((t) => t.id === id) ? id : "original";

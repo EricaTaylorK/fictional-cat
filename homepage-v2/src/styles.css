@@ -710,6 +710,13 @@ input {
   font-weight: 400;
 }
 
+/* phones: the aside drops to its own line, whole */
+@media (max-width: 599.98px) {
+  .tags-title em {
+    display: block;
+  }
+}
+
 .tags-actions {
   display: flex;
   align-items: flex-start;
@@ -738,6 +745,46 @@ input {
 
 .tags-row::-webkit-scrollbar {
   display: none;
+}
+
+/* Twine through the eyelets (see TagTwine): a photographed jute cord with a
+   soft shadow on the tweed. Back copy under the tags, front copy over them. */
+.tags-row {
+  position: relative;
+  z-index: 1;
+}
+
+.tags-head {
+  position: relative;
+  z-index: 3;
+}
+
+.twine {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.twine--back {
+  z-index: 0;
+}
+
+.twine--front {
+  z-index: 2;
+}
+
+.twine-shadow {
+  stroke: rgba(10, 10, 4, 0.55);
+  stroke-width: 3.5;
+  transform: translate(0, 2.5px);
+  filter: blur(1.4px);
+}
+
+.twine--front .twine-shadow {
+  stroke: rgba(40, 26, 10, 0.35);
 }
 
 /* Touch sizes only: rails bleed off the right edge with a soft fade so the next
@@ -1341,17 +1388,54 @@ input {
 /* the seal: a high-resolution export (720px, cropped to the wax) drawn at
    about 2x; a tight
    contact shadow where the wax meets the paper, then a soft cast shadow */
+/* The wax seal, pressed onto the print. To read as real wax rather than a
+   sticker: a tight contact shadow (it sits on the paper, it doesn't float),
+   the photo's light falling across it from the upper left, the gold knocked
+   back a touch, and the same grain as the photo, all clipped to the seal. */
 .gorig-seal {
   position: absolute;
   left: -1%;
   top: 82%;
-  width: 46%;
-  height: auto;
+  width: 42%;
+  aspect-ratio: 704 / 720;
   transform: translate(-50%, -50%) rotate(-8deg);
+  /* a contact line, then a soft shadow cast down onto the cloth below */
   filter:
-    drop-shadow(0 1px 0.5px rgba(20, 10, 4, 0.55))
-    drop-shadow(0 3px 3px rgba(20, 4, 6, 0.35))
-    drop-shadow(2px 12px 16px rgba(20, 2, 6, 0.4));
+    drop-shadow(0 1px 0.8px rgba(20, 4, 6, 0.7))
+    drop-shadow(2px 5px 6px rgba(30, 0, 8, 0.45))
+    drop-shadow(4px 14px 18px rgba(30, 0, 8, 0.35));
+}
+
+.gorig-seal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: saturate(0.88) contrast(1.06) brightness(0.96);
+}
+
+.gorig-seal::before,
+.gorig-seal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--seal) center / 100% 100% no-repeat;
+  mask: var(--seal) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* key light from the upper left, falling off to shade at the lower right */
+.gorig-seal::before {
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 90%, rgba(120, 20, 40, 0.5), rgba(120, 20, 40, 0) 70%),
+    linear-gradient(140deg, rgba(255, 246, 225, 0.55) 0%, rgba(255, 246, 225, 0) 45%, rgba(20, 12, 4, 0) 55%, rgba(20, 12, 4, 0.6) 100%);
+  mix-blend-mode: soft-light;
+}
+
+/* photographic grain, as on the print */
+.gorig-seal::after {
+  background: url("/v2/textures/grain-fine.svg") 0 0 / 220px 220px;
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
 }
 
 /* tablets and phones (Figma 73:5230): copy on top, then the print bridging a
@@ -1386,8 +1470,44 @@ input {
     margin-inline: auto;
   }
 
+  .gorig-deck {
+    margin-bottom: var(--space-3xl);
+  }
+
+  /* hierarchy: "Shop All Gifts" leads as the solid pill, the three shortcuts
+     follow as one quieter row of brushed links */
   .gorig-paths {
-    justify-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: var(--space-xl);
+    row-gap: var(--space-m);
+  }
+
+  .gorig-path--all {
+    flex-basis: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--space-l);
+  }
+
+  .gorig-path--all .link-caps {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 var(--space-2xl);
+    text-box: trim-both cap alphabetic;
+    border-radius: var(--radius-btn);
+    background: var(--ivory);
+    color: var(--burgundy);
+  }
+
+  .gorig-path--all .link-caps::after {
+    display: none;
+  }
+
+  .gorig-paths li:not(.gorig-path--all) .link-caps {
+    font-size: var(--fs-18, 1.125rem);
   }
 }
 
@@ -1420,7 +1540,7 @@ input {
   .gorig-seal {
     left: -4%;
     top: 86%;
-    width: 42%;
+    width: 40%;
   }
 }
 
@@ -1600,7 +1720,7 @@ input {
   }
 
   .story-copy {
-    padding: var(--section-y) var(--gutter);
+    padding: var(--space-3xl) var(--gutter) var(--space-3xl);
   }
 }
 
@@ -1880,12 +2000,22 @@ input {
   margin-left: var(--space-xs);
 }
 
-/* phones: the message wraps to two centered lines; the icons and rule only
+/* phones: the message wraps to centered lines; the gift and rule only
    work on one line, so they step out */
+/* phones: the van sits centered on its own line above the message */
 @media (max-width: 599.98px) {
-  .ship-icon,
+  .ship-icon--gift,
   .ship-rule {
     display: none;
+  }
+
+  .ship-icon--van {
+    order: -1;
+    flex-basis: 100%;
+    height: 22px;
+    margin: 0 0 4px;
+    -webkit-mask-position: center;
+    mask-position: center;
   }
 
   .ship-note {
@@ -3806,3 +3936,24 @@ input {
   }
 }
 
+
+/* Phones, Shop the Look: the lookbook band is already tweed, so the cards sit
+   straight on it. The family card drops its own tweed frame (a frame inside
+   the same cloth read as a mistake) and fills the card like the office card,
+   and the rail shows the tweed, not a cream strip, past the last card. */
+@media (max-width: 767.98px) {
+  .real-row {
+    background: transparent;
+  }
+
+  .real-tile--family {
+    background: var(--loden-deep);
+  }
+
+  .real-family-photo,
+  .real-family-scrim {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
