@@ -537,6 +537,18 @@ describe("live filter mapping", () => {
     expect(quizListingFilters({ feel: "balanced" }).selections.fit).toEqual(["modern"]);
   });
 
+  it("carries every picked fabric into the live Material filter", async () => {
+    const { quizListingFilters, materialsOf, matchBadge } = await import("./recommendation.js");
+    expect(quizListingFilters({ material: ["linen", "wool-blend"] }).selections.material)
+      .toEqual(["wool-blend", "linen", "linen-blend"]);
+    expect(quizListingFilters({ material: ["none"] }).selections.material).toBeUndefined();
+    expect(materialsOf({ material: "linen" })).toEqual(["linen"]);
+    const wool = { id: "w", price: 199, colorKey: "navy", fit: "balanced", fabric: "Wool blend" };
+    const check = (answers) => matchBadge(wool, answers).checks.find((item) => item.id === "material");
+    expect(check({ material: ["linen", "wool-blend"] }).pass).toBe(true);
+    expect(check({ material: ["linen", "cotton-blend"] }).line).toBe("Not linen or cotton blend");
+  });
+
   it("ranks suits in any of the picked fits as fit matches", async () => {
     const { getRecommendations } = await import("./recommendation.js");
     const recs = getRecommendations({ mode: "buy", occasion: "business", feel: ["close", "roomy"] });

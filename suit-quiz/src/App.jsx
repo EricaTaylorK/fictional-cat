@@ -114,7 +114,8 @@ function OptionCards({ options, isSelected, onPick, label, compact = false, clas
 
 function ChoiceQuestion({ question, value, onChange }) {
   const isMulti = question.type === "multi";
-  const selectedValues = isMulti ? value ?? [] : [];
+  // A question that became multi-select may still hold an older single answer.
+  const selectedValues = !isMulti ? [] : Array.isArray(value) ? value : value ? [value] : [];
 
   if (!isMulti) {
     return (
@@ -499,7 +500,7 @@ function isAnswered(question, answers) {
     const dates = rentalDates(answer);
     return Boolean(dates && !dates.past);
   }
-  if (question.type === "multi") return Array.isArray(answer) && answer.length > 0;
+  if (question.type === "multi") return Array.isArray(answer) ? answer.length > 0 : Boolean(answer);
   return Boolean(answer);
 }
 

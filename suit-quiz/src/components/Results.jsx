@@ -15,6 +15,7 @@ import {
   answeredNothing,
   buildResultSummary,
   feelsOf,
+  materialsOf,
   formatDate,
   shirtRange,
   sizeList,
@@ -71,14 +72,18 @@ function numberRange(value) {
   return list[0] === list.at(-1) ? String(list[0]) : `${list[0]}–${list.at(-1)}`;
 }
 
-// The material question asks about weather, so the profile names the fabric
-// that answer picks, with the weather as context.
+// The fabric step is multi-select; the profile lists every fabric picked.
 const MATERIAL_PROFILE = {
-  "wool-blend": "Wool blend, for year-round wear",
-  linen: "Linen, for hot, sunny weather",
-  "cotton-blend": "Cotton blend, for mild weather",
-  polyester: "Performance blend, for travel and any weather",
+  "wool-blend": "Wool blend",
+  linen: "Linen",
+  "cotton-blend": "Cotton blend",
+  polyester: "Performance blend",
 };
+
+function materialProfile(answers) {
+  const names = materialsOf(answers).map((value) => MATERIAL_PROFILE[value]).filter(Boolean);
+  return names.length ? names.join(", ") : null;
+}
 
 export function fitProfileRows({ answers, renting, size, fitName }) {
   const height = heightLabel(answers.height);
@@ -117,7 +122,7 @@ export function fitProfileRows({ answers, renting, size, fitName }) {
     quizOptionLabel(questions.occasion, answers.occasion, answers) ? { label: "Occasion", value: quizOptionLabel(questions.occasion, answers.occasion, answers) } : null,
     colorAnswerLabel(answers.colors?.prefer) ? { label: "Colors", value: colorAnswerLabel(answers.colors.prefer) } : null,
     colorAnswerLabel(answers.colors?.avoid) ? { label: "Colors to avoid", value: colorAnswerLabel(answers.colors.avoid) } : null,
-    MATERIAL_PROFILE[answers.material] ? { label: "Material", value: MATERIAL_PROFILE[answers.material] } : null,
+    materialProfile(answers) ? { label: "Material", value: materialProfile(answers) } : null,
     quizOptionLabel(questions.budget, answers.budget) ? { label: "Budget", value: quizOptionLabel(questions.budget, answers.budget) } : null,
     quizOptionLabel(questions.tailoring, answers.tailoring) ? { label: "Tailoring", value: quizOptionLabel(questions.tailoring, answers.tailoring) } : null,
     event ? { label: "Event date", value: event } : null,

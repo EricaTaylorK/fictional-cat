@@ -11,8 +11,8 @@ import SizeFilterLite from "./SizeFilterLite.jsx";
 import SizeFilterMW from "./SizeFilterMW.jsx";
 
 const SIZE_VARIANT = import.meta.env.VITE_SIZE_VARIANT;
-const SIZE_VARIANTS = { mw: SizeFilterMW, lite: SizeFilterLite };
-const SizeFilter = SIZE_VARIANTS[SIZE_VARIANT] ?? SizeFilterGuided;
+const SIZE_VARIANTS = { mw: SizeFilterMW, lite: SizeFilterLite, guided: SizeFilterGuided };
+const DEFAULT_SIZE_FILTER = SIZE_VARIANTS[SIZE_VARIANT] ?? SizeFilterGuided;
 
 export default function FilterSheet({
   initialFacet,
@@ -25,9 +25,14 @@ export default function FilterSheet({
   onApply,
   onClear,
   onClose,
+  // Optional: embedders (the Style Expert results) pick the size picker and the facets shown.
+  sizeVariant = SIZE_VARIANT,
+  facets = FACETS,
 }) {
+  const SizeFilter = SIZE_VARIANTS[sizeVariant] ?? DEFAULT_SIZE_FILTER;
+  const mwSizes = sizeVariant === "mw";
   // The clicked facet is expanded in this first render, not after the sheet opens.
-  const [expanded, setExpanded] = useState(initialFacet ?? (SIZE_VARIANT === "mw" ? "size" : null));
+  const [expanded, setExpanded] = useState(initialFacet ?? (mwSizes ? "size" : null));
   const [minInput, setMinInput] = useState(formatBound(draft.priceMin));
   const [maxInput, setMaxInput] = useState(formatBound(draft.priceMax));
   const [minTouched, setMinTouched] = useState(false);
@@ -149,7 +154,7 @@ export default function FilterSheet({
     <>
       <button type="button" className="scrim" aria-label="Close filters" onClick={onClose} />
       <div
-        className={SIZE_VARIANT === "mw" ? "sheet sheet-mw" : "sheet"}
+        className={mwSizes ? "sheet sheet-mw" : "sheet"}
         id="filter-sheet"
         role="dialog"
         aria-modal="true"
@@ -168,7 +173,7 @@ export default function FilterSheet({
           </button>
         </header>
         <div className="sheet-body">
-          {FACETS.map((facet) => {
+          {facets.map((facet) => {
             const open = expanded === facet.id;
             return (
               <section
@@ -192,6 +197,7 @@ export default function FilterSheet({
                       <SizeFilter
                         draft={draft}
                         search={search}
+                        products={products}
                         onChange={(ids) =>
                           onChange({
                             ...draft,
@@ -238,7 +244,7 @@ export default function FilterSheet({
             data-testid="clear-filters"
             onClick={clearSheet}
           >
-            {SIZE_VARIANT === "mw" && totalSelections(draft) > 0
+            {mwSizes && totalSelections(draft) > 0
               ? `Clear all (${totalSelections(draft)})`
               : "Clear all"}
           </button>

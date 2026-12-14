@@ -5,25 +5,26 @@ export const JACKET_LENGTHS = [
   { id: "Extra Long", label: "X Tall", hint: "6'4\"–6'6\"" },
 ];
 
+// Column groupings for the guided size filter, per the Filter Usage Discovery design.
 export const CHEST_GROUPS = [
-  { id: "Small", label: "Small", hint: "Small", min: 36, max: 38 },
-  { id: "Medium", label: "Medium", hint: "Medium", min: 40, max: 42 },
-  { id: "Large", label: "Large", hint: "Large", min: 44, max: 46 },
-  { id: "X Large", label: "X Large", hint: "X Large", min: 48, max: Infinity },
+  { id: "S", label: "S", hint: "S", min: 0, max: 37 },
+  { id: "M", label: "M", hint: "M", min: 38, max: 41 },
+  { id: "L-XL", label: "L–XL", hint: "L–XL", min: 42, max: 49 },
+  { id: "XXL+", label: "XXL+", hint: "XXL+", min: 50, max: Infinity },
 ];
 
 export const PANT_LENGTH_GROUPS = [
   { id: "Short", label: "Short", hint: "Under 5'7\"", inseams: [29] },
-  { id: "Regular", label: "Regular", hint: "5'7\"–6'0\"", inseams: [30, 32] },
+  { id: "Regular", label: "Regular", hint: "5'7\"–5'11\"", inseams: [30, 32] },
   { id: "Long", label: "Long", hint: "6'0\"–6'2\"", inseams: [34] },
-  { id: "X Tall", label: "X Tall", hint: "6'2\"+", inseams: [36] },
+  { id: "X Tall", label: "X Tall", hint: "6'3\"+", inseams: [36] },
 ];
 
 export const WAIST_GROUPS = [
-  { id: "Small", label: "Small", hint: "Small", min: 28, max: 30 },
-  { id: "Medium", label: "Medium", hint: "Medium", min: 31, max: 34 },
-  { id: "Large", label: "Large", hint: "Large", min: 35, max: 38 },
-  { id: "X Large", label: "X Large", hint: "X Large", min: 39, max: Infinity },
+  { id: "S", label: "S", hint: "S", min: 0, max: 30 },
+  { id: "M", label: "M", hint: "M", min: 31, max: 34 },
+  { id: "L-XL", label: "L–XL", hint: "L–XL", min: 35, max: 42 },
+  { id: "XXL+", label: "XXL+", hint: "XXL+", min: 43, max: Infinity },
 ];
 
 const LENGTH_IDS = JACKET_LENGTHS.map((item) => item.id);

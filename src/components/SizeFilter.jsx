@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PRODUCTS } from "../data/catalog.js";
 import {
   CHEST_GROUPS,
-  JACKET_LENGTHS,
   PANT_LENGTH_GROUPS,
   WAIST_GROUPS,
   jacketSizeId,
@@ -11,7 +10,15 @@ import {
 } from "../data/sizes.js";
 import { matchingProducts } from "../filters.js";
 
-export default function SizeFilter({ draft, search, onChange }) {
+// Jacket length columns as the design labels them (height above, length on the tile).
+const JACKET_LENGTH_COLUMNS = [
+  { id: "Short", label: "Short", hint: "Under 5'8\"" },
+  { id: "Regular", label: "Regular", hint: "5'8\"–5'11\"" },
+  { id: "Long", label: "Long", hint: "6'0\"–6'3\"" },
+  { id: "Extra Long", label: "Extra Long", hint: "6'4\"+" },
+];
+
+export default function SizeFilter({ draft, products = PRODUCTS, search, onChange }) {
   const selected = draft.selections.size ?? [];
   const signature = [...selected].sort().join("|");
   const axes = useMemo(() => axesFromSelected(selected), [signature]);
@@ -36,10 +43,10 @@ export default function SizeFilter({ draft, search, onChange }) {
       ...draft,
       selections: { ...draft.selections, size: [] },
     };
-    return matchingProducts(PRODUCTS, open, search);
-  }, [draft, search]);
+    return matchingProducts(products, open, search);
+  }, [draft, products, search]);
 
-  const universe = useMemo(() => inventory(PRODUCTS), []);
+  const universe = useMemo(() => inventory(products), [products]);
 
   function commit(nextJacketLengths, nextJacketChests, nextWaists, nextInseams) {
     const jacket = [];
@@ -85,7 +92,7 @@ export default function SizeFilter({ draft, search, onChange }) {
     commit(jacketLengths, jacketChests, waists, next);
   }
 
-  const lengthColumnsJacket = JACKET_LENGTHS.filter((item) => universe.lengths.has(item.id)).map(
+  const lengthColumnsJacket = JACKET_LENGTH_COLUMNS.filter((item) => universe.lengths.has(item.id)).map(
     (item) => ({
       ...item,
       values: [item.id],
@@ -109,7 +116,7 @@ export default function SizeFilter({ draft, search, onChange }) {
             selected={jacketLengths}
             isAvailable={(length) => lengthAvailable(length, jacketChests, stocked)}
             onToggle={toggleJacketLength}
-            labelFor={(id) => JACKET_LENGTHS.find((item) => item.id === id)?.label ?? id}
+            labelFor={(id) => JACKET_LENGTH_COLUMNS.find((item) => item.id === id)?.label ?? id}
           />
           <p className="size-axis">Chest Size</p>
           <GuidedColumns
@@ -123,8 +130,8 @@ export default function SizeFilter({ draft, search, onChange }) {
 
       {waistColumns.length > 0 && (
         <section className="size-block">
-          <h3>Pants</h3>
-          <p className="size-axis">Waist Size</p>
+          <h3>Pant</h3>
+          <p className="size-axis">Pant Waist</p>
           <GuidedColumns
             columns={waistColumns}
             selected={waists}

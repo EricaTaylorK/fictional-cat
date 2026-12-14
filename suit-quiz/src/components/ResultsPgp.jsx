@@ -2,7 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import SiteFooter from "../../../src/components/SiteFooter.jsx";
 import { SWATCH_HEX } from "../data/products.js";
 import { colorsIn, questions } from "../data/quizConfig.js";
-import { answeredNothing, feelsOf, formatPrice, getRecommendations } from "../lib/recommendation.js";
+import { answeredNothing, feelsOf, formatPrice, getRecommendations, materialsOf, quizListingFilters } from "../lib/recommendation.js";
+import { toListingProduct } from "../lib/listingProduct.js";
+import { FACETS as SITE_FACETS } from "../../../src/data/catalog.js";
+import { appliedTokens, emptyFilters, matchingProducts, removeAppliedToken } from "../../../src/filters.js";
+import useDesktop from "../../../src/hooks/useDesktop.js";
+import FilterSheetEntry from "./FilterSheetEntry.jsx";
 import "../results-pgp.css";
 
 // Suit Finder v4 results: a standard product grid page (PGP).
@@ -18,8 +23,58 @@ const SORTS = [
   { id: "rating", label: "Top Rated" },
 ];
 
-// Facets mirror the standard PGP filter row. In this prototype they are visual only.
+// Facets mirror the standard PGP filter row. Each one opens the site's real
+// filter sheet at that facet; "Filter" opens it with every facet closed.
 const FACETS = ["Size", "Color", "Fit", "Type", "Brand", "Pattern", "Occasion", "Price"];
+
+// Facets the sheet lists, in the live order. Promo, lining, lapel, and jacket
+// style are left out: the quiz suits carry no data for them.
+const SHEET_FACET_IDS = ["color", "size", "fit", "type", "brand", "pattern", "occasion", "price", "material"];
+const SHEET_FACETS = SHEET_FACET_IDS.map((id) => SITE_FACETS.find((facet) => facet.id === id)).filter(Boolean);
+
+// Quiz answers that are also live filters. Their chips keep the quiz wording
+// ("Rich & Bold"), and the sheet opens with their values already checked.
+const QUIZ_FACETS = {
+  color: (a) => ({ ...a, colors: { ...a.colors, prefer: [] } }),
+  fit: (a) => ({ ...a, feel: [] }),
+  material: (a) => ({ ...a, material: [] }),
+  price: (a) => ({ ...a, budget: null }),
+};
+
+function sameValues(a = [], b = []) {
+  return a.length === b.length && a.every((item) => b.includes(item));
+}
+
+// What the sheet shows checked: the quiz answers as live filters, plus anything
+// the shopper added in the sheet.
+function sheetDraft(answers, extra) {
+  const fromQuiz = quizListingFilters(answers).selections;
+  return {
+    selections: { ...fromQuiz, ...extra.selections },
+    priceMin: extra.priceMin,
+    priceMax: extra.priceMax,
+  };
+}
+
+// Applying the sheet: a quiz answer stays (with its chip) while its values are
+// untouched. Once the shopper edits that facet, the answer gives way to the
+// sheet's selection, shown with the live filter labels.
+function applySheet(answers, next) {
+  const fromQuiz = quizListingFilters(answers).selections;
+  let nextAnswers = answers;
+  const selections = {};
+  for (const [facetId, values] of Object.entries(next.selections)) {
+    if (!values?.length) continue;
+    if (QUIZ_FACETS[facetId] && sameValues(values, fromQuiz[facetId])) continue;
+    selections[facetId] = [...values];
+  }
+  for (const [facetId, clear] of Object.entries(QUIZ_FACETS)) {
+    const kept = sameValues(next.selections[facetId] ?? [], fromQuiz[facetId] ?? []);
+    const customPrice = facetId === "price" && (next.priceMin != null || next.priceMax != null);
+    if (fromQuiz[facetId]?.length && (!kept || customPrice)) nextAnswers = clear(nextAnswers);
+  }
+  return { answers: nextAnswers, extra: { selections, priceMin: next.priceMin, priceMax: next.priceMax } };
+}
 
 // How the lede names each occasion: "Every suit here is right for ___".
 const OCCASION_LEDE = {
@@ -80,8 +135,13 @@ export function answerChips(answers) {
       remove: (a) => ({ ...a, colors: { ...a.colors, prefer: (a.colors?.prefer ?? []).filter((item) => item !== color) } }),
     });
   }
-  if (MATERIAL_CHIPS[answers.material]) {
-    chips.push({ key: "material", label: MATERIAL_CHIPS[answers.material], remove: (a) => ({ ...a, material: null }) });
+  for (const material of materialsOf(answers)) {
+    if (!MATERIAL_CHIPS[material]) continue;
+    chips.push({
+      key: `material-${material}`,
+      label: MATERIAL_CHIPS[material],
+      remove: (a) => ({ ...a, material: materialsOf(a).filter((item) => item !== material) }),
+    });
   }
   if (BUDGET_CHIPS[answers.budget]) {
     chips.push({ key: "budget", label: BUDGET_CHIPS[answers.budget], remove: (a) => ({ ...a, budget: null }) });
@@ -99,9 +159,9 @@ function joinList(items) {
 // and budget. It never claims a size or body fit, because the quiz didn't ask.
 export function pgpCopy(answers, count) {
   const parts = [
-    feelsOf(answers).length ? "cut" : null,
-    colorsIn(answers.colors?.prefer).length ? "color" : null,
-    answers.material ? "fabric" : null,
+    feelsOf(answers).length ? "fit" : null,
+    colorsIn(answers.colors?.prefer).length ? "colors" : null,
+    materialsOf(answers).length ? "fabric" : null,
     BUDGET_CHIPS[answers.budget] ? "budget" : null,
   ].filter(Boolean);
   const occasion = OCCASION_LEDE[answers.occasion];
@@ -124,11 +184,11 @@ export function pgpCopy(answers, count) {
   const all = count === 1 ? "This suit" : "Every suit here";
   let lede;
   if (occasion && parts.length) {
-    lede = `${all} is right for ${occasion} and matches all of your answers—${joinList(parts)}.`;
+    lede = `${all} is right for ${occasion} and matches your ${joinList(parts)}.`;
   } else if (occasion) {
     lede = `${all} is right for ${occasion}.`;
   } else {
-    lede = `${all} matches all of your answers—${joinList(parts)}.`;
+    lede = `${all} matches your ${joinList(parts)}.`;
   }
   return { headline, lede };
 }
@@ -258,9 +318,16 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
   const [sortOpen, setSortOpen] = useState(false);
   const [pickup, setPickup] = useState(false);
   const [shownCount, setShownCount] = useState(PAGE_SIZE);
+  // Filters the shopper added in the real filter sheet, on top of the quiz answers.
+  const [extra, setExtra] = useState(emptyFilters);
+  const [sheet, setSheet] = useState(null); // { facet, draft } while the sheet is open
+  const desktop = useDesktop();
 
-  useEffect(() => setAnswers(quizAnswers), [quizAnswers]);
-  useEffect(() => setShownCount(PAGE_SIZE), [answers, sort]);
+  useEffect(() => {
+    setAnswers(quizAnswers);
+    setExtra(emptyFilters());
+  }, [quizAnswers]);
+  useEffect(() => setShownCount(PAGE_SIZE), [answers, extra, sort]);
 
   useEffect(() => {
     if (!sortOpen) return undefined;
@@ -280,8 +347,45 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
     // Only suits that pass every answered check, as Constructor returns them.
     return ranked.filter((product) => (product.badge?.checks ?? []).every((check) => check.pass));
   }, [answers, browseOnly]);
-  const products = useMemo(() => sortProducts(matches, sort), [matches, sort]);
-  const chips = answerChips(answers);
+
+  // Every suit as the filter sheet sees it, keyed by id.
+  const listing = useMemo(() => new Map(getRecommendations({}).map((product) => [product.id, toListingProduct(product)])), []);
+
+  // Narrow the quiz matches by whatever the shopper added in the sheet.
+  const filtered = useMemo(() => {
+    const keep = new Set(matchingProducts(matches.map((product) => listing.get(product.id)).filter(Boolean), extra, "").map((item) => item.id));
+    return matches.filter((product) => keep.has(product.id));
+  }, [matches, extra, listing]);
+
+  // The sheet counts against the suits the quiz answers allow before the
+  // facets it controls, so unchecking a quiz color shows what it would add.
+  const sheetPool = useMemo(() => {
+    if (!sheet) return [];
+    const open = Object.values(QUIZ_FACETS).reduce((current, clear) => clear(current), answers);
+    const ranked = getRecommendations(open);
+    const pool = answeredNothing(open) ? ranked : ranked.filter((product) => (product.badge?.checks ?? []).every((check) => check.pass));
+    return pool.map((product) => listing.get(product.id)).filter(Boolean);
+  }, [sheet, answers, listing]);
+
+  function openSheet(facetId = null) {
+    setSortOpen(false);
+    setSheet({ facet: facetId, draft: sheetDraft(answers, extra) });
+  }
+
+  function applyFromSheet(next) {
+    const result = applySheet(answers, next);
+    setAnswers(result.answers);
+    setExtra(result.extra);
+    setSheet(null);
+  }
+
+  const products = useMemo(() => sortProducts(filtered, sort), [filtered, sort]);
+  const filterChips = appliedTokens(extra).map((token) => ({
+    key: `filter-${token.key}`,
+    label: token.label,
+    removeFilter: () => setExtra((current) => removeAppliedToken(current, token)),
+  }));
+  const chips = [...answerChips(answers), ...filterChips];
   const copy = pgpCopy(answers, products.length);
   const sortLabel = SORTS.find((item) => item.id === sort)?.label ?? "Featured";
   const visible = products.slice(0, shownCount);
@@ -342,12 +446,12 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
                 </button>
                 {sortMenu}
               </div>
-              <button className="rpgp-filter-btn" type="button">
+              <button className="rpgp-filter-btn" type="button" aria-haspopup="dialog" onClick={() => openSheet()}>
                 <span>Filter</span>
                 <FilterIcon />
               </button>
               {FACETS.map((facet) => (
-                <button className="rpgp-filter-btn" type="button" key={facet}>{facet}</button>
+                <button className="rpgp-filter-btn" type="button" key={facet} aria-haspopup="dialog" onClick={() => openSheet(facet.toLowerCase())}>{facet}</button>
               ))}
             </div>
             {pickupToggle("Pick Up At Store")}
@@ -358,7 +462,7 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
         <div className="rpgp-mobile">
           <div className="rpgp-m-row">
             <div className="rpgp-m-controls">
-              <button className="rpgp-m-control" type="button">
+              <button className="rpgp-m-control" type="button" aria-haspopup="dialog" onClick={() => openSheet()}>
                 <span>Filter</span>
                 <FilterIcon />
               </button>
@@ -374,7 +478,7 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
           </div>
           <div className="rpgp-scroller rpgp-facets">
             {FACETS.map((facet) => (
-              <button className="rpgp-filter-btn" type="button" key={facet}>{facet}</button>
+              <button className="rpgp-filter-btn" type="button" key={facet} aria-haspopup="dialog" onClick={() => openSheet(facet.toLowerCase())}>{facet}</button>
             ))}
           </div>
         </div>
@@ -387,7 +491,7 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
                 className="rpgp-chip"
                 type="button"
                 aria-label={`Remove ${chip.label}`}
-                onClick={() => setAnswers((current) => chip.remove(current))}
+                onClick={() => (chip.removeFilter ? chip.removeFilter() : setAnswers((current) => chip.remove(current)))}
               >
                 <span>{chip.label}</span>
                 <ClearIcon />
@@ -424,6 +528,23 @@ export default function ResultsPgp({ answers: quizAnswers, onRestart, onViewDeta
         )}
       </div>
       <SiteFooter />
+      {sheet && (
+        <FilterSheetEntry
+          key={sheet.facet ?? "all"}
+          initialFacet={sheet.facet}
+          draft={sheet.draft}
+          products={sheetPool}
+          search=""
+          desktop={desktop}
+          variant="groupings"
+          sizeVariant="guided"
+          facets={SHEET_FACETS}
+          onChange={(draft) => setSheet((current) => current && { ...current, draft })}
+          onApply={applyFromSheet}
+          onClear={() => setSheet((current) => current && { ...current, draft: emptyFilters() })}
+          onClose={() => setSheet(null)}
+        />
+      )}
     </div>
   );
 }

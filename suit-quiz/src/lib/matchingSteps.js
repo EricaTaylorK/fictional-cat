@@ -1,3 +1,5 @@
+import { materialsOf } from "./recommendation.js";
+
 // Steps shown on the loading screen. Each step has an active label (in progress)
 // and a done label (past tense). Steps only appear when the answers say the
 // matching actually uses them, so the screen never implies a check that didn't run.
@@ -47,7 +49,7 @@ export function matchingSteps(answers = {}) {
     steps.push({ id: "fit", active: "Comparing cuts to your fit…", done: "Compared cuts to your fit" });
   }
 
-  if (!renting && !answers.occasion && !pickedFit && !answers.colors?.prefer?.length && !answers.material) {
+  if (!renting && !answers.occasion && !pickedFit && !answers.colors?.prefer?.length && !materialsOf(answers).length) {
     steps.push({ id: "popular", active: "Pulling our most popular suits…", done: "Pulled our most popular suits" });
   }
 

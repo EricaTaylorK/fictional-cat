@@ -17,20 +17,20 @@ const GROUPS = [
   },
 ];
 
-export default function SizeFilterMW({ draft, search, onChange }) {
+export default function SizeFilterMW({ draft, search, onChange, products = PRODUCTS }) {
   const selected = draft.selections.size ?? [];
   const [sizeQuery, setSizeQuery] = useState("");
 
-  const sizesByKind = useMemo(() => inventory(PRODUCTS), []);
+  const sizesByKind = useMemo(() => inventory(products), [products]);
 
   const stocked = useMemo(() => {
     const others = { ...draft, selections: { ...draft.selections, size: [] } };
     const ids = new Set();
-    for (const product of matchingProducts(PRODUCTS, others, search)) {
+    for (const product of matchingProducts(products, others, search)) {
       for (const id of product.sizes) ids.add(id);
     }
     return ids;
-  }, [draft, search]);
+  }, [draft, search, products]);
 
   function toggleSize(id) {
     onChange(selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id]);

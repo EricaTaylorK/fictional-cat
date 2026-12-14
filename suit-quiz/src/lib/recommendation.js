@@ -58,12 +58,24 @@ export function feelsOf(answers) {
   return value && value !== "none" ? [value] : [];
 }
 
+// The fabric step is multi-select. Older saved answers hold a single string.
+export function materialsOf(answers) {
+  const value = answers?.material;
+  if (Array.isArray(value)) return value.filter((item) => item && item !== "none");
+  return value && value !== "none" ? [value] : [];
+}
+
+function materialOptions(answers) {
+  const picked = materialsOf(answers);
+  return (questions.material?.options ?? []).filter((item) => picked.includes(item.value));
+}
+
 // True when the shopper skipped everything that shapes a match (budget aside).
 export function answeredNothing(answers = {}) {
   return !answers.occasion
     && feelsOf(answers).length === 0
     && colorsIn(answers.colors?.prefer).length === 0
-    && !answers.material;
+    && materialsOf(answers).length === 0;
 }
 
 // For one product, score against the picked fit that suits it best.
@@ -771,11 +783,14 @@ const materialLabels = {
 };
 
 function materialCheck(product, answers) {
-  const option = questions.material?.options.find((item) => item.value === answers.material);
-  if (!option) return null;
-  const pass = option.filters.includes(liveMaterial(product.fabric));
-  const name = materialLabels[option.value] ?? "your fabric";
-  return { id: "material", label: "Material", pass, line: pass ? `In ${name}` : `Not ${name}` };
+  const options = materialOptions(answers);
+  if (!options.length) return null;
+  const fabric = liveMaterial(product.fabric);
+  const match = options.find((option) => option.filters.includes(fabric));
+  if (match) return { id: "material", label: "Material", pass: true, line: `In ${materialLabels[match.value] ?? "your fabric"}` };
+  const names = options.map((option) => materialLabels[option.value] ?? "your fabric");
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0];
+  return { id: "material", label: "Material", pass: false, line: `Not ${list}` };
 }
 
 // Size and fit must match. Color, price, occasion, and material are nice-to-haves; unanswered ones are left out.
@@ -903,8 +918,8 @@ export function quizListingFilters(answers) {
   if (prefer.length) selections.color = [...prefer];
   const fits = feelsOf(answers).flatMap((feel) => FIT_TO_CATALOG[feel] ?? []);
   if (fits.length) selections.fit = [...new Set(fits)];
-  const material = questions.material?.options.find((item) => item.value === answers.material);
-  if (material) selections.material = [...material.filters];
+  const materials = materialOptions(answers).flatMap((option) => option.filters);
+  if (materials.length) selections.material = [...new Set(materials)];
 
   // Budget maps onto the live Price filter buckets; "Flexible" leaves price open.
   const PRICE_BUCKETS = {
