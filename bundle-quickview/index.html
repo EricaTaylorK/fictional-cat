@@ -69,8 +69,9 @@ body.lock{overflow:hidden}
 .media::after{content:"";position:absolute;inset:0;background:#0000000d;pointer-events:none;transition:background .15s}
 .media:hover::after,.media:focus-visible::after{background:#0e0f171a}
 .media .badge{z-index:1}
-/* hover state from Figma 37:39241: 10% dark overlay, white Quick View bar with an eye icon */
-.qbtn{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;height:40px;background:#ffffffeb;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:0;border-radius:4px;box-shadow:0 1px 4px #0000001a;color:#000a4a;font-size:12px;font-weight:500;line-height:16px;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+/* hover state from Figma 37:39241: 10% dark overlay, white Quick View bar with an eye icon.
+   Label = DS Text/CTA/CTA (Roboto Medium 14/24, 1%, caps); label and icon = DS Action/Text/Secondary #000a4a */
+.qbtn{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;height:40px;background:#ffffffeb;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:0;border-radius:4px;box-shadow:0 1px 4px #0000001a;color:#000a4a;font-size:14px;font-weight:500;line-height:24px;text-transform:uppercase;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
 .media:hover .qbtn,.media:focus-visible .qbtn{opacity:1;transform:none}
 .media:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
 .info{display:flex;flex-direction:column;gap:12px;padding:0 16px}
@@ -259,7 +260,7 @@ const TILES=[
  {img:'dkny-modern',img2:'dkny-modern-2',brand:'DKNY',name:'Modern Fit Suit',p:299.99,r:'4.2 (3)',sw:['#1c2c4c']},
  {img:'ck-xfit',img2:'ck-xfit-2',brand:'Calvin Klein',name:'X-Fit Slim Fit Premium Wool Blend Suit',p:349.99,o:499.99,r:'3.9 (11)',sw:['#161616','#3e4047','#1c2c4c']}
 ];
-$('#grid').innerHTML=TILES.map((t,i)=>`<li class="tile"><button class="media" data-tile="${i}" aria-label="Quick view: ${esc(t.brand)} ${esc(t.name)}"><img src="suits/${t.img}.jpg" alt="" loading="lazy"><img class="alt" src="suits/${t.img2}.jpg" alt="" loading="lazy">${t.badge?`<span class="badge">${t.badge}</span>`:''}<span class="qbtn" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="#222323" stroke-width="1.5"/><circle cx="12" cy="12" r="3.25" fill="none" stroke="#222323" stroke-width="1.5"/></svg>Quick view</span></button>
+$('#grid').innerHTML=TILES.map((t,i)=>`<li class="tile"><button class="media" data-tile="${i}" aria-label="Quick view: ${esc(t.brand)} ${esc(t.name)}"><img src="suits/${t.img}.jpg" alt="" loading="lazy"><img class="alt" src="suits/${t.img2}.jpg" alt="" loading="lazy">${t.badge?`<span class="badge">${t.badge}</span>`:''}<span class="qbtn" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Quick view</span></button>
  <div class="info"><p class="tp"><b>${fmt(t.p)}</b>${t.o?`<s>${fmt(t.o)}</s><span>Sale</span>`:''}</p><div class="tsw" aria-hidden="true">${t.sw.map((h,j)=>`<span class="${j?'':'on'}"><i style="background:${h}"></i></span>`).join('')}</div>
  <button class="names" data-tile="${i}"><b>${esc(t.brand)}</b><span>${esc(t.name)}</span></button><p class="trate">★ ${t.r}</p></div></li>`).join('');
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-tile]');if(!b)return;
