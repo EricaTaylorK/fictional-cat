@@ -66,10 +66,12 @@ body.lock{overflow:hidden}
 .tile{display:flex;flex-direction:column;gap:16px}
 .media{aspect-ratio:3/4;background:var(--fill);border:0;padding:0;cursor:pointer;position:relative;overflow:hidden;width:100%;display:block}
 .media img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
-.media::after{content:"";position:absolute;inset:0;background:#0000000d;pointer-events:none}
+.media::after{content:"";position:absolute;inset:0;background:#0000000d;pointer-events:none;transition:background .15s}
+.media:hover::after,.media:focus-visible::after{background:#0e0f171a}
 .media .badge{z-index:1}
-.qbtn{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;height:40px;background:#fffffff2;border:1px solid #2d2f3c;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;display:grid;place-items:center;opacity:0;transition:opacity .15s}
-.media:hover .qbtn,.media:focus-visible .qbtn{opacity:1}
+/* hover state from Figma 37:39241: 10% dark overlay, white Quick View bar with an eye icon */
+.qbtn{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;height:56px;background:#fff;border:1px solid #eeeef2;border-radius:4px;color:#000a4a;font-size:14px;font-weight:500;line-height:24px;text-transform:uppercase;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .15s}
+.media:hover .qbtn,.media:focus-visible .qbtn{opacity:.9}
 .media:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
 .info{display:flex;flex-direction:column;gap:12px;padding:0 16px}
 .tp{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;font-size:14px;margin:0}
@@ -261,7 +263,7 @@ const TILES=[
  {img:'suit-navy',brand:'DKNY',name:'Modern Fit Suit',p:299.99,r:'4.2 (3)',sw:['#1c2c4c']},
  {img:'suit-gray',brand:'Pronto Uomo',name:'Modern Fit Suit',p:249.99,o:357.13,r:'4.4 (518)',sw:['#6e6e6e','#1c2c4c','#161616']}
 ];
-$('#grid').innerHTML=TILES.map((t,i)=>`<li class="tile"><button class="media" data-tile="${i}" aria-label="Quick view: ${esc(t.brand)} ${esc(t.name)}"><img src="suits/${t.img}.jpg" alt="" loading="lazy">${t.badge?`<span class="badge">${t.badge}</span>`:''}<span class="qbtn" aria-hidden="true">Quick view</span></button>
+$('#grid').innerHTML=TILES.map((t,i)=>`<li class="tile"><button class="media" data-tile="${i}" aria-label="Quick view: ${esc(t.brand)} ${esc(t.name)}"><img src="suits/${t.img}.jpg" alt="" loading="lazy">${t.badge?`<span class="badge">${t.badge}</span>`:''}<span class="qbtn" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="#222323" stroke-width="1.5"/><circle cx="12" cy="12" r="3.25" fill="none" stroke="#222323" stroke-width="1.5"/></svg>Quick view</span></button>
  <div class="info"><p class="tp"><b>${fmt(t.p)}</b>${t.o?`<s>${fmt(t.o)}</s><span>Sale</span>`:''}</p><div class="tsw" aria-hidden="true">${t.sw.map((h,j)=>`<span class="${j?'':'on'}"><i style="background:${h}"></i></span>`).join('')}</div>
  <button class="names" data-tile="${i}"><b>${esc(t.brand)}</b><span>${esc(t.name)}</span></button><p class="trate">★ ${t.r}</p></div></li>`).join('');
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-tile]');if(!b)return;
