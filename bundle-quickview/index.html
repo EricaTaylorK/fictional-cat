@@ -299,7 +299,7 @@ qv.addEventListener('click',e=>{if(e.target===qv)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&st.qvOpen)close()});
 function close(){st.qvOpen=false;render();document.querySelector('[data-tile="0"]').focus()}
 function totalRow(){const t=tot();return `<div class="trow"><div><span class="tl">Current total</span><b class="tv">${t.n?fmt(t.s):'—'}</b></div><button class="cta" data-a="add" ${ready()?'':'disabled'}>Add to cart</button></div>`}
-function ctaBlock(){return st.c==='d'?`<div class="ctab"><p class="cap">Price reflects the included pieces.</p>${totalRow()}${link}</div>`:`<div class="ctab"><button class="cta" data-a="add">Add to cart</button>${link}</div>`}
+function ctaBlock(){return st.c==='d'?`<div class="ctab">${totalRow()}${link}</div>`:`<div class="ctab"><button class="cta" data-a="add">Add to cart</button>${link}</div>`}
 function overlay(){if(!st.done)return '';const t=st.done;return `<div class="ov"><div class="ovb"><h3>Added to cart</h3><ul>${t.lines.map(l=>`<li><div>${esc(l.n)}<br><span>${esc(l.s)}</span></div><b>${fmt(l.p)}</b></li>`).join('')}</ul><p class="ot"><span>Total</span><b>${fmt(t.s)}</b></p><button class="cta" data-a="again">Start over</button><p class="pn2">Prototype confirmation, not a real cart.</p></div></div>`}
 const body=()=>({a:A,b:B,d:D})[st.c]();
 
@@ -315,7 +315,7 @@ function render(){
  } else {
   m.innerHTML=`<div class="mbar"><button class="x" data-a="close" aria-label="Close" style="top:6px">${X}</button></div>
   <div class="sc"><div class="mgal">${VIEWS.map((v,i)=>`<div class="sl">${pic(v)}${i?'':'<span class="badge">Going fast</span>'}</div>`).join('')}</div>
-  <div class="mc">${top()}${body()}${st.c==='d'?'<div class="ctab"><p class="cap">Price reflects the included pieces.</p></div>':''}</div></div>
+  <div class="mc">${top()}${body()}</div></div>
   <div class="foot">${st.c==='d'?totalRow():'<button class="cta" data-a="add">Add to cart</button>'}${link}</div>${overlay()}`;
  }
  const n=m.querySelector('.sc'); if(n) n.scrollTop=y;
