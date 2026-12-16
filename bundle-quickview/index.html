@@ -65,21 +65,22 @@ body.lock{overflow:hidden}
 .media img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 /* every tile shows its second photo on hover, as on prod */
 .media img.alt{position:absolute;inset:0;opacity:0;transition:opacity .2s}
-.media:hover img.alt,.media:focus-visible img.alt{opacity:1}
+.tile:hover img.alt,.tile:focus-within img.alt{opacity:1}
 .media::after{content:"";position:absolute;inset:0;background:#0000000d;pointer-events:none;transition:background .15s}
-.media:hover::after,.media:focus-visible::after{background:#0e0f171a}
+.tile:hover .media::after,.tile:focus-within .media::after{background:#0e0f171a}
 .media .badge{z-index:1}
 /* hover state from Figma 37:39241: 10% dark overlay, white Quick View bar with an eye icon.
-   Label = DS Text/CTA/CTA (Roboto Medium 14/24, 1%, caps); label and icon = DS Action/Text/Secondary #000a4a */
-.qbtn{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;height:40px;background:#ffffffeb;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:0;border-radius:4px;box-shadow:0 1px 4px #0000001a;color:#000a4a;font-size:14px;font-weight:500;line-height:24px;text-transform:uppercase;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
-.media:hover .qbtn,.media:focus-visible .qbtn{opacity:1;transform:none}
+   Label = DS Small Breakpoint/CTA (Roboto Medium 12/18, 1%, caps); label and icon = DS Action/Text/Secondary #000a4a */
+.qbtn{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;height:40px;background:#ffffffeb;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:0;border-radius:4px;box-shadow:0 1px 4px #0000001a;color:#000a4a;font-size:12px;font-weight:500;line-height:18px;text-transform:uppercase;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+.tile:hover .qbtn,.tile:focus-within .qbtn{opacity:1;transform:none}
 .media:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
 .info{display:flex;flex-direction:column;gap:12px;padding:0 16px}
 .tp{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;font-size:14px;margin:0}
 .tp b{font-weight:700}.tp s{font-size:12px;color:var(--mut)}.tp span{color:#bb0a0a;font-size:12px}
 .tsw{display:flex;gap:8px}
-.tsw span{width:24px;height:24px;border-radius:50%;border:1px solid transparent;display:inline-grid;place-items:center}
-.tsw span.on{border-color:#2d2f3c}
+.tsw button{width:24px;height:24px;border-radius:50%;border:1px solid transparent;background:none;padding:0;cursor:pointer;display:inline-grid;place-items:center}
+.tsw button.on{border-color:#2d2f3c}
+.tsw button:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
 .tsw i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #0000001f}
 .names{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;font-size:14px}
 .names b{font-weight:500}.names span{color:var(--mut)}
@@ -260,10 +261,14 @@ const TILES=[
  {img:'dkny-modern',img2:'dkny-modern-2',brand:'DKNY',name:'Modern Fit Suit',p:299.99,r:'4.2 (3)',sw:['#1c2c4c']},
  {img:'ck-xfit',img2:'ck-xfit-2',brand:'Calvin Klein',name:'X-Fit Slim Fit Premium Wool Blend Suit',p:349.99,o:499.99,r:'3.9 (11)',sw:['#161616','#3e4047','#1c2c4c']}
 ];
-$('#grid').innerHTML=TILES.map((t,i)=>`<li class="tile"><button class="media" data-tile="${i}" aria-label="Quick view: ${esc(t.brand)} ${esc(t.name)}"><img src="suits/${t.img}.jpg" alt="" loading="lazy"><img class="alt" src="suits/${t.img2}.jpg" alt="" loading="lazy">${t.badge?`<span class="badge">${t.badge}</span>`:''}<span class="qbtn" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Quick view</span></button>
- <div class="info"><p class="tp"><b>${fmt(t.p)}</b>${t.o?`<s>${fmt(t.o)}</s><span>Sale</span>`:''}</p><div class="tsw" aria-hidden="true">${t.sw.map((h,j)=>`<span class="${j?'':'on'}"><i style="background:${h}"></i></span>`).join('')}</div>
+$('#grid').innerHTML=TILES.map((t,i)=>`<li class="tile"><button class="media" data-tile="${i}" aria-label="Quick view: ${esc(t.brand)} ${esc(t.name)}"><img src="suits/${t.img}.jpg" alt="" loading="lazy"><img class="alt" src="suits/${t.img2}.jpg" alt="" loading="lazy">${t.badge?`<span class="badge">${t.badge}</span>`:''}<span class="qbtn" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Quick view</span></button>
+ <div class="info"><p class="tp"><b>${fmt(t.p)}</b>${t.o?`<s>${fmt(t.o)}</s><span>Sale</span>`:''}</p><div class="tsw" role="group" aria-label="Colors">${t.sw.map((h,j)=>`<button class="${j?'':'on'}" aria-pressed="${!j}" aria-label="Color ${j+1}" data-sw="${j}"><i style="background:${h}"></i></button>`).join('')}</div>
  <button class="names" data-tile="${i}"><b>${esc(t.brand)}</b><span>${esc(t.name)}</span></button><p class="trate">★ ${t.r}</p></div></li>`).join('');
-$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-tile]');if(!b)return;
+$('#grid').addEventListener('click',e=>{
+ const sw=e.target.closest('[data-sw]');
+ if(sw){for(const x of sw.parentElement.children){x.classList.toggle('on',x===sw);x.setAttribute('aria-pressed',x===sw)}
+  if(sw.closest('.tile')===$('#grid').firstElementChild)st.color=+sw.dataset.sw;return}
+ const b=e.target.closest('[data-tile]');if(!b)return;
  if(TILES[b.dataset.tile].qv){st.qvOpen=true;render();m.querySelector('.x')?.focus()}else toast('In this prototype, the Pronto Uomo Platinum 3-piece suit opens the quickview')});
 document.addEventListener('click',e=>{const a=e.target.closest('.nav a,.promo-strip a,.fbtn');if(a){e.preventDefault();toast('Not part of this prototype')}});
 qv.addEventListener('click',e=>{if(e.target===qv)close()});
