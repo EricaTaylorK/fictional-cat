@@ -18,16 +18,16 @@ button,select{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-/* prototype controls: dark strip, clearly not part of the site */
-.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 20px;background:#1d1f2a;color:#fff;position:sticky;top:0;z-index:30}
-.bar h1{font-size:13px;font-weight:500;margin:0 auto 0 0;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;color:#c9cbd6}
-.seg{display:flex;border:1px solid #454857;border-radius:6px;padding:2px;gap:2px;flex-wrap:wrap}
-.seg button{border:0;background:none;padding:6px 12px;min-height:36px;border-radius:4px;cursor:pointer;font-size:13px;color:#c9cbd6}
-.seg button[aria-pressed=true]{background:#fff;color:#1d1f2a}
-.seg button:focus-visible,.rs:focus-visible{outline:2px solid #7aa2ff;outline-offset:2px}
-.rs{border:1px solid #454857;background:none;color:#fff;border-radius:6px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:13px}
-.sub{margin:0;padding:0 20px 8px;font-size:13px;color:#c9cbd6;background:#1d1f2a}
-.sub b{color:#fff;font-weight:500}
+/* prototype controls: light raised bar, clearly not part of the site */
+.bar{display:flex;gap:16px;align-items:center;padding:10px 24px;background:#fff;color:#2d2f3c;position:sticky;top:0;z-index:30;box-shadow:0 1px 0 #e4e4ea,0 4px 12px #0000000f}
+.bar h1{font-size:12px;font-weight:500;margin:0;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;color:#5f6170}
+.seg{display:flex;background:#f0f0f4;border-radius:999px;padding:3px;gap:2px;margin:0 auto}
+.seg button{border:0;background:none;padding:6px 16px;border-radius:999px;cursor:pointer;font-size:13px;color:#5f6170;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:#2d2f3c;font-weight:500;box-shadow:0 1px 3px #0000001f}
+.seg button:focus-visible,.rs:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
+.rs{border:0;background:none;color:#5f6170;padding:6px 4px;cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.sub{margin:0;padding:8px 24px;font-size:13px;color:#5f6170;background:#fafafb;border-bottom:1px solid #e4e4ea}
+.sub b{color:#2d2f3c;font-weight:500}
 </style>
 <header class="bar">
   <h1>Prototype · Bundle quickview</h1>
