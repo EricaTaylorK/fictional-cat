@@ -36,6 +36,7 @@ button,select{font:inherit;color:inherit}
   <div class="seg" id="cseg" role="group" aria-label="Concept">
     <button data-c="a">A<span class="lg"> · Bundle cards</span><span class="sm"> · Cards</span></button><button data-c="b">B · Dropdowns</button><button data-c="d">D<span class="lg"> · Compact configurator</span><span class="sm"> · Configurator</span></button>
   </div>
+  <div class="seg" id="sseg" role="group" aria-label="Add to cart position"><button data-s="0">CTA in scroll</button><button data-s="1">Sticky CTA</button></div>
   <button class="rs" id="reset">Reset</button>
 </header>
 <p class="sub" id="desc"></p>
@@ -99,7 +100,10 @@ body.lock{overflow:hidden}
 .tbs{display:flex;gap:8px;margin-top:8px}
 .tb{width:50px;height:62px;border:1px solid transparent;padding:0;background:#ececec;cursor:pointer}
 .tb.on{border-color:#2d2f3c}
-.col{position:absolute;left:368px;top:56px;width:370px;height:489px}
+.col{position:absolute;left:368px;top:56px;width:370px;height:489px;display:flex;flex-direction:column}
+.col .sc{flex:1;height:auto;min-height:0}
+.dfoot{flex:none;padding:16px 16px 0 0;border-top:1px solid #e6e6ea;background:#fff;box-shadow:0 -6px 12px -6px #0000001a}
+.dfoot .ctab{margin-top:0;gap:8px}
 .sc{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .m.desktop .sc{padding-right:16px;scrollbar-gutter:stable}
 .m.mobile .sc{flex:1}
@@ -229,7 +233,7 @@ const DESC={
  d:'<b>D · Compact configurator.</b> One row per piece. "Choose sizes" opens the sizes in place, "Save sizes" folds them into a summary, the total updates live, and Add to cart unlocks once every included piece has sizes.'
 };
 const fresh=()=>({inc:{jacket:true,pants:true,vest:true},sel:{jacket:{},pants:{},vest:{}},add:{pants:[]},qty:{jacket:1,pants:1,vest:1},err:{},open:null,saved:{},done:null,img:0});
-let st={c:'a',v:'desktop',color:0,qvOpen:false,...fresh()};
+let st={c:'a',v:'desktop',color:0,qvOpen:false,sticky:false,...fresh()};
 const $=s=>document.querySelector(s), m=$('#m'), fit=$('#fit'), qv=$('#qv');
 const fmt=n=>'$'+n.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -306,7 +310,7 @@ function render(){
  if(st.v==='desktop'){
   m.innerHTML=`<button class="x" data-a="close" aria-label="Close">${X}</button>
   <div class="gal"><div class="main">${pic(VIEWS[st.img])}<span class="badge">Going fast</span></div><div class="tbs">${VIEWS.map((v,i)=>`<button class="tb ${i==st.img?'on':''}" data-a="img" data-i="${i}" aria-label="Image ${i+1}">${pic(v)}</button>`).join('')}</div></div>
-  <div class="col"><div class="sc">${top()}${body()}${ctaBlock()}</div></div>${overlay()}`;
+  <div class="col"><div class="sc">${top()}${body()}${st.sticky?'':ctaBlock()}</div>${st.sticky?`<div class="dfoot">${ctaBlock()}</div>`:''}</div>${overlay()}`;
  } else {
   m.innerHTML=`<div class="mbar"><button class="x" data-a="close" aria-label="Close" style="top:6px">${X}</button></div>
   <div class="sc"><div class="mgal">${VIEWS.map((v,i)=>`<div class="sl">${pic(v)}${i?'':'<span class="badge">Going fast</span>'}</div>`).join('')}</div>
@@ -315,6 +319,7 @@ function render(){
  }
  const n=m.querySelector('.sc'); if(n) n.scrollTop=y;
  for(const b of document.querySelectorAll('#cseg button'))b.setAttribute('aria-pressed',b.dataset.c===st.c);
+ for(const b of document.querySelectorAll('#sseg button'))b.setAttribute('aria-pressed',(b.dataset.s==='1')===st.sticky);
  $('#desc').innerHTML=DESC[st.c]+' Click the first suit on the grid to open the quickview.';
  size();
 }
@@ -369,6 +374,7 @@ m.addEventListener('change',e=>{
 });
 function setC(c){if(!DESC[c])c='a';if(c!==st.c){Object.assign(st,fresh());st.c=c}render()}
 $('#cseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.c}});
+$('#sseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.sticky=b.dataset.s==='1';render()}});
 $('#reset').addEventListener('click',()=>{Object.assign(st,fresh(),{qvOpen:false,color:0});render();scrollTo(0,0);toast('Reset to the start state')});
 addEventListener('hashchange',()=>setC(location.hash.slice(1)));
 addEventListener('resize',size);
