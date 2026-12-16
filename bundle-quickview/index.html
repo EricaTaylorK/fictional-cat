@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Bundle quickview prototype</title>
-<meta name="claude:search" content="A clickable prototype of a suit bundle quickview modal with a switcher between three concepts: bundle cards like today's product page, dropdowns per piece, and a compact configurator. Pick jacket, pants and vest sizes, toggle pieces, set quantities and add to cart on desktop or mobile layouts. Looks like an e-commerce product quickview over a dimmed page.">
+<meta name="claude:search" content="A clickable prototype of a suit bundle quickview modal with a switcher between three concepts: bundle cards like today's product page, dropdowns per piece, and a compact configurator. Pick jacket, pants and vest sizes, toggle pieces, set quantities and add to cart. Desktop only. Looks like an e-commerce product quickview over a dimmed page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -28,13 +28,11 @@ button,select{font:inherit;color:inherit}
 .rs{border:1px solid #454857;background:none;color:#fff;border-radius:6px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:13px}
 .sub{margin:0;padding:0 20px 8px;font-size:13px;color:#c9cbd6;background:#1d1f2a}
 .sub b{color:#fff;font-weight:500}
-.sm{display:none}
-@media(max-width:600px){.bar{padding:6px 8px;gap:6px;flex-wrap:nowrap}.bar h1,#vseg,.sub,.lg{display:none}.sm{display:inline}#cseg{flex:1;flex-wrap:nowrap}#cseg button{flex:1;padding:8px 4px;font-size:13px;white-space:nowrap}.rs{min-height:40px;padding:6px 10px}}
 </style>
 <header class="bar">
   <h1>Prototype · Bundle quickview</h1>
   <div class="seg" id="cseg" role="group" aria-label="Concept">
-    <button data-c="a">A<span class="lg"> · Bundle cards</span><span class="sm"> · Cards</span></button><button data-c="b">B · Dropdowns</button><button data-c="c">C<span class="lg"> · Compact configurator</span><span class="sm"> · Configurator</span></button>
+    <button data-c="a">A · Bundle cards</button><button data-c="b">B · Dropdowns</button><button data-c="c">C · Compact configurator</button>
   </div>
   <button class="rs" id="reset">Reset</button>
 </header>
@@ -44,9 +42,7 @@ button,select{font:inherit;color:inherit}
 .qv{position:fixed;left:0;right:0;bottom:0;top:var(--bar,0px);background:#0000008c;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .qv[hidden]{display:none}
 .fit{position:relative;flex:none}
-.m{position:absolute;top:0;left:0;transform-origin:0 0;background:#fff;color:#2d2f3c;color-scheme:light;box-shadow:0 12px 40px #0006;overflow:hidden}
-.m.desktop{width:760px;height:670px;box-shadow:0 24px 48px #0000002e}
-.m.mobile{width:375px;height:760px;border-radius:18px;display:flex;flex-direction:column}
+.m{position:absolute;top:0;left:0;width:760px;height:670px;transform-origin:0 0;background:#fff;color:#2d2f3c;box-shadow:0 24px 48px #0000002e;overflow:hidden}
 body.lock{overflow:hidden}
 /* site chrome + product grid page (context only) */
 .promo-strip{background:#010962;color:#fff;font-size:13px;text-align:center;padding:8px 16px;margin:0}
@@ -74,7 +70,6 @@ body.lock{overflow:hidden}
 .media .badge{z-index:1}
 .qbtn{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;height:40px;background:#fffffff2;border:1px solid #2d2f3c;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;display:grid;place-items:center;opacity:0;transition:opacity .15s}
 .media:hover .qbtn,.media:focus-visible .qbtn{opacity:1}
-@media(hover:none){.qbtn{opacity:1;height:34px;font-size:12px}}
 .media:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
 .info{display:flex;flex-direction:column;gap:12px;padding:0 16px}
 .tp{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;font-size:14px;margin:0}
@@ -86,39 +81,28 @@ body.lock{overflow:hidden}
 .names{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;font-size:14px}
 .names b{font-weight:500}.names span{color:var(--mut)}
 .trate{font-size:12px;color:var(--mut);margin:0}
-@media(max-width:767px){.site-top{padding:12px 16px;gap:12px}.search{display:none}.nav{padding:0 16px 12px;gap:20px}.pgp{padding:12px 0 48px}.crumbs,.pgp h2{padding:0 16px}.pgp h2{font-size:26px}.filters{flex-wrap:nowrap;overflow-x:auto;padding:16px;scrollbar-width:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.info{padding:0 12px;gap:10px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2d2f3c;color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
 .toast.on{opacity:1}
 /* modal internals */
 .x{position:absolute;top:16px;right:32px;width:40px;height:40px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .gal{position:sticky;top:0;width:293px;flex:none;align-self:flex-start}
 .main{width:293px;height:390px;position:relative;background:#ececec}
-.main svg,.sl svg,.th svg,.tb svg{display:block;width:100%;height:100%}
-.main,.sl,.th,.tb{overflow:hidden}.ph{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.main,.th,.tb{overflow:hidden}.ph{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
 .badge{position:absolute;left:12px;bottom:12px;background:#ec4444;color:#fff;font-size:10px;font-weight:500;text-transform:uppercase;padding:4px 8px;border-radius:12px;letter-spacing:.02em}
 .tbs{display:flex;gap:8px;margin-top:12px}
 .tb{width:50px;height:56px;border:1px solid #eeeef2;padding:0;background:#ececec;cursor:pointer}
 .tb.on{border-color:#2d2f3c}
 .dbody{position:absolute;top:72px;left:0;right:0;bottom:122px;display:flex;gap:24px;padding:0 24px 24px}
-.info{flex:1;min-width:0}
+.qinfo{flex:1;min-width:0}
 .dfoot{position:absolute;left:0;right:0;bottom:0;height:122px;padding:20px 24px 0;background:#fff}
 .dfoot .ctab{margin-top:0;gap:8px}
 .dfoot .cta{height:56px;letter-spacing:.01em}
-.sc{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
-.m.desktop .sc{height:auto;scrollbar-gutter:stable}
-.m.mobile .sc{flex:1}
-.mbar{height:52px;flex:none;position:relative;border-bottom:1px solid #eee}
-.mgal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 0 0;scrollbar-width:none}
-.sl{flex:none;width:265px;height:400px;scroll-snap-align:start;background:#ececec;position:relative}
-.mc{padding:24px 16px 32px}
-.foot{flex:none;background:#fff;border-top:1px solid #e6e6ea;box-shadow:0 -4px 12px #0000000f;padding:12px 16px 8px;display:grid;justify-items:center;gap:2px}
-.foot .cta,.foot .trow{width:100%}
+.dbody{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-gutter:stable}
 </style>
 <style>
 .top{display:grid;gap:8px}
 .brand{font-size:14px;line-height:20px;color:#5f6170;text-decoration:underline;text-underline-offset:2px;justify-self:start}
 .ttl{font-size:24px;line-height:32px;margin:0;font-weight:400;color:#2d2f3c}
-.m.mobile .ttl{font-size:20px}
 .rate{font-size:12px;font-weight:300;display:flex;gap:6px;align-items:center}
 .rate span{letter-spacing:1px;font-size:14px}
 .pr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -134,7 +118,6 @@ body.lock{overflow:hidden}
 .sw button.on{border-color:#2d2f3c}
 .sw button:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
 .sel{margin-top:32px;display:grid;gap:16px}
-.oh{font-size:16px;font-weight:500;margin:0}
 h4{margin:0 0 8px;font-size:16px;font-weight:500;color:#434554}
 .ln{display:grid}
 .chips{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
@@ -161,8 +144,6 @@ select.bad{border-color:#bb0a0a}
 .lnk2{border:0;background:none;padding:4px 0;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:#2d2f3c;justify-self:start;text-align:left}
 .ctab{margin-top:32px;display:grid;gap:16px;justify-items:center}
 .cta{height:48px;width:100%;border:0;background:var(--navy);color:#fff;font-size:14px;font-weight:500;text-transform:uppercase;cursor:pointer;letter-spacing:.02em}
-.cta:disabled{background:#f0f0f4;color:#9a9ca8;cursor:not-allowed}
-.cap{margin:0;font-size:14px;color:#5f6170;justify-self:start}
 .trow{display:flex;gap:16px;align-items:center;width:100%}
 .trow .cta{flex:1}
 .tl{display:block;font-size:14px;color:#5f6170}
@@ -194,15 +175,6 @@ select.bad{border-color:#bb0a0a}
 .pc.off .pi{color:#8a8c98}
 .sum{font-size:14px;color:#2d2f3c}
 .pn{display:grid;gap:24px;padding:4px 0 24px}
-/* confirmation */
-.ov{position:absolute;inset:0;background:#fffffff2;display:grid;place-items:center;padding:24px;z-index:3}
-.ovb{width:min(100%,380px);display:grid;gap:14px}
-.ovb h3{margin:0;font-size:22px;font-weight:400}
-.ovb ul{list-style:none;margin:0;padding:0;border-top:1px solid #e4e4ea}
-.ovb li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e4e4ea;font-size:14px}
-.ovb li span{color:#5f6170}
-.ot{display:flex;justify-content:space-between;margin:0;font-size:16px}
-.pn2{margin:0;font-size:13px;color:#5f6170;text-align:center}
 </style>
 <p class="promo-strip">Suits 30% off for a limited time | <a href="#" data-t="Opens the promotion">Shop now &gt;</a></p>
 <header class="site">
@@ -216,7 +188,7 @@ select.bad{border-color:#bb0a0a}
   <div class="filters"><button class="fbtn">Sort: Featured</button><button class="fbtn">Filter</button><button class="fbtn">Size</button><button class="fbtn">Color</button><button class="fbtn">Fit</button><button class="fbtn">Type</button><button class="fbtn">Brand</button><button class="fbtn">Price</button></div>
   <ul class="grid" id="grid"></ul>
 </main>
-<div class="qv" id="qv" hidden><div class="fit" id="fit" role="dialog" aria-modal="true" aria-label="Quickview"><div class="m desktop" id="m"></div></div></div>
+<div class="qv" id="qv" hidden><div class="fit" id="fit" role="dialog" aria-modal="true" aria-label="Quickview"><div class="m" id="m"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -232,8 +204,8 @@ const DESC={
  b:'<b>B · Dropdowns per piece.</b> Compact cards with size and length as dropdowns and quantity inline. Add to cart checks for missing sizes.',
  c:'<b>C · Compact configurator.</b> One row per piece. "Choose sizes" opens the sizes in place, "Hide sizes" folds them into a summary, and Add to cart takes whichever pieces have their sizes. With none sized, it shows "Select your size".'
 };
-const fresh=()=>({inc:{jacket:true,pants:true,vest:true},sel:{jacket:{},pants:{},vest:{}},add:{pants:[]},qty:{jacket:1,pants:1,vest:1},err:{},open:null,saved:{},done:null,img:0});
-let st={c:'a',v:'desktop',color:0,qvOpen:false,...fresh()};
+const fresh=()=>({inc:{jacket:true,pants:true,vest:true},sel:{jacket:{},pants:{},vest:{}},add:{pants:[]},qty:{jacket:1,pants:1,vest:1},err:{},open:null,img:0});
+let st={c:'a',color:0,qvOpen:false,...fresh()};
 const $=s=>document.querySelector(s), m=$('#m'), fit=$('#fit'), qv=$('#qv');
 const fmt=n=>'$'+n.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -251,7 +223,6 @@ const firstErr=p=>(p.d.find(([d])=>st.err[p.k+'.'+d])||[])[0];
 const complete=p=>p.d.every(([d])=>st.sel[p.k][d]!=null);
 function summary(p){const s=st.sel[p.k];let t=p.k==='pants'?`${s.waist} × ${s.length}`:p.d.map(([d])=>s[d]).join(' ');
  if(p.ad)for(const i of st.add[p.k])t+=` · ${p.ad[i][0]} +${fmt(p.ad[i][1])}`;if(st.qty[p.k]>1)t+=` · Qty ${st.qty[p.k]}`;return t}
-const ready=()=>tot().n>0;
 
 const cbx=p=>`<button class="cb ${st.inc[p.k]?'on':''}" role="checkbox" aria-checked="${st.inc[p.k]}" aria-label="Include ${p.n}" data-a="inc" data-k="${p.k}">${CHK}</button>`;
 const price=p=>`<div class="ps"><span>${fmt(p.p)}</span><span class="o">${fmt(p.o)}</span></div>`;
@@ -301,53 +272,36 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&st.qvOpen)close()});
 function close(){st.qvOpen=false;st.err={};render();document.querySelector('[data-tile="0"]').focus()}
 function totalRow(){const t=tot();return `<div class="trow"><div><span class="tl">Current total</span><b class="tv">${t.n?fmt(t.s):'—'}</b></div><button class="cta" data-a="add">Add to cart</button></div>`}
 function ctaBlock(){return st.c==='c'?`<div class="ctab">${totalRow()}${link}</div>`:`<div class="ctab"><button class="cta" data-a="add">Add to cart</button>${link}</div>`}
-function overlay(){if(!st.done)return '';const t=st.done;return `<div class="ov"><div class="ovb"><h3>Added to cart</h3><ul>${t.lines.map(l=>`<li><div>${esc(l.n)}<br><span>${esc(l.s)}</span></div><b>${fmt(l.p)}</b></li>`).join('')}</ul><p class="ot"><span>Total</span><b>${fmt(t.s)}</b></p><button class="cta" data-a="again">Start over</button><p class="pn2">Prototype confirmation, not a real cart.</p></div></div>`}
 const body=()=>({a:A,b:B,c:C})[st.c]();
 
 function render(){
- const sc=m.querySelector('.sc'), key=st.c+st.v, y=sc&&render.k===key?sc.scrollTop:0; render.k=key;
- if(phone())st.v='mobile';
+ const sc=m.querySelector('.dbody'), y=sc&&render.c===st.c?sc.scrollTop:0; render.c=st.c;
  qv.hidden=!st.qvOpen; document.body.classList.toggle('lock',st.qvOpen);
- m.className='m '+st.v;
- if(st.v==='desktop'){
-  m.innerHTML=`<button class="x" data-a="close" aria-label="Close">${X}</button>
-  <div class="dbody sc"><div class="gal"><div class="main">${pic(VIEWS[st.img])}<span class="badge">Going fast</span></div><div class="tbs">${VIEWS.map((v,i)=>`<button class="tb ${i==st.img?'on':''}" data-a="img" data-i="${i}" aria-label="Image ${i+1}">${pic(v)}</button>`).join('')}</div></div>
-  <div class="info">${top()}${body()}</div></div><div class="dfoot">${ctaBlock()}</div>${overlay()}`;
- } else {
-  m.innerHTML=`<div class="mbar"><button class="x" data-a="close" aria-label="Close" style="top:6px">${X}</button></div>
-  <div class="sc"><div class="mgal">${VIEWS.map((v,i)=>`<div class="sl">${pic(v)}${i?'':'<span class="badge">Going fast</span>'}</div>`).join('')}</div>
-  <div class="mc">${top()}${body()}</div></div>
-  <div class="foot">${st.c==='c'?totalRow():'<button class="cta" data-a="add">Add to cart</button>'}${link}</div>${overlay()}`;
- }
- const n=m.querySelector('.sc'); if(n) n.scrollTop=y;
+ m.innerHTML=`<button class="x" data-a="close" aria-label="Close">${X}</button>
+ <div class="dbody"><div class="gal"><div class="main">${pic(VIEWS[st.img])}<span class="badge">Going fast</span></div><div class="tbs">${VIEWS.map((v,i)=>`<button class="tb ${i==st.img?'on':''}" data-a="img" data-i="${i}" aria-label="Image ${i+1}">${pic(v)}</button>`).join('')}</div></div>
+ <div class="qinfo">${top()}${body()}</div></div><div class="dfoot">${ctaBlock()}</div>`;
+ m.querySelector('.dbody').scrollTop=y;
  for(const b of document.querySelectorAll('#cseg button'))b.setAttribute('aria-pressed',b.dataset.c===st.c);
  $('#desc').innerHTML=DESC[st.c]+' Click the first suit on the grid to open the quickview.';
  size();
 }
-const phone=()=>false; // desktop-only prototype
+// Scale the 760x670 modal down to fit short windows.
 function size(){
  document.documentElement.style.setProperty('--bar',$('.bar').offsetHeight+'px');
- if(phone()||!st.qvOpen)return;
- const W=st.v==='desktop'?760:375, H=st.v==='desktop'?670:760;
- const s=Math.min(1,(qv.clientWidth-32)/W,(qv.clientHeight-32)/H);
- m.style.transform=`scale(${s})`; fit.style.width=W*s+'px'; fit.style.height=H*s+'px';
+ if(!st.qvOpen)return;
+ const s=Math.min(1,(qv.clientWidth-32)/760,(qv.clientHeight-32)/670);
+ m.style.transform=`scale(${s})`; fit.style.width=760*s+'px'; fit.style.height=670*s+'px';
 }
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
 function showErr(){requestAnimationFrame(()=>{const e=m.querySelector('[data-err]');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})})}
 
 function submit(){
- if(st.c!=='c'){
-  st.err={};let ok=tot().n>0;
-  for(const p of P){if(!st.inc[p.k])continue;for(const [d] of p.d)if(st.sel[p.k][d]==null){st.err[p.k+'.'+d]=1;ok=false}}
-  if(!tot().n)toast('Select at least one piece');
-  if(!ok){render();showErr();return}
- } else if(!ready()){
-  st.err={};for(const p of P){if(!st.inc[p.k])continue;for(const [d] of p.d)if(st.sel[p.k][d]==null)st.err[p.k+'.'+d]=1}
-  if(!P.some(p=>st.inc[p.k]))toast('Select at least one piece');
-  render();showErr();return
- }
- st.err={};render();
- toast('Adds to cart: '+P.filter(inCart).map(p=>p.n).join(', '));
+ const inc=P.filter(p=>st.inc[p.k]);
+ if(!inc.length)return toast('Select at least one piece');
+ const ok=st.c==='c'?inc.some(complete):inc.every(complete);
+ st.err={};
+ if(!ok){for(const p of inc)for(const [d] of p.d)if(st.sel[p.k][d]==null)st.err[p.k+'.'+d]=1;render();return showErr()}
+ render();toast('Adds to cart: '+P.filter(inCart).map(p=>p.n).join(', '));
 }
 
 m.addEventListener('click',e=>{
@@ -362,11 +316,8 @@ m.addEventListener('click',e=>{
  if(a==='inc'){st.inc[k]=!st.inc[k];if(!st.inc[k]){if(st.open===k)st.open=null;for(const x in st.err)if(x.startsWith(k+'.'))delete st.err[x]}}
  if(a==='pick'){const d=b.dataset.d,o=p.d.find(x=>x[0]===d)[2];st.sel[k][d]=o.find(v=>String(v)===b.dataset.v);delete st.err[k+'.'+d]}
  if(a==='addon'){const i=+b.dataset.i,l=st.add[k];l.includes(i)?l.splice(l.indexOf(i),1):l.push(i)}
- if(a==='tog'){
-  st.open=st.open===k?null:k;
- }
+ if(a==='tog')st.open=st.open===k?null:k;
  if(a==='add')return submit();
- if(a==='again'){Object.assign(st,fresh())}
  render();
 });
 m.addEventListener('change',e=>{
