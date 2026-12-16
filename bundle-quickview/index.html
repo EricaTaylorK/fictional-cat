@@ -34,7 +34,7 @@ button,select{font:inherit;color:inherit}
 <header class="bar">
   <h1>Prototype · Bundle quickview</h1>
   <div class="seg" id="cseg" role="group" aria-label="Concept">
-    <button data-c="a">A<span class="lg"> · Bundle cards</span><span class="sm"> · Cards</span></button><button data-c="b">B · Dropdowns</button><button data-c="d">D<span class="lg"> · Compact configurator</span><span class="sm"> · Configurator</span></button>
+    <button data-c="a">A<span class="lg"> · Bundle cards</span><span class="sm"> · Cards</span></button><button data-c="b">B · Dropdowns</button><button data-c="c">C<span class="lg"> · Compact configurator</span><span class="sm"> · Configurator</span></button>
   </div>
   <button class="rs" id="reset">Reset</button>
 </header>
@@ -185,7 +185,7 @@ select.bad{border-color:#bb0a0a}
 .fld{display:grid;gap:8px;font-size:14px;font-weight:500;color:#434554;align-content:start}
 .fld em{font-style:normal;font-weight:400;color:#bb0a0a;font-size:12px}
 .card.b .adds{margin-top:0}
-/* D: compact configurator */
+/* C: compact configurator */
 .pcs{display:grid}
 .pc{border-bottom:1px solid #e4e4ea}
 .prw{display:flex;gap:12px;align-items:flex-start;padding:16px 0}
@@ -230,7 +230,7 @@ const P=[
 const DESC={
  a:'<b>A · Bundle cards like today\'s PDP.</b> Every card is open with sizes inline, quantity per piece, and a "Shop Item Separately" link. Add to cart checks for missing sizes.',
  b:'<b>B · Dropdowns per piece.</b> Compact cards with size and length as dropdowns and quantity inline. Add to cart checks for missing sizes.',
- d:'<b>D · Compact configurator.</b> One row per piece. "Choose sizes" opens the sizes in place, "Save sizes" folds them into a summary, the total updates live, and Add to cart unlocks once every included piece has sizes.'
+ c:'<b>C · Compact configurator.</b> One row per piece. "Choose sizes" opens the sizes in place, "Hide sizes" folds them into a summary, and Add to cart takes whichever pieces have their sizes. With none sized, it shows "Select your size".'
 };
 const fresh=()=>({inc:{jacket:true,pants:true,vest:true},sel:{jacket:{},pants:{},vest:{}},add:{pants:[]},qty:{jacket:1,pants:1,vest:1},err:{},open:null,saved:{},done:null,img:0});
 let st={c:'a',v:'desktop',color:0,qvOpen:false,...fresh()};
@@ -245,23 +245,25 @@ const pic=v=>`<img class="ph" src="suits/${PHOTO[v]}.jpg" alt="">`;
 const X='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="#2d2f3c" stroke-width="1.6"/></svg>';
 const CHK='<svg width="14" height="11" viewBox="0 0 14 11" aria-hidden="true"><path d="M1 5.5l4 4L13 1" fill="none" stroke="#fff" stroke-width="2"/></svg>';
 
-function tot(){let s=0,o=0,n=0;for(const p of P){if(!st.inc[p.k])continue;const q=st.qty[p.k];let a=0;if(p.ad)for(const i of st.add[p.k])a+=p.ad[i][1];s+=(p.p+a)*q;o+=(p.o+a)*q;n++}return{s,o,n}}
+const inCart=p=>st.inc[p.k]&&(st.c!=='c'||complete(p));
+function tot(f=inCart){let s=0,o=0,n=0;for(const p of P){if(!f(p))continue;const q=st.qty[p.k];let a=0;if(p.ad)for(const i of st.add[p.k])a+=p.ad[i][1];s+=(p.p+a)*q;o+=(p.o+a)*q;n++}return{s,o,n}}
+const firstErr=p=>(p.d.find(([d])=>st.err[p.k+'.'+d])||[])[0];
 const complete=p=>p.d.every(([d])=>st.sel[p.k][d]!=null);
 function summary(p){const s=st.sel[p.k];let t=p.k==='pants'?`${s.waist} × ${s.length}`:p.d.map(([d])=>s[d]).join(' ');
  if(p.ad)for(const i of st.add[p.k])t+=` · ${p.ad[i][0]} +${fmt(p.ad[i][1])}`;if(st.qty[p.k]>1)t+=` · Qty ${st.qty[p.k]}`;return t}
-const ready=()=>{const t=tot();return t.n>0&&P.every(p=>!st.inc[p.k]||complete(p))};
+const ready=()=>tot().n>0;
 
 const cbx=p=>`<button class="cb ${st.inc[p.k]?'on':''}" role="checkbox" aria-checked="${st.inc[p.k]}" aria-label="Include ${p.n}" data-a="inc" data-k="${p.k}">${CHK}</button>`;
 const price=p=>`<div class="ps"><span>${fmt(p.p)}</span><span class="o">${fmt(p.o)}</span></div>`;
 const promo='<button class="promo" data-a="promo">Suits 30% Off <i>i</i></button>';
 const qsel=p=>`<select class="qs" data-a="qty" data-k="${p.k}" aria-label="${p.n} quantity">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${st.qty[p.k]==n?'selected':''}>${n}</option>`).join('')}</select>`;
 function chips(p,[d,l,o]){
- const w=o.some(v=>String(v).length>2), n=w?(o.length<=4?4:5):6, e=st.err[p.k+'.'+d];
- return `<div class="ln"><h4>${l}</h4><div class="chips" style="--n:${n}">${o.map(v=>{const on=st.sel[p.k][d]==v;return `<button class="chip ${on?'on':''}" aria-pressed="${on}" data-a="pick" data-k="${p.k}" data-d="${d}" data-v="${esc(v)}">${esc(v)}</button>`}).join('')}</div>${e?`<p class="err" data-err>Select your ${l.toLowerCase()}</p>`:''}</div>`;
+ const w=o.some(v=>String(v).length>2), n=w?(o.length<=4?4:5):6, e=firstErr(p)===d;
+ return `<div class="ln"><h4>${l}</h4><div class="chips" style="--n:${n}">${o.map(v=>{const on=st.sel[p.k][d]==v;return `<button class="chip ${on?'on':''}" aria-pressed="${on}" data-a="pick" data-k="${p.k}" data-d="${d}" data-v="${esc(v)}">${esc(v)}</button>`}).join('')}</div>${e?`<p class="err" data-err>Select your size</p>`:''}</div>`;
 }
 const adds=p=>p.ad?`<div class="ln"><h4>Add-ons</h4><div class="adds">${p.ad.map(([n,pr],i)=>{const on=st.add[p.k].includes(i);return `<button class="chip ${on?'on':''}" aria-pressed="${on}" data-a="addon" data-k="${p.k}" data-i="${i}">${n} · $${pr} <i class="q">?</i></button>`}).join('')}</div></div>`:'';
 
-function top(){const t=tot();return `<div class="top"><span class="brand">Pronto Uomo Platinum</span><h2 class="ttl">Slim Fit Premium Wool Blend 3-Piece Suit</h2>
+function top(){const t=tot(p=>st.inc[p.k]);return `<div class="top"><span class="brand">Pronto Uomo Platinum</span><h2 class="ttl">Slim Fit Premium Wool Blend 3-Piece Suit</h2>
  <div class="rate"><span aria-hidden="true">★★★★☆</span>(3.7)</div>
  <div class="pr"><span class="s">${t.n?fmt(t.s):'—'}</span>${t.n?`<span class="o">${fmt(t.o)}</span>`:''}<span class="pct">30% off</span></div></div>
  <div class="clr"><p><b>Color:</b> <span>${COLS[st.color].n}</span></p><div class="sw">${COLS.map((c,i)=>`<button class="${i==st.color?'on':''}" aria-label="${c.n}" aria-pressed="${i==st.color}" data-a="color" data-i="${i}"><span style="background:${c.h}"></span></button>`).join('')}</div></div>`}
@@ -270,10 +272,10 @@ function A(){return `<div class="sel">${P.map(p=>`<div class="card ${st.inc[p.k]
  <div class="cbd">${p.d.map(d=>chips(p,d)).join('')}${adds(p)}<div class="qline"><h4 style="margin:0">Quantity</h4>${qsel(p)}<button class="lnk2" data-a="sep" data-k="${p.k}">Only need the ${p.n}? Shop Item Separately</button></div></div></div>`).join('')}</div>`}
 
 function B(){return `<div class="sel">${P.map(p=>`<div class="card b ${st.inc[p.k]?'':'off'}"><div class="ch"><div class="th">${pic(p.k)}</div><div class="ci"><b>${p.n}</b>${price(p)}${promo}</div>${cbx(p)}</div>
- <div class="cbd"><div class="dds" style="grid-template-columns:${p.d.map(()=> 'minmax(0,1fr)').join(' ')} 64px">${p.d.map(([d,l,o])=>{const e=st.err[p.k+'.'+d];return `<label class="fld">${l}<select class="${e?'bad':''}" data-a="sel" data-k="${p.k}" data-d="${d}"><option value="">Select</option>${o.map(v=>`<option ${st.sel[p.k][d]==v?'selected':''}>${esc(v)}</option>`).join('')}</select>${e?`<em data-err>Select your ${l.toLowerCase()}</em>`:''}</label>`}).join('')}<label class="fld">Qty${qsel(p)}</label></div>${adds(p)}</div></div>`).join('')}</div>`}
+ <div class="cbd"><div class="dds" style="grid-template-columns:${p.d.map(()=> 'minmax(0,1fr)').join(' ')} 64px">${p.d.map(([d,l,o])=>{const e=st.err[p.k+'.'+d];return `<label class="fld">${l}<select class="${e?'bad':''}" data-a="sel" data-k="${p.k}" data-d="${d}"><option value="">Select</option>${o.map(v=>`<option ${st.sel[p.k][d]==v?'selected':''}>${esc(v)}</option>`).join('')}</select>${firstErr(p)===d?`<em data-err>Select your size</em>`:''}</label>`}).join('')}<label class="fld">Qty${qsel(p)}</label></div>${adds(p)}</div></div>`).join('')}</div>`}
 
-function D(){return `<div class="sel" style="gap:0"><div class="pcs" style="border-top:1px solid #e4e4ea">${P.map(p=>{const inc=st.inc[p.k],open=st.open===p.k,sv=st.saved[p.k]&&complete(p);
- return `<div class="pc ${inc?'':'off'}"><div class="prw">${cbx(p)}<div class="pi"><b>${p.n}</b>${price(p)}${sv&&!open&&inc?`<span class="sum">${esc(summary(p))}</span>`:''}</div>${inc?`<button class="lnk" data-a="tog" data-k="${p.k}" aria-expanded="${open}">${open?'Save sizes':sv?'Edit':'Choose sizes'}</button>`:''}</div>
+function C(){return `<div class="sel" style="gap:0"><div class="pcs" style="border-top:1px solid #e4e4ea">${P.map(p=>{const inc=st.inc[p.k],open=st.open===p.k,sv=complete(p);
+ return `<div class="pc ${inc?'':'off'}"><div class="prw">${cbx(p)}<div class="pi"><b>${p.n}</b>${price(p)}${sv&&!open&&inc?`<span class="sum">${esc(summary(p))}</span>`:''}${inc&&!open&&firstErr(p)?'<p class="err" data-err>Select your size</p>':''}</div>${inc?`<button class="lnk" data-a="tog" data-k="${p.k}" aria-expanded="${open}">${open?'Hide sizes':sv?'Edit':'Choose sizes'}</button>`:''}</div>
  ${open?`<div class="pn">${p.d.map(d=>chips(p,d)).join('')}${adds(p)}<div class="ln"><h4>Quantity</h4>${qsel(p)}</div></div>`:''}</div>`}).join('')}</div></div>`}
 
 const link='<button class="lnk" data-a="pdp">View full product details</button>';
@@ -296,11 +298,11 @@ $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-tile]');
 document.addEventListener('click',e=>{const a=e.target.closest('.nav a,.promo-strip a,.fbtn');if(a){e.preventDefault();toast('Not part of this prototype')}});
 qv.addEventListener('click',e=>{if(e.target===qv)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&st.qvOpen)close()});
-function close(){st.qvOpen=false;render();document.querySelector('[data-tile="0"]').focus()}
-function totalRow(){const t=tot();return `<div class="trow"><div><span class="tl">Current total</span><b class="tv">${t.n?fmt(t.s):'—'}</b></div><button class="cta" data-a="add" ${ready()?'':'disabled'}>Add to cart</button></div>`}
-function ctaBlock(){return st.c==='d'?`<div class="ctab">${totalRow()}${link}</div>`:`<div class="ctab"><button class="cta" data-a="add">Add to cart</button>${link}</div>`}
+function close(){st.qvOpen=false;st.err={};render();document.querySelector('[data-tile="0"]').focus()}
+function totalRow(){const t=tot();return `<div class="trow"><div><span class="tl">Current total</span><b class="tv">${t.n?fmt(t.s):'—'}</b></div><button class="cta" data-a="add">Add to cart</button></div>`}
+function ctaBlock(){return st.c==='c'?`<div class="ctab">${totalRow()}${link}</div>`:`<div class="ctab"><button class="cta" data-a="add">Add to cart</button>${link}</div>`}
 function overlay(){if(!st.done)return '';const t=st.done;return `<div class="ov"><div class="ovb"><h3>Added to cart</h3><ul>${t.lines.map(l=>`<li><div>${esc(l.n)}<br><span>${esc(l.s)}</span></div><b>${fmt(l.p)}</b></li>`).join('')}</ul><p class="ot"><span>Total</span><b>${fmt(t.s)}</b></p><button class="cta" data-a="again">Start over</button><p class="pn2">Prototype confirmation, not a real cart.</p></div></div>`}
-const body=()=>({a:A,b:B,d:D})[st.c]();
+const body=()=>({a:A,b:B,c:C})[st.c]();
 
 function render(){
  const sc=m.querySelector('.sc'), key=st.c+st.v, y=sc&&render.k===key?sc.scrollTop:0; render.k=key;
@@ -315,7 +317,7 @@ function render(){
   m.innerHTML=`<div class="mbar"><button class="x" data-a="close" aria-label="Close" style="top:6px">${X}</button></div>
   <div class="sc"><div class="mgal">${VIEWS.map((v,i)=>`<div class="sl">${pic(v)}${i?'':'<span class="badge">Going fast</span>'}</div>`).join('')}</div>
   <div class="mc">${top()}${body()}</div></div>
-  <div class="foot">${st.c==='d'?totalRow():'<button class="cta" data-a="add">Add to cart</button>'}${link}</div>${overlay()}`;
+  <div class="foot">${st.c==='c'?totalRow():'<button class="cta" data-a="add">Add to cart</button>'}${link}</div>${overlay()}`;
  }
  const n=m.querySelector('.sc'); if(n) n.scrollTop=y;
  for(const b of document.querySelectorAll('#cseg button'))b.setAttribute('aria-pressed',b.dataset.c===st.c);
@@ -334,15 +336,18 @@ let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on
 function showErr(){requestAnimationFrame(()=>{const e=m.querySelector('[data-err]');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})})}
 
 function submit(){
- if(st.c!=='d'){
+ if(st.c!=='c'){
   st.err={};let ok=tot().n>0;
   for(const p of P){if(!st.inc[p.k])continue;for(const [d] of p.d)if(st.sel[p.k][d]==null){st.err[p.k+'.'+d]=1;ok=false}}
   if(!tot().n)toast('Select at least one piece');
   if(!ok){render();showErr();return}
- } else if(!ready())return;
- const t=tot();
- st.done={s:t.s,lines:P.filter(p=>st.inc[p.k]).map(p=>{let a=0;if(p.ad)for(const i of st.add[p.k])a+=p.ad[i][1];return{n:p.n,s:summary(p)+(st.qty[p.k]>1?'':' · Qty 1'),p:(p.p+a)*st.qty[p.k]}})};
- render();
+ } else if(!ready()){
+  st.err={};for(const p of P){if(!st.inc[p.k])continue;for(const [d] of p.d)if(st.sel[p.k][d]==null)st.err[p.k+'.'+d]=1}
+  if(!P.some(p=>st.inc[p.k]))toast('Select at least one piece');
+  render();showErr();return
+ }
+ st.err={};render();
+ toast('Adds to cart: '+P.filter(inCart).map(p=>p.n).join(', '));
 }
 
 m.addEventListener('click',e=>{
@@ -352,14 +357,13 @@ m.addEventListener('click',e=>{
  if(a==='promo')return toast('Opens the Suits 30% Off promotion details');
  if(a==='sep')return toast(`Opens the ${p.n} product page`);
  if(a==='pdp')return toast('Opens the full product page');
- if(a==='color')st.color=+b.dataset.i;
+ if(a==='color'){st.color=+b.dataset.i;st.err={}}
  if(a==='img')st.img=+b.dataset.i;
  if(a==='inc'){st.inc[k]=!st.inc[k];if(!st.inc[k]){if(st.open===k)st.open=null;for(const x in st.err)if(x.startsWith(k+'.'))delete st.err[x]}}
  if(a==='pick'){const d=b.dataset.d,o=p.d.find(x=>x[0]===d)[2];st.sel[k][d]=o.find(v=>String(v)===b.dataset.v);delete st.err[k+'.'+d]}
  if(a==='addon'){const i=+b.dataset.i,l=st.add[k];l.includes(i)?l.splice(l.indexOf(i),1):l.push(i)}
  if(a==='tog'){
-  if(st.open===k){const miss=p.d.filter(([d])=>st.sel[k][d]==null);if(miss.length){for(const [d] of miss)st.err[k+'.'+d]=1;render();return showErr()}st.saved[k]=true;st.open=null}
-  else{if(st.open){const q=P.find(x=>x.k===st.open);if(complete(q))st.saved[q.k]=true;for(const x in st.err)if(x.startsWith(q.k+'.'))delete st.err[x]}st.open=k;st.saved[k]=false}
+  st.open=st.open===k?null:k;
  }
  if(a==='add')return submit();
  if(a==='again'){Object.assign(st,fresh())}
@@ -374,9 +378,10 @@ m.addEventListener('change',e=>{
 function setC(c){if(!DESC[c])c='a';if(c!==st.c){Object.assign(st,fresh());st.c=c}render()}
 $('#cseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.c}});
 $('#reset').addEventListener('click',()=>{Object.assign(st,fresh(),{qvOpen:false,color:0});render();scrollTo(0,0);toast('Reset to the start state')});
-addEventListener('hashchange',()=>setC(location.hash.slice(1)));
+const hc=()=>{const h=location.hash.slice(1);return h==='d'?'c':h};
+addEventListener('hashchange',()=>setC(hc()));
 addEventListener('resize',size);
-st.c=DESC[location.hash.slice(1)]?location.hash.slice(1):'a';
+st.c=DESC[hc()]?hc():'a';
 render();
 }
 </script>
