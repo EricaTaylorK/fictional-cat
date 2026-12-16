@@ -36,7 +36,6 @@ button,select{font:inherit;color:inherit}
   <div class="seg" id="cseg" role="group" aria-label="Concept">
     <button data-c="a">A<span class="lg"> · Bundle cards</span><span class="sm"> · Cards</span></button><button data-c="b">B · Dropdowns</button><button data-c="d">D<span class="lg"> · Compact configurator</span><span class="sm"> · Configurator</span></button>
   </div>
-  <div class="seg" id="sseg" role="group" aria-label="Add to cart position"><button data-s="0">CTA in scroll</button><button data-s="1">Sticky CTA</button></div>
   <button class="rs" id="reset">Reset</button>
 </header>
 <p class="sub" id="desc"></p>
@@ -46,7 +45,7 @@ button,select{font:inherit;color:inherit}
 .qv[hidden]{display:none}
 .fit{position:relative;flex:none}
 .m{position:absolute;top:0;left:0;transform-origin:0 0;background:#fff;color:#2d2f3c;color-scheme:light;box-shadow:0 12px 40px #0006;overflow:hidden}
-.m.desktop{width:760px;height:602px}
+.m.desktop{width:760px;height:670px;box-shadow:0 24px 48px #0000002e}
 .m.mobile{width:375px;height:760px;border-radius:18px;display:flex;flex-direction:column}
 body.lock{overflow:hidden}
 /* site chrome + product grid page (context only) */
@@ -91,21 +90,22 @@ body.lock{overflow:hidden}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2d2f3c;color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
 .toast.on{opacity:1}
 /* modal internals */
-.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
-.gal{position:absolute;left:24px;top:56px;width:320px}
-.main{width:320px;height:427px;position:relative;background:#ececec}
+.x{position:absolute;top:16px;right:32px;width:40px;height:40px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.gal{position:sticky;top:0;width:293px;flex:none;align-self:flex-start}
+.main{width:293px;height:390px;position:relative;background:#ececec}
 .main svg,.sl svg,.th svg,.tb svg{display:block;width:100%;height:100%}
 .main,.sl,.th,.tb{overflow:hidden}.ph{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
 .badge{position:absolute;left:12px;bottom:12px;background:#ec4444;color:#fff;font-size:10px;font-weight:500;text-transform:uppercase;padding:4px 8px;border-radius:12px;letter-spacing:.02em}
-.tbs{display:flex;gap:8px;margin-top:8px}
-.tb{width:50px;height:62px;border:1px solid transparent;padding:0;background:#ececec;cursor:pointer}
+.tbs{display:flex;gap:8px;margin-top:12px}
+.tb{width:50px;height:56px;border:1px solid #eeeef2;padding:0;background:#ececec;cursor:pointer}
 .tb.on{border-color:#2d2f3c}
-.col{position:absolute;left:368px;top:56px;width:370px;height:489px;display:flex;flex-direction:column}
-.col .sc{flex:1;height:auto;min-height:0}
-.dfoot{flex:none;padding:16px 16px 0 0;border-top:1px solid #e6e6ea;background:#fff;box-shadow:0 -6px 12px -6px #0000001a}
+.dbody{position:absolute;top:72px;left:0;right:0;bottom:122px;display:flex;gap:24px;padding:0 24px 24px}
+.info{flex:1;min-width:0}
+.dfoot{position:absolute;left:0;right:0;bottom:0;height:122px;padding:20px 24px 0;background:#fff}
 .dfoot .ctab{margin-top:0;gap:8px}
+.dfoot .cta{height:56px;letter-spacing:.01em}
 .sc{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
-.m.desktop .sc{padding-right:16px;scrollbar-gutter:stable}
+.m.desktop .sc{height:auto;scrollbar-gutter:stable}
 .m.mobile .sc{flex:1}
 .mbar{height:52px;flex:none;position:relative;border-bottom:1px solid #eee}
 .mgal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 0 0;scrollbar-width:none}
@@ -116,14 +116,14 @@ body.lock{overflow:hidden}
 </style>
 <style>
 .top{display:grid;gap:8px}
-.brand{font-size:14px;color:#5f6170}
-.ttl{font-size:24px;line-height:1.25;margin:0;font-weight:400}
+.brand{font-size:14px;line-height:20px;color:#5f6170;text-decoration:underline;text-underline-offset:2px;justify-self:start}
+.ttl{font-size:24px;line-height:32px;margin:0;font-weight:400;color:#2d2f3c}
 .m.mobile .ttl{font-size:20px}
 .rate{font-size:12px;font-weight:300;display:flex;gap:6px;align-items:center}
 .rate span{letter-spacing:1px;font-size:14px}
 .pr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pr .s{font-size:18px;font-weight:500;color:#3a3a3a}
-.pr .o{font-size:18px;color:#747474;text-decoration:line-through}
+.pr .s{font-size:18px;line-height:24px;font-weight:500;color:#2d2f3c}
+.pr .o{font-size:18px;line-height:24px;color:#5f6170;text-decoration:line-through}
 .pct{font-size:12px;font-weight:500;color:#046de9;background:#e7f0fd;padding:2px 6px;text-transform:uppercase}
 .clr{margin-top:24px}
 .clr p{margin:0 0 12px;font-size:16px}.clr p b{font-weight:500}.clr p span{color:#5f6170}
@@ -138,7 +138,7 @@ body.lock{overflow:hidden}
 h4{margin:0 0 8px;font-size:16px;font-weight:500;color:#434554}
 .ln{display:grid}
 .chips{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
-.chip{height:48px;border:1px solid #dcdce4;border-radius:4px;background:#fff;font-size:14px;color:#434554;cursor:pointer;padding:0 6px;white-space:nowrap}
+.chip{height:48px;border:1px solid #eeeef2;border-radius:4px;background:#fff;font-size:14px;color:#434554;cursor:pointer;padding:0 6px;white-space:nowrap}
 .chip.on{border:1.5px solid #2d2f3c;color:#2d2f3c;font-weight:500}
 .chip:focus-visible,.cb:focus-visible,.lnk:focus-visible,.cta:focus-visible,select:focus-visible,.promo:focus-visible,.lnk2:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
 .adds{display:flex;gap:8px;flex-wrap:wrap}
@@ -157,7 +157,7 @@ select.bad{border-color:#bb0a0a}
 .ps .o{color:#747474;text-decoration:line-through}
 .promo{border:0;background:none;padding:0;color:#2c67fc;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-self:start}
 .promo i{font-style:normal;width:13px;height:13px;border:1.2px solid #2c67fc;border-radius:50%;font-size:9px;display:inline-grid;place-items:center;text-decoration:none}
-.lnk{border:0;background:none;padding:6px 0;font-size:12px;font-weight:500;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:#2d2f3c;white-space:nowrap;letter-spacing:.02em}
+.lnk{border:0;background:none;padding:6px 0;font-size:12px;line-height:18px;font-weight:500;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:#434554;white-space:nowrap;letter-spacing:.02em}
 .lnk2{border:0;background:none;padding:4px 0;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:#2d2f3c;justify-self:start;text-align:left}
 .ctab{margin-top:32px;display:grid;gap:16px;justify-items:center}
 .cta{height:48px;width:100%;border:0;background:var(--navy);color:#fff;font-size:14px;font-weight:500;text-transform:uppercase;cursor:pointer;letter-spacing:.02em}
@@ -233,7 +233,7 @@ const DESC={
  d:'<b>D · Compact configurator.</b> One row per piece. "Choose sizes" opens the sizes in place, "Save sizes" folds them into a summary, the total updates live, and Add to cart unlocks once every included piece has sizes.'
 };
 const fresh=()=>({inc:{jacket:true,pants:true,vest:true},sel:{jacket:{},pants:{},vest:{}},add:{pants:[]},qty:{jacket:1,pants:1,vest:1},err:{},open:null,saved:{},done:null,img:0});
-let st={c:'a',v:'desktop',color:0,qvOpen:false,sticky:false,...fresh()};
+let st={c:'a',v:'desktop',color:0,qvOpen:false,...fresh()};
 const $=s=>document.querySelector(s), m=$('#m'), fit=$('#fit'), qv=$('#qv');
 const fmt=n=>'$'+n.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -309,8 +309,8 @@ function render(){
  m.className='m '+st.v;
  if(st.v==='desktop'){
   m.innerHTML=`<button class="x" data-a="close" aria-label="Close">${X}</button>
-  <div class="gal"><div class="main">${pic(VIEWS[st.img])}<span class="badge">Going fast</span></div><div class="tbs">${VIEWS.map((v,i)=>`<button class="tb ${i==st.img?'on':''}" data-a="img" data-i="${i}" aria-label="Image ${i+1}">${pic(v)}</button>`).join('')}</div></div>
-  <div class="col"><div class="sc">${top()}${body()}${st.sticky?'':ctaBlock()}</div>${st.sticky?`<div class="dfoot">${ctaBlock()}</div>`:''}</div>${overlay()}`;
+  <div class="dbody sc"><div class="gal"><div class="main">${pic(VIEWS[st.img])}<span class="badge">Going fast</span></div><div class="tbs">${VIEWS.map((v,i)=>`<button class="tb ${i==st.img?'on':''}" data-a="img" data-i="${i}" aria-label="Image ${i+1}">${pic(v)}</button>`).join('')}</div></div>
+  <div class="info">${top()}${body()}</div></div><div class="dfoot">${ctaBlock()}</div>${overlay()}`;
  } else {
   m.innerHTML=`<div class="mbar"><button class="x" data-a="close" aria-label="Close" style="top:6px">${X}</button></div>
   <div class="sc"><div class="mgal">${VIEWS.map((v,i)=>`<div class="sl">${pic(v)}${i?'':'<span class="badge">Going fast</span>'}</div>`).join('')}</div>
@@ -319,7 +319,6 @@ function render(){
  }
  const n=m.querySelector('.sc'); if(n) n.scrollTop=y;
  for(const b of document.querySelectorAll('#cseg button'))b.setAttribute('aria-pressed',b.dataset.c===st.c);
- for(const b of document.querySelectorAll('#sseg button'))b.setAttribute('aria-pressed',(b.dataset.s==='1')===st.sticky);
  $('#desc').innerHTML=DESC[st.c]+' Click the first suit on the grid to open the quickview.';
  size();
 }
@@ -327,7 +326,7 @@ const phone=()=>false; // desktop-only prototype
 function size(){
  document.documentElement.style.setProperty('--bar',$('.bar').offsetHeight+'px');
  if(phone()||!st.qvOpen)return;
- const W=st.v==='desktop'?760:375, H=st.v==='desktop'?602:760;
+ const W=st.v==='desktop'?760:375, H=st.v==='desktop'?670:760;
  const s=Math.min(1,(qv.clientWidth-32)/W,(qv.clientHeight-32)/H);
  m.style.transform=`scale(${s})`; fit.style.width=W*s+'px'; fit.style.height=H*s+'px';
 }
@@ -374,7 +373,6 @@ m.addEventListener('change',e=>{
 });
 function setC(c){if(!DESC[c])c='a';if(c!==st.c){Object.assign(st,fresh());st.c=c}render()}
 $('#cseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.c}});
-$('#sseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.sticky=b.dataset.s==='1';render()}});
 $('#reset').addEventListener('click',()=>{Object.assign(st,fresh(),{qvOpen:false,color:0});render();scrollTo(0,0);toast('Reset to the start state')});
 addEventListener('hashchange',()=>setC(location.hash.slice(1)));
 addEventListener('resize',size);
