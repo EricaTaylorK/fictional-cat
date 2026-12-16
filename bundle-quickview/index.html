@@ -65,14 +65,14 @@ body.lock{overflow:hidden}
 .media img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 /* every tile shows its second photo on hover, as on prod */
 .media img.alt{position:absolute;inset:0;opacity:0;transition:opacity .2s}
-.tile:hover img.alt,.tile:focus-within img.alt{opacity:1}
+.tile:hover img.alt,.tile:has(:focus-visible) img.alt{opacity:1}
 .media::after{content:"";position:absolute;inset:0;background:#0000000d;pointer-events:none;transition:background .15s}
-.tile:hover .media::after,.tile:focus-within .media::after{background:#0e0f171a}
+.tile:hover .media::after,.tile:has(:focus-visible) .media::after{background:#0e0f171a}
 .media .badge{z-index:1}
 /* hover state from Figma 37:39241: 10% dark overlay, white Quick View bar with an eye icon.
    Label = DS Small Breakpoint/CTA (Roboto Medium 12/18, 1%, caps); label and icon = DS Action/Text/Secondary #000a4a */
 .qbtn{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;height:36px;background:#ffffffeb;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:0;border-radius:0;box-shadow:0 1px 4px #0000001a;color:#000a4a;font-size:12px;font-weight:500;line-height:18px;text-transform:uppercase;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
-.tile:hover .qbtn,.tile:focus-within .qbtn{opacity:1;transform:none}
+.tile:hover .qbtn,.tile:has(:focus-visible) .qbtn{opacity:1;transform:none}
 .media:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
 .info{display:flex;flex-direction:column;gap:12px;padding:0 16px}
 .tp{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;font-size:14px;margin:0}
