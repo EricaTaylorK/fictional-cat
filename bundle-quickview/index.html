@@ -26,8 +26,6 @@ button,select{font:inherit;color:inherit}
 .seg button[aria-pressed=true]{background:#fff;color:#2d2f3c;font-weight:500;box-shadow:0 1px 3px #0000001f}
 .seg button:focus-visible,.rs:focus-visible{outline:2px solid #2c67fc;outline-offset:2px}
 .rs{border:0;background:none;color:#5f6170;padding:6px 4px;cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.sub{margin:0;padding:8px 24px;font-size:13px;color:#5f6170;background:#fafafb;border-bottom:1px solid #e4e4ea}
-.sub b{color:#2d2f3c;font-weight:500}
 </style>
 <header class="bar">
   <h1>Prototype · Bundle quickview</h1>
@@ -36,7 +34,6 @@ button,select{font:inherit;color:inherit}
   </div>
   <button class="rs" id="reset">Reset</button>
 </header>
-<p class="sub" id="desc"></p>
 
 <style>
 .qv{position:fixed;left:0;right:0;bottom:0;top:var(--bar,0px);background:#0000008c;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -66,6 +63,9 @@ body.lock{overflow:hidden}
 .tile{display:flex;flex-direction:column;gap:16px}
 .media{aspect-ratio:3/4;background:var(--fill);border:0;padding:0;cursor:pointer;position:relative;overflow:hidden;width:100%;display:block}
 .media img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+/* every tile shows its second photo on hover, as on prod */
+.media img.alt{position:absolute;inset:0;opacity:0;transition:opacity .2s}
+.media:hover img.alt,.media:focus-visible img.alt{opacity:1}
 .media::after{content:"";position:absolute;inset:0;background:#0000000d;pointer-events:none;transition:background .15s}
 .media:hover::after,.media:focus-visible::after{background:#0e0f171a}
 .media .badge{z-index:1}
@@ -201,11 +201,7 @@ const P=[
  {k:'pants',n:'Pants',p:105,o:150,d:[['waist','Waist',[29,30,32,33,34,36,38,40,42,44,46,48,50]],['length','Length',[30,32,34]]],ad:[['Creaset®',10],['Hem',18]]},
  {k:'vest',n:'Vest',p:59.49,o:84.99,d:[['size','Size',['S','M','L','XL','XXL','2X','3X','4X','5X','6X']]]}
 ];
-const DESC={
- a:'<b>A · Bundle cards like today\'s PDP.</b> Every card is open with sizes inline, quantity per piece, and a "Shop Item Separately" link. Add to cart checks for missing sizes.',
- b:'<b>B · Dropdowns per piece.</b> Compact cards with size and length as dropdowns and quantity inline. Add to cart checks for missing sizes.',
- c:'<b>C · Compact configurator.</b> One row per piece. "Choose sizes" opens the sizes in place, "Hide sizes" folds them into a summary, and Add to cart takes whichever pieces have their sizes. With none sized, it shows "Select your size".'
-};
+const DESC={a:1,b:1,c:1}; // the three concepts
 const fresh=()=>({inc:{jacket:true,pants:true,vest:true},sel:{jacket:{},pants:{},vest:{}},add:{pants:[]},qty:{jacket:1,pants:1,vest:1},err:{},open:null,img:0});
 let st={c:'a',color:0,qvOpen:false,...fresh()};
 const $=s=>document.querySelector(s), m=$('#m'), fit=$('#fit'), qv=$('#qv');
@@ -254,16 +250,16 @@ function C(){return `<div class="sel" style="gap:0"><div class="pcs" style="bord
 const link='<button class="lnk" data-a="pdp">View full product details</button>';
 // The grid around the quickview. Only the first tile is this suit; the rest are context.
 const TILES=[
- {qv:1,img:'pu-full',brand:'Pronto Uomo Platinum',name:'Slim Fit Premium Wool Blend 3-Piece Suit',p:360.48,o:514.98,r:'3.7',sw:COLS.map(c=>c.h),badge:'Going fast'},
- {img:'suit-navy',brand:'Joseph Abboud',name:'Classic Fit Premium Wool Blend Suit',p:499.99,r:'4.6 (1,932)',sw:['#1c2c4c','#6e6e6e','#161616']},
- {img:'suit-blue',brand:'Awearness Kenneth Cole',name:'CHILLFLEX Slim Fit Premium Wool Blend Suit',p:499.99,r:'4.5 (2,233)',sw:['#3c6494','#1c2c4c']},
- {img:'suit-black',brand:'Pronto Uomo Platinum',name:'Modern Fit Premium Wool Blend Suit',p:399.99,r:'4.5 (2,939)',sw:['#161616','#1c2c4c','#6e6e6e']},
- {img:'suit-gray',brand:'Wilke-Rodriguez',name:'Slim Fit Suit',p:149.99,o:202,r:'4.6 (231)',sw:['#6e6e6e','#161616']},
- {img:'suit-brown',brand:'Haggar',name:'Classic Fit Suit',p:320,o:432,r:'4.2 (13)',sw:['#6d4c35','#1c2c4c']},
- {img:'suit-navy',brand:'DKNY',name:'Modern Fit Suit',p:299.99,r:'4.2 (3)',sw:['#1c2c4c']},
- {img:'suit-gray',brand:'Pronto Uomo',name:'Modern Fit Suit',p:249.99,o:357.13,r:'4.4 (518)',sw:['#6e6e6e','#1c2c4c','#161616']}
+ {qv:1,img:'pu-full',img2:'pu-full-2',brand:'Pronto Uomo Platinum',name:'Slim Fit Premium Wool Blend 3-Piece Suit',p:360.48,o:514.98,r:'3.7',sw:COLS.map(c=>c.h),badge:'Going fast'},
+ {img:'ja-classic',img2:'ja-classic-2',brand:'Joseph Abboud',name:'Classic Fit Premium Wool Blend Suit',p:349.99,o:499.99,r:'4.6 (2,098)',sw:['#161616','#1c2c4c','#2a4a8a','#7a7a7a']},
+ {img:'kc-chillflex',img2:'kc-chillflex-2',brand:'Awearness Kenneth Cole',name:'CHILLFLEX Slim Fit Premium Wool Blend Suit',p:349.99,o:499.99,r:'4.5 (2,451)',sw:['#3c6494','#b8b8b8','#161616']},
+ {img:'pup-modern',img2:'pup-modern-2',brand:'Pronto Uomo Platinum',name:'Modern Fit Premium Wool Blend Suit',p:300.99,o:429.99,r:'4.5 (3,231)',sw:['#1f2a48','#161616','#3e4047']},
+ {img:'wr-plaid',img2:'wr-plaid-2',brand:'Wilke-Rodriguez',name:'Modern Fit Plaid Suit',p:149.99,r:'4.6 (231)',sw:['#8a7a68']},
+ {img:'haggar-classic',img2:'haggar-classic-2',brand:'Haggar',name:'Classic Fit Suit',p:224,o:320,r:'4.0 (14)',sw:['#3e4047','#1c2c4c','#6a86a8','#7a7a7a','#161616']},
+ {img:'dkny-modern',img2:'dkny-modern-2',brand:'DKNY',name:'Modern Fit Suit',p:299.99,r:'4.2 (3)',sw:['#1c2c4c']},
+ {img:'ck-xfit',img2:'ck-xfit-2',brand:'Calvin Klein',name:'X-Fit Slim Fit Premium Wool Blend Suit',p:349.99,o:499.99,r:'3.9 (11)',sw:['#161616','#3e4047','#1c2c4c']}
 ];
-$('#grid').innerHTML=TILES.map((t,i)=>`<li class="tile"><button class="media" data-tile="${i}" aria-label="Quick view: ${esc(t.brand)} ${esc(t.name)}"><img src="suits/${t.img}.jpg" alt="" loading="lazy">${t.badge?`<span class="badge">${t.badge}</span>`:''}<span class="qbtn" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="#222323" stroke-width="1.5"/><circle cx="12" cy="12" r="3.25" fill="none" stroke="#222323" stroke-width="1.5"/></svg>Quick view</span></button>
+$('#grid').innerHTML=TILES.map((t,i)=>`<li class="tile"><button class="media" data-tile="${i}" aria-label="Quick view: ${esc(t.brand)} ${esc(t.name)}"><img src="suits/${t.img}.jpg" alt="" loading="lazy"><img class="alt" src="suits/${t.img2}.jpg" alt="" loading="lazy">${t.badge?`<span class="badge">${t.badge}</span>`:''}<span class="qbtn" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="#222323" stroke-width="1.5"/><circle cx="12" cy="12" r="3.25" fill="none" stroke="#222323" stroke-width="1.5"/></svg>Quick view</span></button>
  <div class="info"><p class="tp"><b>${fmt(t.p)}</b>${t.o?`<s>${fmt(t.o)}</s><span>Sale</span>`:''}</p><div class="tsw" aria-hidden="true">${t.sw.map((h,j)=>`<span class="${j?'':'on'}"><i style="background:${h}"></i></span>`).join('')}</div>
  <button class="names" data-tile="${i}"><b>${esc(t.brand)}</b><span>${esc(t.name)}</span></button><p class="trate">★ ${t.r}</p></div></li>`).join('');
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-tile]');if(!b)return;
@@ -284,7 +280,6 @@ function render(){
  <div class="qinfo">${top()}${body()}</div></div><div class="dfoot">${ctaBlock()}</div>`;
  m.querySelector('.dbody').scrollTop=y;
  for(const b of document.querySelectorAll('#cseg button'))b.setAttribute('aria-pressed',b.dataset.c===st.c);
- $('#desc').innerHTML=DESC[st.c]+' Click the first suit on the grid to open the quickview.';
  size();
 }
 // Scale the 760x670 modal down to fit short windows.
