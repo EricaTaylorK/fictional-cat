@@ -10,7 +10,9 @@
 // The cookie holds an HMAC of SITE_PASSWORD, so changing SITE_PASSWORD in
 // Vercel signs everyone out. If SITE_PASSWORD is missing, the site stays locked.
 
-export const config = { matcher: '/:path*' };
+// The page stays gated; the suit photos and logo (public product images) are served
+// without it, so they can't fail separately from the page.
+export const config = { matcher: '/((?!suits/|mw-logo\\.svg).*)' };
 
 const NOINDEX = 'noindex, nofollow, noarchive';
 const COOKIE = 'tbi_gate';
