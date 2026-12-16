@@ -105,7 +105,7 @@ body.lock{overflow:hidden}
 .tb.on{border-color:#2d2f3c}
 .col{position:absolute;left:368px;top:56px;width:370px;height:489px}
 .sc{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
-.m.desktop .sc{padding-right:0}
+.m.desktop .sc{padding-right:16px;scrollbar-gutter:stable}
 .m.mobile .sc{flex:1}
 .mbar{height:52px;flex:none;position:relative;border-bottom:1px solid #eee}
 .mgal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 0 0;scrollbar-width:none}
@@ -250,7 +250,7 @@ function tot(){let s=0,o=0,n=0;for(const p of P){if(!st.inc[p.k])continue;const 
 const complete=p=>p.d.every(([d])=>st.sel[p.k][d]!=null);
 function summary(p){const s=st.sel[p.k];let t=p.k==='pants'?`${s.waist} × ${s.length}`:p.d.map(([d])=>s[d]).join(' ');
  if(p.ad)for(const i of st.add[p.k])t+=` · ${p.ad[i][0]} +${fmt(p.ad[i][1])}`;if(st.qty[p.k]>1)t+=` · Qty ${st.qty[p.k]}`;return t}
-const ready=()=>{const t=tot();return t.n>0&&P.every(p=>!st.inc[p.k]||(complete(p)&&st.saved[p.k]))};
+const ready=()=>{const t=tot();return t.n>0&&P.every(p=>!st.inc[p.k]||complete(p))};
 
 const cbx=p=>`<button class="cb ${st.inc[p.k]?'on':''}" role="checkbox" aria-checked="${st.inc[p.k]}" aria-label="Include ${p.n}" data-a="inc" data-k="${p.k}">${CHK}</button>`;
 const price=p=>`<div class="ps"><span>${fmt(p.p)}</span><span class="o">${fmt(p.o)}</span></div>`;
